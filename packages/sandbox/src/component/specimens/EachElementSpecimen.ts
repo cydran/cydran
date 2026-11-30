@@ -7,7 +7,7 @@
  */
 
 import EachBehaviorSpecimen from "./EachBehaviorSpecimen";
-import TEMPLATE from "./EachElementSpecimen.html";
+import TEMPLATE from "./EachElementSpecimen.html?raw";
 
 /**
  * Specimen: the `<c-each>` element. The same list and buttons as the Each Behavior specimen, written with the element

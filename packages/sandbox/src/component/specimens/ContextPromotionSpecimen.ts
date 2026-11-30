@@ -6,8 +6,8 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { Component, Context, argumentsBuilder, isDefined, requireNotNull } from "@cydran/cydran";
-import TEMPLATE from "./ContextPromotionSpecimen.html";
+import { Component, type Context, argumentsBuilder, isDefined, requireNotNull } from "@cydran/cydran";
+import TEMPLATE from "./ContextPromotionSpecimen.html?raw";
 
 const CHILD_NAME: string = "promotion";
 

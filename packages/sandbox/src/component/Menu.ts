@@ -7,7 +7,7 @@
  */
 
 import { Component, To } from "@cydran/cydran";
-import TEMPLATE from "./Menu.html";
+import TEMPLATE from "./Menu.html?raw";
 
 class Menu extends Component {
 

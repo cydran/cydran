@@ -7,8 +7,8 @@
  */
 
 import axios from "axios";
-import { Transmitter, Logger, requireNotNull, To } from "@cydran/cydran";
-import BlogService from "./BlogService";
+import { type Transmitter, type Logger, requireNotNull, To } from "@cydran/cydran";
+import type BlogService from "./BlogService";
 
 class BlogServiceImpl implements BlogService {
 

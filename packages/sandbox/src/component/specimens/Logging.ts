@@ -6,8 +6,8 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { Component, Logger, requireNotNull } from "@cydran/cydran";
-import TEMPLATE from "./Logging.html";
+import { Component, type Logger, requireNotNull } from "@cydran/cydran";
+import TEMPLATE from "./Logging.html?raw";
 
 class Logging extends Component {
 

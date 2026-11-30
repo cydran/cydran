@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./ValidatedBehaviorSpecimen.html";
+import TEMPLATE from "./ValidatedBehaviorSpecimen.html?raw";
 
 /**
  * Specimen: `c-validated` (`ValidatedBehavior`). Its `onMount()` is currently a TODO stub, so

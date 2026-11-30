@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./TextBehaviorSpecimen.html";
+import TEMPLATE from "./TextBehaviorSpecimen.html?raw";
 
 /**
  * Specimen: `TextBehavior` interpolates text nodes. `{{ expr }}` is reactive (watched);

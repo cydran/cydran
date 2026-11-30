@@ -7,7 +7,7 @@
  */
 
 import { Component, To } from "@cydran/cydran";
-import TEMPLATE from "./MessageClosureGcSpecimen.html";
+import TEMPLATE from "./MessageClosureGcSpecimen.html?raw";
 
 /**
  * Specimen: a message subscription registered by METHOD NAME on a channel. The component sends to its
@@ -19,14 +19,11 @@ class MessageClosureGcSpecimen extends Component {
 
 	private n: number;
 
-	private viaClosure: string;
-
 	private viaMethod: string;
 
 	constructor() {
 		super(TEMPLATE);
 		this.n = 0;
-		this.viaClosure = "none";
 		this.viaMethod = "none";
 		// Method name — resolves to a prototype method that survives GC.
 		this.$c().onMessage("ping").forChannel("gcTest").invoke("onPing");

@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./FormBehaviorSpecimen.html";
+import TEMPLATE from "./FormBehaviorSpecimen.html?raw";
 
 /**
  * Specimen: `FormBehavior` (auto-attached to `<form>`) broadcasts on reset so `c-model`

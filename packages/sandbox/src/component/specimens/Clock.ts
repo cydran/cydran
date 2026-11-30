@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./Clock.html";
+import TEMPLATE from "./Clock.html?raw";
 
 class Clock extends Component {
 

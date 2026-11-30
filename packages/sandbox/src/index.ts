@@ -8,7 +8,7 @@
 
 import App from "./component/App";
 import Router from "./Router";
-import { argumentsBuilder, Context, Stage, create, ElementComponent } from "@cydran/cydran";
+import { argumentsBuilder, type Context, type Stage, create, ElementComponent } from "@cydran/cydran";
 import behaviorCapability from "./behavior";
 import { modalInitializer } from "./component/";
 import serviceCapability from "./service/";
@@ -28,11 +28,19 @@ import Hello from "./component/Hello";
 import Menu from "./component/Menu";
 import RepeatItem from "./component/RepeatItem";
 import Empty from "./component/Empty";
-import FOOTER_TEMPLATE from "./component/Footer.html";
+import FOOTER_TEMPLATE from "./component/Footer.html?raw";
 import WackyAppender from "./appender/WackyAppender";
 
+declare global {
+	interface Window {
+
+		stage: Stage;
+
+	}
+}
+
 function i18n(key: string) {
-	return BUNDLE[key];
+	return (BUNDLE as Record<string, string>)[key];
 }
 
 function rootCapability(context: Context) {
@@ -81,7 +89,7 @@ class MyComponent extends ElementComponent {
 
 customElements.define("my-component", MyComponent as CustomElementConstructor);
 
-const stage: Stage = create("body", PROPERTIES, rootCapability);
+const stage: Stage = create("#app", PROPERTIES, rootCapability);
 stage.getContext().configure(serviceCapability);
 
 function stageInitializer(s: Stage) {
@@ -96,4 +104,4 @@ stage.addInitializer(null as unknown as object, stageInitializer);
 
 stage.start();
 
-window["stage"] = stage;
+window.stage = stage;

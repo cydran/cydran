@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./FocusBehaviorSpecimen.html";
+import TEMPLATE from "./FocusBehaviorSpecimen.html?raw";
 
 /**
  * Specimen: `c-focus` focuses its element while `focused` is truthy, and re-focuses it on

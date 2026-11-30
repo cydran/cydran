@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./HiddenBehaviorSpecimen.html";
+import TEMPLATE from "./HiddenBehaviorSpecimen.html?raw";
 
 /**
  * Specimen: `c-hidden` toggles the element's `hidden` property from a boolean

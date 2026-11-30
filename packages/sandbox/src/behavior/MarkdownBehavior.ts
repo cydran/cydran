@@ -19,7 +19,7 @@ class MarkdownBehavior extends AbstractBehavior<string, HTMLElement, unknown> {
 		this.onChange(null, this.getMediator().get());
 	}
 
-	protected onChange(previous: string, current: string): void {
+	protected onChange(_previous: string | null, current: string): void {
 		if (current) {
 			this.getEl().innerHTML = markdown.toHTML(current);
 		}

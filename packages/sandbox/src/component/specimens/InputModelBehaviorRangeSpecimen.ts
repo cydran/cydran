@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./InputModelBehaviorRangeSpecimen.html";
+import TEMPLATE from "./InputModelBehaviorRangeSpecimen.html?raw";
 
 /**
  * Specimen: two-way `c-model` on `<input type="range">`.

@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./IntervalGcSpecimen.html";
+import TEMPLATE from "./IntervalGcSpecimen.html?raw";
 
 /**
  * Specimen: a recurring interval registered with a METHOD REFERENCE via

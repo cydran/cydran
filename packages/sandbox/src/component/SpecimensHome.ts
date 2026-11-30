@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./SpecimensHome.html";
+import TEMPLATE from "./SpecimensHome.html?raw";
 
 interface Group {
 

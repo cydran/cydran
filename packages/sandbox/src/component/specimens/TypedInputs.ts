@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./TypedInputs.html";
+import TEMPLATE from "./TypedInputs.html?raw";
 
 class TypedInputs extends Component {
 

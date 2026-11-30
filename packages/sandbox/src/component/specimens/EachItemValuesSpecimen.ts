@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./EachItemValuesSpecimen.html";
+import TEMPLATE from "./EachItemValuesSpecimen.html?raw";
 
 interface Row {
 

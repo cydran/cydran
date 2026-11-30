@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./ReadOnly.html";
+import TEMPLATE from "./ReadOnly.html?raw";
 
 interface Address {
 

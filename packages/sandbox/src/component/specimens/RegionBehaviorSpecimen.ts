@@ -6,8 +6,8 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { Component } from "@cydran/cydran";
-import TEMPLATE from "./RegionBehaviorSpecimen.html";
+import { Component, type Nestable } from "@cydran/cydran";
+import TEMPLATE from "./RegionBehaviorSpecimen.html?raw";
 import RegionChild from "./RegionChild";
 
 /**
@@ -47,7 +47,10 @@ class RegionBehaviorSpecimen extends Component {
 	}
 
 	public clearSlot(): void {
-		this.$c().regions().set("slot", null);
+		// Regions.set does not accept null in its declared type, though null clears the region (cydran/cydran#861).
+		this.$c()
+			.regions()
+			.set("slot", null as unknown as Nestable);
 	}
 
 	public changePayload(): void {

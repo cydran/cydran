@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./ReadOnlyBehaviorSpecimen.html";
+import TEMPLATE from "./ReadOnlyBehaviorSpecimen.html?raw";
 
 /**
  * Specimen: `c-readonly` sets the element's `readOnly` property from a boolean expression.

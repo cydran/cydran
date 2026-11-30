@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./InputModelBehaviorColorSpecimen.html";
+import TEMPLATE from "./InputModelBehaviorColorSpecimen.html?raw";
 
 /**
  * Specimen: two-way `c-model` on `<input type="color">`.

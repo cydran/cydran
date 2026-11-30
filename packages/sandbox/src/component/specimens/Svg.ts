@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./Svg.html";
+import TEMPLATE from "./Svg.html?raw";
 
 class Svg extends Component {
 

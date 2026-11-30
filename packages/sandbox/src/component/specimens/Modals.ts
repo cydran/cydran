@@ -7,7 +7,7 @@
  */
 
 import { Component, To } from "@cydran/cydran";
-import TEMPLATE from "./Modals.html";
+import TEMPLATE from "./Modals.html?raw";
 
 class Modals extends Component {
 

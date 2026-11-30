@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./NotYetImplemented.html";
+import TEMPLATE from "./NotYetImplemented.html?raw";
 
 class NotYetImplemented extends Component {
 

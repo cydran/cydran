@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./RadioButtons.html";
+import TEMPLATE from "./RadioButtons.html?raw";
 
 interface Item {
 

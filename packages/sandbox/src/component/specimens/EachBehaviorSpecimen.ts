@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./EachBehaviorSpecimen.html";
+import TEMPLATE from "./EachBehaviorSpecimen.html?raw";
 
 interface EachItem {
 
@@ -68,7 +68,11 @@ class EachBehaviorSpecimen extends Component {
 
 	public moveFirstToLast(): void {
 		if (this.items.length > 1) {
-			this.items.push(this.items.shift());
+			const first: EachItem | undefined = this.items.shift();
+
+			if (first !== undefined) {
+				this.items.push(first);
+			}
 		}
 	}
 

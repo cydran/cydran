@@ -12,4 +12,4 @@ interface BlogService {
 
 }
 
-export default BlogService;
+export type { BlogService as default };

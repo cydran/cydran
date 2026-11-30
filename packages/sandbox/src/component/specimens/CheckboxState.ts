@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./CheckboxState.html";
+import TEMPLATE from "./CheckboxState.html?raw";
 
 class CheckboxState extends Component {
 

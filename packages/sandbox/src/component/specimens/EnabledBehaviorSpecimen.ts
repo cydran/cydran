@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./EnabledBehaviorSpecimen.html";
+import TEMPLATE from "./EnabledBehaviorSpecimen.html?raw";
 
 /**
  * Specimen: `c-enabled` sets `el.disabled = !value` from a boolean expression,

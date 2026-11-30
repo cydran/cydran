@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./WatchedField.html";
+import TEMPLATE from "./WatchedField.html?raw";
 
 class WatchedField extends Component {
 
@@ -21,7 +21,7 @@ class WatchedField extends Component {
 		this.$c().onExpressionValueChange("m().myField").invoke("onMyFieldChange");
 	}
 
-	public onMyFieldChange(previous: string, current: string): void {
+	public onMyFieldChange(_previous: string, current: string): void {
 		this.myField = current.replace(this.regex, "");
 	}
 
