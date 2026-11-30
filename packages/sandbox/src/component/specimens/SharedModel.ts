@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./SharedModel.html";
+import TEMPLATE from "./SharedModel.html?raw";
 
 class SharedModel extends Component {
 

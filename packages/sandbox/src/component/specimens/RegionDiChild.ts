@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./RegionDiChild.html";
+import TEMPLATE from "./RegionDiChild.html?raw";
 
 /**
  * DI-registered child (no constructor args) so it can be placed into a region via

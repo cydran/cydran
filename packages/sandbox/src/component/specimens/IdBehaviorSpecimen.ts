@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./IdBehaviorSpecimen.html";
+import TEMPLATE from "./IdBehaviorSpecimen.html?raw";
 
 /**
  * Specimen: `c-id` registers an element under a name (here "myField") so it can be

@@ -6,7 +6,7 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { argumentsBuilder, Context } from "@cydran/cydran";
+import { argumentsBuilder, type Context } from "@cydran/cydran";
 import Intro from "./Intro";
 import Validation from "./Validation";
 import Regions from "./Regions";

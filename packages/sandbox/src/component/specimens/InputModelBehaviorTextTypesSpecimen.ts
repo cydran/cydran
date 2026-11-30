@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./InputModelBehaviorTextTypesSpecimen.html";
+import TEMPLATE from "./InputModelBehaviorTextTypesSpecimen.html?raw";
 
 /**
  * Specimen: two-way `c-model` across text-like input types (email, password, search,

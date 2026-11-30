@@ -7,7 +7,7 @@
  */
 
 import { Component, argumentsBuilder } from "@cydran/cydran";
-import TEMPLATE from "./ErrorCatalogSpecimen.html";
+import TEMPLATE from "./ErrorCatalogSpecimen.html?raw";
 
 /**
  * Diagnostic specimen: deliberately triggers developer-facing Cydran errors and records the

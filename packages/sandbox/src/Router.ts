@@ -6,7 +6,7 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { Transmitter, To } from "@cydran/cydran";
+import { type Transmitter, To } from "@cydran/cydran";
 import Navigo from "navigo";
 
 interface Routes {
@@ -53,7 +53,7 @@ class Router {
 			helloworld: () => {
 				this.navigate("helloworld");
 			},
-			"test/:id": (data: number | string) => {
+			"test/:id": (data: unknown) => {
 				console.log("first");
 				console.log(data);
 			}

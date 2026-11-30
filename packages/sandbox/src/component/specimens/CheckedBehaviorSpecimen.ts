@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./CheckedBehaviorSpecimen.html";
+import TEMPLATE from "./CheckedBehaviorSpecimen.html?raw";
 
 /**
  * Specimen: `c-checked` two-way binds a checkbox to a boolean model field. Clicking the

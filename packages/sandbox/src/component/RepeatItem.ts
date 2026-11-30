@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./RepeatItem.html";
+import TEMPLATE from "./RepeatItem.html?raw";
 
 class RepeatItem extends Component {
 

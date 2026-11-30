@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./EventBehaviorSpecimen.html";
+import TEMPLATE from "./EventBehaviorSpecimen.html?raw";
 
 /**
  * Specimen: `c-on*` event behaviors. Each element binds a single DOM event via

@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./MultiSelects.html";
+import TEMPLATE from "./MultiSelects.html?raw";
 
 interface Item {
 

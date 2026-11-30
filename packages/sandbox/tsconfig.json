@@ -1,45 +1,22 @@
 {
 	"compilerOptions": {
-		"listEmittedFiles": false,
-		"module": "commonjs",
-		"target": "ES6",
-		"preserveConstEnums": false,
-		"esModuleInterop": true,
-		"removeComments": false,
-		"sourceMap": true,
-		"alwaysStrict": true,
-		"declaration": true,
-		"declarationDir": "./dist/src/",
-		"declarationMap": true,
-		"moduleResolution": "Node",
-		"allowSyntheticDefaultImports": true,
-		"isolatedModules": false,
-		"experimentalDecorators": true,
-		"emitDecoratorMetadata": true,
+		"target": "es2023",
+		"module": "esnext",
+		"lib": ["ES2023", "DOM"],
+		"types": ["vite/client"],
+		"allowArbitraryExtensions": true,
+		"skipLibCheck": true,
 		"resolveJsonModule": true,
-		"emitDeclarationOnly": false,
-		"noLib": false,
-		"noEmitHelpers": false,
-		"outDir": "./dist/src/",
-		"newLine": "lf",
-		"rootDirs": [
-			"./src"
-		],
-		"lib": [
-			"es6",
-			"DOM",
-			"ES2021.WeakRef"
-		],
-		"baseUrl": "./src",
-		"importHelpers": false,
-		"typeRoots": [
-			"./node_modules/@types"
-		],
-		"types": [
-			"node", "jest", "jsdom"
-		]
+
+		"moduleResolution": "bundler",
+		"allowImportingTsExtensions": true,
+		"verbatimModuleSyntax": true,
+		"moduleDetection": "force",
+		"noEmit": true,
+
+		"strict": true,
+		"noUnusedParameters": true,
+		"noFallthroughCasesInSwitch": true
 	},
-	"include": [
-		"./src/**/*"
-	]
+	"include": ["src"]
 }

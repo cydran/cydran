@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./WatchClosureGcSpecimen.html";
+import TEMPLATE from "./WatchClosureGcSpecimen.html?raw";
 
 /**
  * Specimen: a reactive watch registered by METHOD NAME via
@@ -19,21 +19,18 @@ class WatchClosureGcSpecimen extends Component {
 
 	private count: number;
 
-	private mirror: string;
-
 	private mirrorMethod: string;
 
 	constructor() {
 		super(TEMPLATE);
 		this.count = 0;
-		this.mirror = "unseen";
 		this.mirrorMethod = "unseen";
 		// Registered in the constructor (component onInit is not a called hook).
 		// Method name — resolves to a prototype method that survives GC.
 		this.$c().onExpressionValueChange("m().count").invoke("onCountChange");
 	}
 
-	public onCountChange(previous: number, current: number): void {
+	public onCountChange(_previous: number, current: number): void {
 		this.mirrorMethod = "seen=" + current;
 	}
 

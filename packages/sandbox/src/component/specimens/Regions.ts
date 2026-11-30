@@ -7,10 +7,10 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./Regions.html";
+import TEMPLATE from "./Regions.html?raw";
 import UlComponent from "./regions/UlComponent";
 import InlineComponent from "./regions/InlineComponent";
-import Item from "./regions/Item";
+import type Item from "./regions/Item";
 
 class Regions extends Component {
 

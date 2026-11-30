@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./SeriesBehaviorSpecimen.html";
+import TEMPLATE from "./SeriesBehaviorSpecimen.html?raw";
 import SeriesItem from "./SeriesItem";
 
 /**

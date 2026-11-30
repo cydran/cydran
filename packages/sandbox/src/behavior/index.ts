@@ -6,7 +6,7 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { Context } from "@cydran/cydran";
+import { type Context } from "@cydran/cydran";
 import MarkdownBehavior from "./MarkdownBehavior";
 
 function behaviorCapability(context: Context) {

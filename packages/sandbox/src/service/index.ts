@@ -7,7 +7,7 @@
  */
 
 import BlogServiceImpl from "./BlogServiceImpl";
-import { argumentsBuilder, Context } from "@cydran/cydran";
+import { argumentsBuilder, type Context } from "@cydran/cydran";
 
 function serviceCapability(context: Context) {
 	context.registerSingleton(

@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./FormElements.html";
+import TEMPLATE from "./FormElements.html?raw";
 
 class FormElements extends Component {
 

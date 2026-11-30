@@ -14,4 +14,4 @@ interface Item {
 
 }
 
-export default Item;
+export type { Item as default };

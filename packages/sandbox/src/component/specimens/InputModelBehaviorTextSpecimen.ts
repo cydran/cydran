@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./InputModelBehaviorTextSpecimen.html";
+import TEMPLATE from "./InputModelBehaviorTextSpecimen.html?raw";
 
 /**
  * Specimen: demonstrates two-way `c-model` binding on an `<input type="text">`.

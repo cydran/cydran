@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./CssClassBehaviorSpecimen.html";
+import TEMPLATE from "./CssClassBehaviorSpecimen.html?raw";
 
 /**
  * Specimen: `c-class` toggles CSS classes from an object map while preserving

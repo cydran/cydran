@@ -6,8 +6,8 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { Component, Filter } from "@cydran/cydran";
-import TEMPLATE from "./FilterGcSpecimen.html";
+import { Component, type Filter } from "@cydran/cydran";
+import TEMPLATE from "./FilterGcSpecimen.html?raw";
 
 interface Item {
 

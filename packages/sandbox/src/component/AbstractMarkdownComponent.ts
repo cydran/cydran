@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./AbstractMarkdownComponent.html";
+import TEMPLATE from "./AbstractMarkdownComponent.html?raw";
 
 abstract class AbstractMarkdownComponent extends Component {
 

@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./InputModelBehaviorTextareaSpecimen.html";
+import TEMPLATE from "./InputModelBehaviorTextareaSpecimen.html?raw";
 
 /**
  * Specimen: demonstrates two-way `c-model` binding on a `<textarea>`.

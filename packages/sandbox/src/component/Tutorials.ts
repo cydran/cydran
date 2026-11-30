@@ -6,16 +6,12 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { Component, PagedFilter, To } from "@cydran/cydran";
-import TEMPLATE from "./Tutorials.html";
+import { Component, type PagedFilter, To } from "@cydran/cydran";
+import TEMPLATE from "./Tutorials.html?raw";
 
 class Tutorials extends Component {
 
-	private mdContent: string;
-
 	private counter: number;
-
-	private whichOne: string = "";
 
 	private selectedDropdownOption: string;
 

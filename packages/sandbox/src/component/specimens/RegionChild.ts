@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./RegionChild.html";
+import TEMPLATE from "./RegionChild.html?raw";
 
 /**
  * Child component placed into a region. Renders its own `tag` (identity) and the value

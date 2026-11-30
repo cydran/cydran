@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./StyleBehaviorSpecimen.html";
+import TEMPLATE from "./StyleBehaviorSpecimen.html?raw";
 
 /**
  * Specimen: `c-style` applies an object of camelCase style properties to the

@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./InputModelBehaviorDateSpecimen.html";
+import TEMPLATE from "./InputModelBehaviorDateSpecimen.html?raw";
 
 /**
  * Specimen: two-way `c-model` on `<input type="date">`.

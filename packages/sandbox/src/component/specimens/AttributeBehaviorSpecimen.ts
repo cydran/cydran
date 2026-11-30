@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./AttributeBehaviorSpecimen.html";
+import TEMPLATE from "./AttributeBehaviorSpecimen.html?raw";
 
 /**
  * Specimen: `AttributeBehavior` binds a plain HTML attribute to a model expression by

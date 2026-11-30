@@ -7,8 +7,8 @@
  */
 
 import { Component, isDefined } from "@cydran/cydran";
-import TEMPLATE from "./WebComponentExample.html";
-import WEB_COMPONENT_TEMPLATE from "./WebComponentTemplate.html";
+import TEMPLATE from "./WebComponentExample.html?raw";
+import WEB_COMPONENT_TEMPLATE from "./WebComponentTemplate.html?raw";
 
 class WebComponentExample extends Component {
 

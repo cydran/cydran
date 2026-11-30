@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./UlComponent.html";
+import TEMPLATE from "./UlComponent.html?raw";
 
 class UlComponent extends Component {
 

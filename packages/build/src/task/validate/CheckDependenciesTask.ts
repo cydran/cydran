@@ -1,5 +1,6 @@
 import AbstractTask from "../AbstractTask.js";
-import path from "path";
+import { existsSync } from "fs";
+import Common from "../../config/Common.js";
 import { cruise, IReporterOutput, ICruiseOptions } from "dependency-cruiser";
 
 class CheckDependenciesTask extends AbstractTask<any> {
@@ -9,10 +10,11 @@ class CheckDependenciesTask extends AbstractTask<any> {
 	}
 
 	public async execute(): Promise<void> {
-		const srcPath: string = path.join(this.getConfig().getEnvironment().getRootPath(), "src");
-		const testPath: string = path.join(this.getConfig().getEnvironment().getRootPath(), "test");
+		const common: Common = this.getConfig().getCommon();
 
-		const ARRAY_OF_FILES_AND_DIRS_TO_CRUISE: string[] = [srcPath, testPath];
+		// The configured source and test directories; one that doesn't exist (a package without tests) is left out,
+		// because dependency-cruiser fails on a missing directory.
+		const ARRAY_OF_FILES_AND_DIRS_TO_CRUISE: string[] = [common.getSrcPath(), common.getTestPath()].filter((directory: string) => existsSync(directory));
 
 		// TODO - Explore options of moving this into a JSON file
 		const cruiseOptions: ICruiseOptions = {

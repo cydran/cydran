@@ -7,8 +7,8 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./InlineComponent.html";
-import Item from "./Item";
+import TEMPLATE from "./InlineComponent.html?raw";
+import type Item from "./Item";
 
 class InlineComponent extends Component {
 

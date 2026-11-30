@@ -6,7 +6,7 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { Stage } from "@cydran/cydran";
+import { type Stage } from "@cydran/cydran";
 import ModalContainer from "./ModalContainer";
 
 function modalInitializer(stage: Stage): void {

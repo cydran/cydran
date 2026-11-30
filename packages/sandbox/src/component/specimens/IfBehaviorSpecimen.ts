@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./IfBehaviorSpecimen.html";
+import TEMPLATE from "./IfBehaviorSpecimen.html?raw";
 
 /**
  * Specimen: `c-if` conditionally attaches/detaches an element from the DOM.

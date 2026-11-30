@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./FocusedEach.html";
+import TEMPLATE from "./FocusedEach.html?raw";
 
 interface Item {
 
@@ -83,8 +83,11 @@ class FocusedEach extends Component {
 	}
 
 	public rotate(): void {
-		const item: Item = this.rotationItems.shift();
-		this.rotationItems.push(item);
+		const item: Item | undefined = this.rotationItems.shift();
+
+		if (item !== undefined) {
+			this.rotationItems.push(item);
+		}
 	}
 
 }

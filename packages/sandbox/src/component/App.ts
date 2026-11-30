@@ -7,7 +7,7 @@
  */
 
 import { Component, Events } from "@cydran/cydran";
-import TEMPLATE from "./App.html";
+import TEMPLATE from "./App.html?raw";
 
 class App extends Component {
 

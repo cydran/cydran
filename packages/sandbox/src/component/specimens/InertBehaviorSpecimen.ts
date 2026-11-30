@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./InertBehaviorSpecimen.html";
+import TEMPLATE from "./InertBehaviorSpecimen.html?raw";
 
 /**
  * Specimen: `c-inert` sets the element's `inert` property from a boolean expression.

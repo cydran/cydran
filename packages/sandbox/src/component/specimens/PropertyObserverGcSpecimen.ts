@@ -6,8 +6,8 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { Component, MutableProperties } from "@cydran/cydran";
-import TEMPLATE from "./PropertyObserverGcSpecimen.html";
+import { Component, type MutableProperties } from "@cydran/cydran";
+import TEMPLATE from "./PropertyObserverGcSpecimen.html?raw";
 
 const KEY: string = "gcTestKey";
 

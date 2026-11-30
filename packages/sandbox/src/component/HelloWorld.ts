@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./HelloWorld.html";
+import TEMPLATE from "./HelloWorld.html?raw";
 
 class HelloWorld extends Component {
 

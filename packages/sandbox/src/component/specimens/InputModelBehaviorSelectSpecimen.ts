@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./InputModelBehaviorSelectSpecimen.html";
+import TEMPLATE from "./InputModelBehaviorSelectSpecimen.html?raw";
 
 /**
  * Specimen: two-way `c-model` on a single `<select>` (`MultiSelectValueModelBehavior`,

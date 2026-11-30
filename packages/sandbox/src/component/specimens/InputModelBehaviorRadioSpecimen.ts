@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./InputModelBehaviorRadioSpecimen.html";
+import TEMPLATE from "./InputModelBehaviorRadioSpecimen.html?raw";
 
 /**
  * Specimen: two-way `c-model` on a radio group (`RadioModelBehavior`). Every radio shares

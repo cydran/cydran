@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./Validation.html";
+import TEMPLATE from "./Validation.html?raw";
 
 class Validation extends Component {
 

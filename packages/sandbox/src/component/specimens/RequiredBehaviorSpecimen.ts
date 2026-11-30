@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./RequiredBehaviorSpecimen.html";
+import TEMPLATE from "./RequiredBehaviorSpecimen.html?raw";
 
 /**
  * Specimen: `c-required` sets the element's `required` property from a boolean expression.

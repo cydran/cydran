@@ -7,8 +7,8 @@
  */
 
 import { Component, Events, requireNotNull } from "@cydran/cydran";
-import TEMPLATE from "./Blog.html";
-import BlogService from "../service/BlogService";
+import TEMPLATE from "./Blog.html?raw";
+import type BlogService from "../service/BlogService";
 
 interface Post {
 
@@ -28,7 +28,7 @@ class Blog extends Component {
 
 	private loading: boolean;
 
-	private post: Post;
+	private post!: Post;
 
 	private posts: Post[];
 

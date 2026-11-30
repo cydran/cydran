@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./SeriesItem.html";
+import TEMPLATE from "./SeriesItem.html?raw";
 
 /**
  * A minimal child component used as an element within a `<c-series>`. Each instance

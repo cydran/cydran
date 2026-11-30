@@ -7,7 +7,7 @@
  */
 
 import AbstractMarkdownComponent from "./AbstractMarkdownComponent";
-import CONTENT from "./Docs.md";
+import CONTENT from "./Docs.md?raw";
 
 class Docs extends AbstractMarkdownComponent {
 

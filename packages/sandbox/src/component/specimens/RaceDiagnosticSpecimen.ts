@@ -7,7 +7,7 @@
  */
 
 import { Component } from "@cydran/cydran";
-import TEMPLATE from "./RaceDiagnosticSpecimen.html";
+import TEMPLATE from "./RaceDiagnosticSpecimen.html?raw";
 
 /**
  * Specimen: two behaviors on the same input — `c-model` (ValuedModelBehavior) and `c-oninput`
