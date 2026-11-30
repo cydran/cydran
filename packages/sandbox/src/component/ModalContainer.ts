@@ -6,7 +6,7 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { Component, type Nestable } from "@cydran/cydran";
+import { Component } from "@cydran/cydran";
 import TEMPLATE from "./ModalContainer.html?raw";
 
 interface ModalParams {
@@ -47,10 +47,7 @@ class ModalContainer extends Component {
 	public hideModal() {
 		this.$c().getLogger().info("Modal closing");
 		this.visible = false;
-		// Regions.set does not accept null in its declared type, though null clears the region (cydran/cydran#861).
-		this.$c()
-			.regions()
-			.set("body", null as unknown as Nestable);
+		this.$c().regions().set("body", null);
 	}
 
 }

@@ -15,7 +15,7 @@ interface Region {
 
 	getComponent<N extends Nestable>(): N;
 
-	setComponent(component: Nestable): void;
+	setComponent(component: Nestable | null): void;
 
 	tellComponent(name: string, payload: MessagePayload): void;
 
