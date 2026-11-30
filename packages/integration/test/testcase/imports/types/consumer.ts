@@ -13,7 +13,12 @@ import { Component, create, Stage } from "@cydran/cydran";
 class App extends Component {
 
 	constructor() {
-		super("<div></div>");
+		super('<div><c-region name="slot"></c-region></div>');
+	}
+
+	// Under strict null checks this compiles only because set accepts null, which clears the region.
+	public clearSlot(): void {
+		this.$c().regions().set("slot", null);
 	}
 
 }

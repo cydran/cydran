@@ -116,7 +116,7 @@ interface ComponentInternals
 
 	on(name: string, messageName: string, channel?: string): void;
 
-	setChild(name: string, component: Nestable): void;
+	setChild(name: string, component: Nestable | null): void;
 
 	setByObjectId(name: string, componentId: string, defaultComponentName?: string): void;
 

@@ -123,7 +123,7 @@ class RegionBehavior extends AbstractContainerBehavior<unknown, HTMLElement, Reg
 		}
 	}
 
-	public setComponent(component: Nestable): void {
+	public setComponent(component: Nestable | null): void {
 		if (isDefined(this.component) && this.locked) {
 			throw new LockedRegionError(`Region ${this.name} is locked and can not be updated`);
 		}

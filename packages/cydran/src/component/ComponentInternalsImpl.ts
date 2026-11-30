@@ -338,7 +338,7 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		return this.hasRegion(name) ? this.getRegion(name).getComponent() : null;
 	}
 
-	public setChild(name: string, component: Nestable): void {
+	public setChild(name: string, component: Nestable | null): void {
 		requireValid(name, "name", REGION_NAME);
 
 		if (!this.hasRegion(name)) {

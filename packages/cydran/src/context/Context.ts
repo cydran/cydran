@@ -45,11 +45,11 @@ interface RegionContinuation {
 	get<N extends Nestable>(name: string): N;
 
 	/**
-	 * Set a child component into a region.
-	 * @param name - string name value of the child {@link Component}
-	 * @param component - the {@link Component} reference
+	 * Set a child component into a region, or clear the region.
+	 * @param name - string name value of the region
+	 * @param component - the {@link Component} reference, or null to remove the region's component and leave it empty
 	 */
-	set(name: string, component: Nestable): void;
+	set(name: string, component: Nestable | null): void;
 
 	setByObjectId(name: string, componentName: string, defaultComponentName?: string): void;
 
