@@ -42,7 +42,12 @@ class StageImpl implements Stage {
 		return this;
 	}
 
-	public setComponent(component: Nestable): Stage {
+	/**
+	 * Set the top-level component of the stage, or remove it.
+	 * @param component - the {@link Component} to place, or null to remove the current component and leave the stage empty
+	 * @returns the stage
+	 */
+	public setComponent(component: Nestable | null): Stage {
 		this.internals.setComponent(component);
 
 		return this;

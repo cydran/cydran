@@ -242,7 +242,12 @@ interface Stage extends Releasable {
 
 	start(): Stage;
 
-	setComponent(component: Nestable): Stage;
+	/**
+	 * Set the top-level component of the stage, or remove it.
+	 * @param component - the {@link Component} to place, or null to remove the current component and leave the stage empty
+	 * @returns the stage
+	 */
+	setComponent(component: Nestable | null): Stage;
 
 	setComponentByObjectId(componentName: string, defaultComponentName?: string): Stage;
 

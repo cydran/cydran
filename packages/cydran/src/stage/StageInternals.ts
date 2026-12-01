@@ -20,7 +20,7 @@ interface StageInternals extends Releasable {
 
 	start(): void;
 
-	setComponent(component: Nestable): void;
+	setComponent(component: Nestable | null): void;
 
 	setComponentByObjectId(componentName: string, defaultComponentName?: string): void;
 

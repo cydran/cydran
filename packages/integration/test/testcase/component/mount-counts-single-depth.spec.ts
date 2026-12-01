@@ -6,7 +6,7 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { Stage, Component, create, Nestable } from "@cydran/cydran";
+import { Stage, Component, create } from "@cydran/cydran";
 import { describe, expect, test } from "@jest/globals";
 
 const TEMPLATE: string = `<div>
@@ -97,7 +97,7 @@ describe("Component child lifecycle - Mount, Unmount and Remount - Parent/Child"
 		leftChild.reset();
 		rightChild.reset();
 
-		stage.setComponent(null as unknown as Nestable);
+		stage.setComponent(null);
 
 		expectCounts(parent, 0, 1, 0);
 		expectCounts(leftChild, 0, 0, 0);
@@ -117,7 +117,7 @@ describe("Component child lifecycle - Mount, Unmount and Remount - Parent/Child"
 		leftChild.reset();
 		rightChild.reset();
 
-		stage.setComponent(null as unknown as Nestable);
+		stage.setComponent(null);
 
 		expectCounts(parent, 0, 1, 0);
 		expectCounts(leftChild, 0, 0, 0);

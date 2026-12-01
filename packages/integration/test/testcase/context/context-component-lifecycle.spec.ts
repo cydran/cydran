@@ -6,7 +6,7 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { create, Context, Stage, Component, MessageCallback, To, Nestable } from "@cydran/cydran";
+import { create, Context, Stage, Component, MessageCallback, To } from "@cydran/cydran";
 import { expect, describe, beforeEach, test } from "@jest/globals";
 
 class TestComponent extends Component {
@@ -258,7 +258,7 @@ describe.skip("Context Component Lifecycle", () => {
 		expectNoMessages(context1child1child1Messages);
 
 		clearAllMessages();
-		stage.setComponent(null as unknown as Nestable);
+		stage.setComponent(null);
 		component.$c().send(MESSAGE_NAME, PAYLOAD).onChannel(CHANNEL_NAME).withPropagation(To.DESCENDANTS);
 
 		// Verify messages are broadcasted starting at the set context
@@ -372,7 +372,7 @@ describe.skip("Context Component Lifecycle", () => {
 		expectNoMessages(context1child1child1Messages);
 		clearAllMessages();
 
-		stage.setComponent(null as unknown as Nestable);
+		stage.setComponent(null);
 
 		component.$c().send(MESSAGE_NAME, PAYLOAD).onChannel(CHANNEL_NAME).withPropagation(To.DESCENDANTS);
 

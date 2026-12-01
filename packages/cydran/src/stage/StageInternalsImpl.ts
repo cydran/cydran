@@ -117,7 +117,7 @@ class StageInternalsImpl implements StageInternals {
 		this.transitionTo(ContextTransitions.START);
 	}
 
-	public setComponent(component: Nestable): void {
+	public setComponent(component: Nestable | null): void {
 		if (isDefined(component)) {
 			this.logger.ifTrace(() => `Set component: ${extractClassName(component)}`);
 		}
