@@ -4,7 +4,7 @@ All notable changes to Cydran are documented in this file.
 
 ## [0.6.0](https://github.com/cydran/cydran/compare/v0.5.1...v0.6.0) (2026-12-01)
 
-14 pull requests plus three direct commits, closing 14 issues. This release adds the `<c-each>` element, `Context.promote`, the Cydran standard types and separate ES module and UMD bundles. It moves the library build, source headers, formatting and the unit test check into `@cydran/build`, and moves the sandbox to Vite.
+15 pull requests plus three direct commits, closing 15 issues. This release adds the `<c-each>` element, `Context.promote`, the Cydran standard types and separate ES module and UMD bundles. It moves the library build, source headers, formatting and the unit test check into `@cydran/build`, and moves the sandbox to Vite.
 
 ### Breaking changes
 
@@ -16,6 +16,7 @@ All notable changes to Cydran are documented in this file.
 ### Fixes
 
 - **`$c().regions().set(name, null)` type-checks under `strictNullChecks`** ([#861](https://github.com/cydran/cydran/issues/861), PR [#863](https://github.com/cydran/cydran/pull/863)). Setting `null` is how a region is cleared, but the declaration took only a `Nestable`, so strict consumers got TS2345 and had to cast. `RegionContinuation.set` now takes `Nestable | null` and its documentation says `null` clears the region. Every call that compiled before still compiles, and nothing changes at runtime. The sandbox's two casts are removed. Covered by the strict consumer-types integration test and a new integration spec for clearing a region.
+- **`stage.setComponent(null)` type-checks under `strictNullChecks`** ([#865](https://github.com/cydran/cydran/issues/865), PR [#868](https://github.com/cydran/cydran/pull/868)). Setting `null` removes the stage's component and leaves the stage empty, but the declaration took only a `Nestable`, so strict consumers got TS2345 and had to cast. `Stage.setComponent` now takes `Nestable | null` and its documentation says `null` removes the current component. Every call that compiled before still compiles, and nothing changes at runtime. The six casts in the integration tests are removed. Covered by the strict consumer-types integration test and a new integration spec for clearing the stage.
 - [`bfc0b7d`](https://github.com/cydran/cydran/commit/bfc0b7dc81ce5bfd324301c8a32eb643e1ee5f95): the internal `endsWith` string check now uses `String.prototype.endsWith`. It compared the position of the first occurrence of the suffix, so it answered wrongly when the suffix also appeared earlier in the string (a CodeQL finding).
 
 ### Testing and sandbox
@@ -40,9 +41,9 @@ All notable changes to Cydran are documented in this file.
 - **`Context.promote(id, overrideId?)`** ([#522](https://github.com/cydran/cydran/issues/522), PR [#851](https://github.com/cydran/cydran/pull/851)). A child context can publish one of its own registrations to its parent, optionally under a different id. The objects that registration depends on stay internal to the child. The promoted object resolves in the child, so its dependencies come from the child, a singleton is one instance in both contexts, and a component gets the child context. A later re-registration in the child is picked up, and removing or releasing the child removes what it promoted. Promoting an id the child doesn't own, or onto an id the parent already has, throws `RegistrationError`; promoting from a root context throws `UnsupportedOperationError`. Covered by unit and integration tests and a new "DI: promote" sandbox specimen with a Playwright spec.
 - **Licensing is consistently MIT** ([#842](https://github.com/cydran/cydran/issues/842), PR [#843](https://github.com/cydran/cydran/pull/843)). Every package and the repository root declare MIT under The Cydran Team, with copyright years 2018-2026. The sandbox's unfilled Apache-2.0 template and `ISC` declaration are replaced. A root `LICENSE`, identical to `packages/cydran/LICENSE` including its third-party attribution notices, is added.
 
-### Issues closed (14)
+### Issues closed (15)
 
-[#522](https://github.com/cydran/cydran/issues/522), [#647](https://github.com/cydran/cydran/issues/647), [#713](https://github.com/cydran/cydran/issues/713), [#750](https://github.com/cydran/cydran/issues/750), [#813](https://github.com/cydran/cydran/issues/813), [#817](https://github.com/cydran/cydran/issues/817), [#842](https://github.com/cydran/cydran/issues/842), [#844](https://github.com/cydran/cydran/issues/844), [#847](https://github.com/cydran/cydran/issues/847), [#853](https://github.com/cydran/cydran/issues/853), [#857](https://github.com/cydran/cydran/issues/857), [#860](https://github.com/cydran/cydran/issues/860), [#861](https://github.com/cydran/cydran/issues/861), [#864](https://github.com/cydran/cydran/issues/864)
+[#522](https://github.com/cydran/cydran/issues/522), [#647](https://github.com/cydran/cydran/issues/647), [#713](https://github.com/cydran/cydran/issues/713), [#750](https://github.com/cydran/cydran/issues/750), [#813](https://github.com/cydran/cydran/issues/813), [#817](https://github.com/cydran/cydran/issues/817), [#842](https://github.com/cydran/cydran/issues/842), [#844](https://github.com/cydran/cydran/issues/844), [#847](https://github.com/cydran/cydran/issues/847), [#853](https://github.com/cydran/cydran/issues/853), [#857](https://github.com/cydran/cydran/issues/857), [#860](https://github.com/cydran/cydran/issues/860), [#861](https://github.com/cydran/cydran/issues/861), [#864](https://github.com/cydran/cydran/issues/864), [#865](https://github.com/cydran/cydran/issues/865)
 
 ## [0.5.1](https://github.com/cydran/cydran/compare/v0.5.0...v0.5.1) (2026-10-21)
 
