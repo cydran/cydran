@@ -13,7 +13,7 @@ interface Region {
 
 	hasExpression(): boolean;
 
-	getComponent<N extends Nestable>(): N;
+	getComponent<N extends Nestable>(): N | null;
 
 	setComponent(component: Nestable | null): void;
 

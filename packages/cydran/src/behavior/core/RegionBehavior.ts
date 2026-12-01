@@ -113,8 +113,8 @@ class RegionBehavior extends AbstractContainerBehavior<unknown, HTMLElement, Reg
 		return isDefined(this.expression);
 	}
 
-	public getComponent<N extends Nestable>(): N {
-		return this.component as N;
+	public getComponent<N extends Nestable>(): N | null {
+		return this.component as N | null;
 	}
 
 	public requestDigestionSources(sources: DigestableSource[]): void {

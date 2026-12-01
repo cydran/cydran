@@ -27,11 +27,11 @@ class RegionContinuationImpl implements RegionContinuation {
 	}
 
 	/**
-	 * Get a child component from a region.
-	 * @param name - string name value of the child {@link Component}
-	 * @returns Component instance, or null
+	 * Get the child component in a region.
+	 * @param name - string name value of the region
+	 * @returns the {@link Component} in the region, or null when the region holds no component
 	 */
-	public get<N extends Nestable>(name: string): N {
+	public get<N extends Nestable>(name: string): N | null {
 		return this.internals.getChild(name);
 	}
 

@@ -21,6 +21,13 @@ class App extends Component {
 		this.$c().regions().set("slot", null);
 	}
 
+	// get returns null for an empty region, so strict code checks before using the result.
+	public isSlotMounted(): boolean {
+		const child: Component | null = this.$c().regions().get<Component>("slot");
+
+		return child !== null && child.$c().isMounted();
+	}
+
 }
 
 const stage: Stage = create("body", {});

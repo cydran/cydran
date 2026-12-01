@@ -56,7 +56,7 @@ interface ComponentInternals
 
 	getObject<T>(id: string, instanceArguments: InstanceArgument[]): T;
 
-	getChild<N extends Nestable>(name: string): N;
+	getChild<N extends Nestable>(name: string): N | null;
 
 	getComponent(): Nestable;
 

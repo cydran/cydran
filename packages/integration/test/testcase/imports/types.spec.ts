@@ -68,4 +68,11 @@ describe("Types for consumers of the package", () => {
 		expect(result.status).not.toEqual(0);
 		expect(result.output).toContain("has no exported member 'NotExported'");
 	}, 60000);
+
+	test("using a region's component without a null check fails to type-check", () => {
+		const result: { status: number; output: string } = check("region-get-unchecked.ts", "esnext", "bundler");
+
+		expect(result.status).not.toEqual(0);
+		expect(result.output).toContain("'child' is possibly 'null'");
+	}, 60000);
 });
