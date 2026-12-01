@@ -38,11 +38,11 @@ interface RegionContinuation {
 	has(name: string): boolean;
 
 	/**
-	 * Get a child component from a region.
-	 * @param name - string name value of the child {@link Component}
-	 * @returns Component instance, or null
+	 * Get the child component in a region.
+	 * @param name - string name value of the region
+	 * @returns the {@link Component} in the region, or null when the region holds no component
 	 */
-	get<N extends Nestable>(name: string): N;
+	get<N extends Nestable>(name: string): N | null;
 
 	/**
 	 * Set a child component into a region, or clear the region.

@@ -332,7 +332,7 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		return new Getter<T>(expression, this.logger).get(this.getScope() as ScopeImpl) as T;
 	}
 
-	public getChild<N extends Nestable>(name: string): N {
+	public getChild<N extends Nestable>(name: string): N | null {
 		requireValid(name, "name", REGION_NAME);
 
 		return this.hasRegion(name) ? this.getRegion(name).getComponent() : null;
