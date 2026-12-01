@@ -34,4 +34,7 @@ const stage: Stage = create("body", {});
 
 stage.setComponent(new App());
 
+// Under strict null checks this compiles only because setComponent accepts null, which empties the stage.
+stage.setComponent(null);
+
 export { stage };

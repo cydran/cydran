@@ -6,7 +6,7 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { Stage, Component, create, Nestable } from "@cydran/cydran";
+import { Stage, Component, create } from "@cydran/cydran";
 import { describe, expect, test } from "@jest/globals";
 
 class CountingComponent extends Component {
@@ -78,7 +78,7 @@ describe("Component lifecycle - Mount, Unmount and Remount", () => {
 
 		component.reset();
 
-		stage.setComponent(null as unknown as Nestable);
+		stage.setComponent(null);
 
 		expect(component.getMounts()).toEqual(0);
 		expect(component.getUnmounts()).toEqual(1);
@@ -94,7 +94,7 @@ describe("Component lifecycle - Mount, Unmount and Remount", () => {
 
 		component.reset();
 
-		stage.setComponent(null as unknown as Nestable);
+		stage.setComponent(null);
 
 		expect(component.getMounts()).toEqual(0);
 		expect(component.getUnmounts()).toEqual(1);
