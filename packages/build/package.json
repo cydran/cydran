@@ -1,6 +1,6 @@
 {
 	"name": "@cydran/build",
-	"version": "0.6.0",
+	"version": "0.7.0-snapshot-snapshot",
 	"description": "Simple Build Orchestration",
 	"main": "index.js",
 	"private": true,
