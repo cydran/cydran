@@ -1,6 +1,6 @@
 {
   "name": "@cydran/schema",
-  "version": "0.7.0-snapshot-snapshot",
+  "version": "0.7.0-snapshot",
   "description": "Schema definitions for documents in the Cydran ecosystem",
   "private": true,
   "scripts": {

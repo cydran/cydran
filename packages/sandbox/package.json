@@ -1,6 +1,6 @@
 {
 	"name": "@cydran/sandbox",
-	"version": "0.7.0-snapshot-snapshot",
+	"version": "0.7.0-snapshot",
 	"description": "Cydran Sandbox",
 	"main": "index.js",
 	"private": true,

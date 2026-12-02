@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/lerna/schemas/lerna-schema.json",
-  "version": "0.7.0-snapshot-snapshot",
+  "version": "0.7.0-snapshot",
   "useNx": true,
   "packages": [
     "packages/*"

@@ -1,6 +1,6 @@
 {
 	"name": "@cydran/testsupport",
-	"version": "0.7.0-snapshot-snapshot",
+	"version": "0.7.0-snapshot",
 	"description": "Testing support for Cydran",
 	"module": "./dist/testsupport.mjs",
 	"main": "dist/testsupport.js",
