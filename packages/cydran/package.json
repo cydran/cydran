@@ -1,6 +1,6 @@
 {
 	"name": "@cydran/cydran",
-	"version": "0.6.0-snapshot",
+	"version": "0.6.0",
 	"description": "Unobtrusive Javascript presentation framework",
 	"module": "./dist/cydran.mjs",
 	"main": "./dist/cydran.js",
