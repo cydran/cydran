@@ -2,7 +2,7 @@
 
 All notable changes to Cydran are documented in this file.
 
-## [0.6.0](https://github.com/cydran/cydran/compare/v0.5.1...v0.6.0) (2026-12-01)
+## [0.6.0](https://github.com/cydran/cydran/compare/v0.5.1...v0.6.0) (2026-12-02)
 
 15 pull requests plus three direct commits, closing 15 issues. This release adds the `<c-each>` element, `Context.promote`, the Cydran standard types and separate ES module and UMD bundles. It moves the library build, source headers, formatting and the unit test check into `@cydran/build`, and moves the sandbox to Vite.
 
