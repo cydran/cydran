@@ -3,10 +3,13 @@ import { defineConfig, devices } from "@playwright/test";
 /**
  * Playwright configuration for the Cydran sandbox.
  *
- * The dev server (webpack-dev-server) is started automatically by Playwright via
- * the `webServer` block below and torn down when the run finishes. Locally an
- * already-running server on the same port is reused; in CI a fresh one is always
- * started. The port/host mirror `webpack.config.js` (`devServer`).
+ * The Vite dev server is started automatically by Playwright via the `webServer`
+ * block below and torn down when the run finishes. Locally an already-running
+ * server on the same port is reused; in CI a fresh one is always started. The
+ * port/host mirror `vite.config.ts` (`server`).
+ *
+ * Before any test, `globalSetup` type-checks the sandbox (`e2e/support/typecheck.ts`)
+ * and fails the run with tsc's errors. It runs for a reused server too.
  */
 const HOST = "localhost";
 const PORT = 8085;
@@ -41,6 +44,7 @@ if (includeWebkit) {
 
 export default defineConfig({
 	testDir: "./e2e",
+	globalSetup: "./e2e/support/typecheck.ts",
 	// Fail the build if a `test.only` is committed by accident.
 	forbidOnly: !!process.env.CI,
 	// Retries absorb transient flakes where a DOM event races Cydran's client-side
@@ -59,7 +63,7 @@ export default defineConfig({
 	webServer: {
 		// Same as `npm start` but without `--open`, which would try to launch a
 		// system browser and is undesirable in CI / automated runs.
-		command: "npx webpack-dev-server --config=webpack.config.js --mode development",
+		command: "npx vite --port 8085 --strictPort",
 		url: BASE_URL,
 		reuseExistingServer: !process.env.CI,
 		timeout: 120_000,

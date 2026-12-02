@@ -1,6 +1,14 @@
+/*
+ * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * SPDX-License-Identifier: MIT
+ *
+ * This file is part of Cydran and is licensed under the MIT License.
+ * See the LICENSE file in the package root for details.
+ */
+
 import { Component, Events, requireNotNull } from "@cydran/cydran";
-import TEMPLATE from "./Blog.html";
-import BlogService from "../service/BlogService";
+import TEMPLATE from "./Blog.html?raw";
+import type BlogService from "../service/BlogService";
 
 interface Post {
 
@@ -20,7 +28,7 @@ class Blog extends Component {
 
 	private loading: boolean;
 
-	private post: Post;
+	private post!: Post;
 
 	private posts: Post[];
 
@@ -72,7 +80,7 @@ class Blog extends Component {
 		this.post = {
 			body: "",
 			id: ++this.idCounter + "",
-			title: "",
+			title: ""
 		};
 	}
 

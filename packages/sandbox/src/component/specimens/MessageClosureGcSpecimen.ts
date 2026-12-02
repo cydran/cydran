@@ -1,5 +1,13 @@
+/*
+ * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * SPDX-License-Identifier: MIT
+ *
+ * This file is part of Cydran and is licensed under the MIT License.
+ * See the LICENSE file in the package root for details.
+ */
+
 import { Component, To } from "@cydran/cydran";
-import TEMPLATE from "./MessageClosureGcSpecimen.html";
+import TEMPLATE from "./MessageClosureGcSpecimen.html?raw";
 
 /**
  * Specimen: a message subscription registered by METHOD NAME on a channel. The component sends to its
@@ -11,14 +19,11 @@ class MessageClosureGcSpecimen extends Component {
 
 	private n: number;
 
-	private viaClosure: string;
-
 	private viaMethod: string;
 
 	constructor() {
 		super(TEMPLATE);
 		this.n = 0;
-		this.viaClosure = "none";
 		this.viaMethod = "none";
 		// Method name — resolves to a prototype method that survives GC.
 		this.$c().onMessage("ping").forChannel("gcTest").invoke("onPing");
