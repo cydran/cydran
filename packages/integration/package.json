@@ -24,11 +24,9 @@
 		"fix": "npx @cydran/build fix",
 		"format": "npx @cydran/build format",
 		"build": "npx @cydran/build build",
-		"build.all": "npm run build.release && npm run docs",
 		"clean": "npx @cydran/build clean",
 		"test": "npx @cydran/build test",
-		"docs": "node node_modules/rimraf/dist/esm/bin.mjs --glob docs && npx typedoc --options ./typedoc.json --tsconfig ./tsconfig.json ./src",
-		"docsification": "docsify --help"
+		"docs": "node node_modules/rimraf/dist/esm/bin.mjs --glob docs && npx typedoc --options ./typedoc.json --tsconfig ./tsconfig.json ./src"
 	},
 	"repository": {
 		"type": "git",
@@ -98,8 +96,5 @@
 	"dependencies": {
 		"@cydran/cydran": "file:../cydran",
 		"@cydran/testsupport": "file:../testsupport"
-	},
-	"docpress": {
-		"dist": "dist/docs"
 	}
 }
