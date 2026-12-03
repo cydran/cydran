@@ -73,10 +73,7 @@
 	},
 	"devDependencies": {
 		"@babel/cli": "7.25.6",
-		"@babel/core": "7.25.2",
 		"@babel/plugin-transform-modules-umd": "7.24.7",
-		"@babel/preset-env": "7.25.4",
-		"@babel/preset-typescript": "7.24.7",
 		"@cydran/build": "file:../build",
 		"@jest/globals": "29.7.0",
 		"@testing-library/dom": "10.4.1",
@@ -95,7 +92,6 @@
 		"rimraf": "6.0.1",
 		"source-map-support": "0.5.21",
 		"ts-mockito": "2.6.1",
-		"ts-node": "10.9.2",
 		"typedoc": "0.26.7",
 		"typescript": "5.6.2"
 	},
