@@ -4,7 +4,15 @@ All notable changes to Cydran are documented in this file.
 
 ## [0.7.0](https://github.com/cydran/cydran/compare/v0.6.0...v0.7.0) (unreleased)
 
-In development on `release/0.7.0`. No pull requests have been merged yet.
+In development on `release/0.7.0`. So far 1 pull request, closing 2 issues (one of them, [#870](https://github.com/cydran/cydran/issues/870), an audit with no code change).
+
+### Build and CI
+
+- **Unused dependencies removed from `@cydran/build`** ([#876](https://github.com/cydran/cydran/issues/876), PR [#882](https://github.com/cydran/cydran/pull/882)). The tool's `babel.config.js` and its two Babel presets, `@types/rimraf` and `ts-node` (with its `tsconfig.json` section) are removed. Each was proven unused: nothing loads the Babel config because every Jest configuration sets a ts-jest transform, nothing imports `rimraf`, and nothing runs `ts-node`, which Jest would only need for a `jest.config.ts`. The tool's npm scripts are unchanged. The packages that link the tool see only their lockfiles' `../build` entries change. Found by the build tooling audit ([#870](https://github.com/cydran/cydran/issues/870)), which filed the remaining work before `@cydran/build` moves to its own repository as [#872](https://github.com/cydran/cydran/issues/872) to [#880](https://github.com/cydran/cydran/issues/880).
+
+### Issues closed (2)
+
+[#870](https://github.com/cydran/cydran/issues/870), [#876](https://github.com/cydran/cydran/issues/876)
 
 ## [0.6.0](https://github.com/cydran/cydran/compare/v0.5.1...v0.6.0) (2026-12-02)
 
