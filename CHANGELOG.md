@@ -4,7 +4,11 @@ All notable changes to Cydran are documented in this file.
 
 ## [0.7.0](https://github.com/cydran/cydran/compare/v0.6.0...v0.7.0) (unreleased)
 
-In development on `release/0.7.0`. So far 2 pull requests, closing 3 issues (one of them, [#870](https://github.com/cydran/cydran/issues/870), an audit with no code change).
+In development on `release/0.7.0`. So far 3 pull requests, closing 4 issues (one of them, [#870](https://github.com/cydran/cydran/issues/870), an audit with no code change).
+
+### Testing and sandbox
+
+- **Per-package fast Jest setup removed** ([#873](https://github.com/cydran/cydran/issues/873), PR [#885](https://github.com/cydran/cydran/pull/885)). cydran, testsupport and integration no longer have `conf/jest.unit.ts`, `conf/jest.setup.js` and `babel.config.js`, or the devDependencies `@babel/core`, `@babel/preset-env`, `@babel/preset-typescript` and `ts-node`. They served `npx jest -c conf/jest.unit.ts`, a fast run through Babel that didn't type-check, so it could pass tests that `npm run test` fails. `npm run test` (ts-jest, type-checked) is now the only way to run the tests, and it used none of the removed files or dependencies. Published output is unchanged. Decided by the build tooling audit ([#870](https://github.com/cydran/cydran/issues/870)).
 
 ### Build and CI
 
@@ -12,9 +16,9 @@ In development on `release/0.7.0`. So far 2 pull requests, closing 3 issues (one
 
 - **No more circular task dependency between `build` and `validate`** ([#881](https://github.com/cydran/cydran/issues/881), PR [#883](https://github.com/cydran/cydran/pull/883)). Every build printed "The task graph has a circular dependency", because `nx.json` made `validate` depend on the project's own `build` while `build` depends on `validate` and `test`. `validate` now depends only on its dependencies' builds, so each project runs `validate`, `test` and `build` in that order, as the graph now guarantees. A full build runs the same tasks as before, and a root `npm run validate` builds only the projects others depend on.
 
-### Issues closed (3)
+### Issues closed (4)
 
-[#870](https://github.com/cydran/cydran/issues/870), [#876](https://github.com/cydran/cydran/issues/876), [#881](https://github.com/cydran/cydran/issues/881)
+[#870](https://github.com/cydran/cydran/issues/870), [#873](https://github.com/cydran/cydran/issues/873), [#876](https://github.com/cydran/cydran/issues/876), [#881](https://github.com/cydran/cydran/issues/881)
 
 ## [0.6.0](https://github.com/cydran/cydran/compare/v0.5.1...v0.6.0) (2026-12-02)
 
