@@ -4,7 +4,7 @@ All notable changes to Cydran are documented in this file.
 
 ## [0.7.0](https://github.com/cydran/cydran/compare/v0.6.0...v0.7.0) (unreleased)
 
-In development on `release/0.7.0`. So far 3 pull requests, closing 4 issues (one of them, [#870](https://github.com/cydran/cydran/issues/870), an audit with no code change).
+In development on `release/0.7.0`. So far 4 pull requests, closing 5 issues (one of them, [#870](https://github.com/cydran/cydran/issues/870), an audit with no code change).
 
 ### Testing and sandbox
 
@@ -16,9 +16,11 @@ In development on `release/0.7.0`. So far 3 pull requests, closing 4 issues (one
 
 - **No more circular task dependency between `build` and `validate`** ([#881](https://github.com/cydran/cydran/issues/881), PR [#883](https://github.com/cydran/cydran/pull/883)). Every build printed "The task graph has a circular dependency", because `nx.json` made `validate` depend on the project's own `build` while `build` depends on `validate` and `test`. `validate` now depends only on its dependencies' builds, so each project runs `validate`, `test` and `build` in that order, as the graph now guarantees. A full build runs the same tasks as before, and a root `npm run validate` builds only the projects others depend on.
 
-### Issues closed (4)
+- **Obsolete scripts and config files removed from the library packages and the root** ([#875](https://github.com/cydran/cydran/issues/875), PR [#886](https://github.com/cydran/cydran/pull/886)). cydran, testsupport and integration lose `tsconfig.test.json`, `.babelrc`, `.jshintrc` and `cydran-metadata.json`, which no tool reads, the `build.all` and `docsification` scripts (both called things that don't exist), `pkg.check` in cydran (run `npm pack --dry-run` instead) and the `docpress` key, along with `.npmignore` lines for tools the repository no longer has (webpack, Babel, nyc, FuseBox and others). The root loses the `package` script, which no package defines, the `notes` key and six stale `.gitignore` entries. The packed files of `@cydran/cydran` and `@cydran/testsupport` are unchanged. Found by the build tooling audit ([#870](https://github.com/cydran/cydran/issues/870)).
 
-[#870](https://github.com/cydran/cydran/issues/870), [#873](https://github.com/cydran/cydran/issues/873), [#876](https://github.com/cydran/cydran/issues/876), [#881](https://github.com/cydran/cydran/issues/881)
+### Issues closed (5)
+
+[#870](https://github.com/cydran/cydran/issues/870), [#873](https://github.com/cydran/cydran/issues/873), [#875](https://github.com/cydran/cydran/issues/875), [#876](https://github.com/cydran/cydran/issues/876), [#881](https://github.com/cydran/cydran/issues/881)
 
 ## [0.6.0](https://github.com/cydran/cydran/compare/v0.5.1...v0.6.0) (2026-12-02)
 
