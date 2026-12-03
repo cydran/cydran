@@ -26,12 +26,9 @@
 		"fix": "npx @cydran/build fix",
 		"format": "npx @cydran/build format",
 		"build": "npx @cydran/build build",
-		"build.all": "npm run build.release && npm run docs",
 		"clean": "npx @cydran/build clean",
 		"test": "npx @cydran/build test",
-		"pkg.check": "npm --dry-run pack",
-		"docs": "npx rimraf --glob docs && npx typedoc --options ./typedoc.json --tsconfig ./tsconfig.json ./src",
-		"docsification": "docsify --help"
+		"docs": "npx rimraf --glob docs && npx typedoc --options ./typedoc.json --tsconfig ./tsconfig.json ./src"
 	},
 	"repository": {
 		"type": "git",
@@ -121,8 +118,5 @@
 		"ts-mockito": "2.6.1",
 		"typedoc": "0.26.7",
 		"typescript": "5.6.2"
-	},
-	"docpress": {
-		"dist": "dist/docs"
 	}
 }

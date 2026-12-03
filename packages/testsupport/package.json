@@ -26,11 +26,9 @@
 		"fix": "npx @cydran/build fix",
 		"format": "npx @cydran/build format",
 		"build": "npx @cydran/build build",
-		"build.all": "npm run build.release && npm run docs",
 		"clean": "npx @cydran/build clean",
 		"test": "npx @cydran/build test",
-		"docs": "npx rimraf --glob docs && npx typedoc --options ./typedoc.json --tsconfig ./tsconfig.json ./src",
-		"docsification": "docsify --help"
+		"docs": "npx rimraf --glob docs && npx typedoc --options ./typedoc.json --tsconfig ./tsconfig.json ./src"
 	},
 	"repository": {
 		"type": "git",
@@ -111,8 +109,5 @@
 		"jest": "29.7.0",
 		"jest-environment-jsdom": "29.7.0",
 		"jsdom": "25.0.0"
-	},
-	"docpress": {
-		"dist": "dist/docs"
 	}
 }
