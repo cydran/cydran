@@ -31,8 +31,6 @@
 	},
 	"homepage": "https://github.com/cydran/cydran#readme",
 	"dependencies": {
-		"@babel/preset-env": "7.25.4",
-		"@babel/preset-typescript": "7.24.7",
 		"@jest/globals": "29.7.0",
 		"@types/jest": "29.5.14",
 		"@typescript-eslint/eslint-plugin": "8.31.1",
@@ -55,8 +53,6 @@
 		"typescript-eslint": "^8.31.1"
 	},
 	"devDependencies": {
-		"@types/rimraf": "3.0.2",
-		"shx": "0.4.0",
-		"ts-node": "10.9.2"
+		"shx": "0.4.0"
 	}
 }
