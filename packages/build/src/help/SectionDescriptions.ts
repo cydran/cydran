@@ -11,7 +11,7 @@ const SECTION_DESCRIPTIONS: SimpleMap<string> = {
 	"help": "No settings",
 	"lint-package-json-rules": "package.json lint rules, added to the default rules",
 	"source-headers": "Source file headers: whether they are checked, the files and the header file",
-	"test": "No settings",
+	"test": "Unit tests: coverage, setup files, per-test output, test environment, test roots and module directories",
 	"unit-tests": "Unit test check: whether it runs, the files and whether gaps fail validation",
 	"validate": "No settings"
 };
