@@ -3,7 +3,7 @@ import Environment from "./Environment.js";
 import Common from "./config/Common.js";
 import Options from "./Options.js";
 
-const sections = ["start","build", "clean", "test", "eject", "help", "common"];
+const sections = ["build", "clean", "test", "help", "common"];
 
 class Config {
 
