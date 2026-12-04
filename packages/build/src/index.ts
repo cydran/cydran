@@ -1,15 +1,8 @@
 #!/usr/bin/env node
 
 import path from "path";
-import HelpTask from "./task/HelpTask.js";
-import CleanTask from "./task/CleanTask.js";
-import TestTask from "./task/TestTask.js";
-import BuildTask from "./task/BuildTask.js";
-import ValidateTask from "./task/ValidateTask.js";
-import FixTask from "./task/FixTask.js";
-import FormatTask from "./task/FormatTask.js";
-import BannerTask from "./task/BannerTask.js";
 import TaskExecutor from './TaskExecutor.js';
+import { registerTasks } from './Tasks.js';
 import ArgumentsParser from "./ArgumentsParser.js";
 import Config from "./Config.js";
 import ConfigFactory from './config/ConfigFactory.js';
@@ -20,18 +13,11 @@ const dirname: string = path.dirname(filename);
 const appRootPath: string = path.resolve(dirname, "..");
 
 const executor: TaskExecutor = new TaskExecutor();
-executor.register("validate", ValidateTask);
-executor.register("fix", FixTask);
-executor.register("format", FormatTask);
-executor.register("banner", BannerTask);
-executor.register("build", BuildTask);
-executor.register("clean", CleanTask);
-executor.register("test", TestTask);
-executor.register("help", HelpTask);
+registerTasks(executor);
 
 const parser: ArgumentsParser = new ArgumentsParser(process.argv);
 const configFactory: ConfigFactory = new ConfigFactory(appRootPath);
-const config: Config = configFactory.create(parser.getOptions());
+const config: Config = configFactory.create(parser.getOptions(), parser.getTaskArguments());
 
 const taskName = parser.getTaskName();
 

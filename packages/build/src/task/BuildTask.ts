@@ -30,6 +30,10 @@ class BuildTask extends AbstractCompoundTask {
 		this.add(new RemoveWorkOutputTask());
 	}
 
+	public getDescription(): string {
+		return "Clean, compile and bundle the package into its output directory";
+	}
+
 	public async execute(): Promise<void> {
 		const raw: any = this.getTaskConfig(SECTION_NAME);
 

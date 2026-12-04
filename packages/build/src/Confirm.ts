@@ -1,8 +1,14 @@
 import readline from "readline/promises";
+import SimpleMap from "./SimpleMap.js";
 import { requireNotNull } from "./Utils.js";
 
 /** The option that skips the confirmation prompt. */
 const YES_OPTION: string = "yes";
+
+/** The descriptions of the options, shown by the help task. */
+const OPTION_DESCRIPTIONS: SimpleMap<string> = {
+	[YES_OPTION]: "Make the changes without asking first"
+};
 
 async function ask(message: string): Promise<boolean> {
 	const prompt: readline.Interface = readline.createInterface({ input: process.stdin, output: process.stdout });
@@ -46,4 +52,4 @@ async function confirm(taskName: string, message: string, yes: boolean): Promise
 	return proceed;
 }
 
-export { YES_OPTION, confirm };
+export { YES_OPTION, OPTION_DESCRIPTIONS, confirm };

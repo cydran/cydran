@@ -8,6 +8,10 @@ class TestTask extends AbstractTask<any> {
 		super("Test");
 	}
 
+	public getDescription(): string {
+		return "Run the unit tests with Jest, with coverage";
+	}
+
 	public async execute(): Promise<void> {
 		console.log("test Task run");
 

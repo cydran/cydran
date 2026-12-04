@@ -17,8 +17,9 @@ class ConfigFactory {
 		this.appRootPath = requireNotNull(appRootPath, "appRootPath");
 	}
 
-	public create(options: Options): Config {
+	public create(options: Options, taskArguments: string[]): Config {
 		requireNotNull(options, "options");
+		requireNotNull(taskArguments, "taskArguments");
 
 		const resolver: (rootPath: string, childPath: string) => string = (rootPath, childPath) => path.resolve(rootPath, childPath);
 		const environment: Environment = new EnvironmentImpl(this.appRootPath);
@@ -28,7 +29,7 @@ class ConfigFactory {
 		const packageJsonConfig = packageJson["cydran-build"];
 		const raw = mergeConfig(DEFAULT_CONFIG, packageJsonConfig);
 		const common: Common = new CommonImpl(environment, resolver, raw["common"]);
-		const config: Config = new Config(environment, common, raw, packageJson, options);
+		const config: Config = new Config(environment, common, raw, packageJson, options, taskArguments);
 
 		return config;
 	}
