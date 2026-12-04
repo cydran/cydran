@@ -4,7 +4,7 @@ All notable changes to Cydran are documented in this file.
 
 ## [0.7.0](https://github.com/cydran/cydran/compare/v0.6.0...v0.7.0) (unreleased)
 
-In development on `release/0.7.0`. So far 4 pull requests, closing 5 issues (one of them, [#870](https://github.com/cydran/cydran/issues/870), an audit with no code change).
+In development on `release/0.7.0`. So far 5 pull requests, closing 6 issues (one of them, [#870](https://github.com/cydran/cydran/issues/870), an audit with no code change).
 
 ### Testing and sandbox
 
@@ -18,14 +18,16 @@ In development on `release/0.7.0`. So far 4 pull requests, closing 5 issues (one
 
 - **Obsolete scripts and config files removed from the library packages and the root** ([#875](https://github.com/cydran/cydran/issues/875), PR [#886](https://github.com/cydran/cydran/pull/886)). cydran, testsupport and integration lose `tsconfig.test.json`, `.babelrc`, `.jshintrc` and `cydran-metadata.json`, which no tool reads, the `build.all` and `docsification` scripts (both called things that don't exist), `pkg.check` in cydran (run `npm pack --dry-run` instead) and the `docpress` key, along with `.npmignore` lines for tools the repository no longer has (webpack, Babel, nyc, FuseBox and others). The root loses the `package` script, which no package defines, the `notes` key and six stale `.gitignore` entries. The packed files of `@cydran/cydran` and `@cydran/testsupport` are unchanged. Found by the build tooling audit ([#870](https://github.com/cydran/cydran/issues/870)).
 
+- **Unused devDependencies removed from the library packages and the root** ([#874](https://github.com/cydran/cydran/issues/874), PR [#887](https://github.com/cydran/cydran/pull/887)). cydran, testsupport and integration no longer declare `@babel/cli`, `@babel/plugin-transform-modules-umd`, `docpress`, `@types/lodash` or `source-map-support`. cydran also drops `babel-preset-env`, `cjs-to-es6`, `@testing-library/dom` and `@testing-library/jest-dom`; testsupport drops `babel-preset-es2015`, `requirejs` and `ts-mockito`; integration drops `babel-preset-es2015`, `@testing-library/jest-dom` and `requirejs`. The root drops `expose-gc`. These were leftovers of the Babel, docpress, RequireJS and older test setups, and nothing used them. `npm run install` now installs about 2,600 fewer packages across the three libraries. Dependencies that are still used stay: cydran's `requirejs` (its examples) and `ts-mockito`, integration's `@testing-library/dom` and `ts-mockito`, each library's `expose-gc`, and testsupport's runtime dependencies. Published output is unchanged. Found by the build tooling audit ([#870](https://github.com/cydran/cydran/issues/870)).
+
 ### Other
 
 - [`3408d1b`](https://github.com/cydran/cydran/commit/3408d1b6509de4ec85f493392230fb91db1414f6) and [`3aafce8`](https://github.com/cydran/cydran/commit/3aafce87e8bedc8b8df3dadda93b34759275169f): the 0.6.0 release cut was dispatched with `next_version` set to `0.7.0-snapshot`, and the workflow appended `-snapshot` again, so every package went to `0.7.0-snapshot-snapshot`. The version was corrected by hand. [#869](https://github.com/cydran/cydran/issues/869), still open, will make the workflow reject such inputs.
 - [`5a64378`](https://github.com/cydran/cydran/commit/5a64378456a2475de6a53e82d7896f9e8baacf1f): the identical `CHANGELOG.md` files of cydran, testsupport and integration were merged into this root changelog. Their history, 0.0.32 to 0.1.37 with version headings only, is under "Earlier releases" at the end.
 
-### Issues closed (5)
+### Issues closed (6)
 
-[#870](https://github.com/cydran/cydran/issues/870), [#873](https://github.com/cydran/cydran/issues/873), [#875](https://github.com/cydran/cydran/issues/875), [#876](https://github.com/cydran/cydran/issues/876), [#881](https://github.com/cydran/cydran/issues/881)
+[#870](https://github.com/cydran/cydran/issues/870), [#873](https://github.com/cydran/cydran/issues/873), [#874](https://github.com/cydran/cydran/issues/874), [#875](https://github.com/cydran/cydran/issues/875), [#876](https://github.com/cydran/cydran/issues/876), [#881](https://github.com/cydran/cydran/issues/881)
 
 ## [0.6.0](https://github.com/cydran/cydran/compare/v0.5.1...v0.6.0) (2026-12-02)
 
