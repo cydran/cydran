@@ -34,8 +34,16 @@ abstract class AbstractTask<T> implements Task, Output {
 		return this.name;
 	}
 
+	public getDescription(): string {
+		return null;
+	}
+
 	public getSupportedOptions(): string[] {
 		return [];
+	}
+
+	public getMaxArguments(): number {
+		return 0;
 	}
 
 	public getConfig(): Config {

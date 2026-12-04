@@ -11,6 +11,10 @@ class FormatTask extends AbstractTask<any> {
 		super("Format");
 	}
 
+	public getDescription(): string {
+		return "Format the TypeScript source";
+	}
+
 	public getSupportedOptions(): string[] {
 		return [YES_OPTION];
 	}

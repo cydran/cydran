@@ -12,6 +12,10 @@ class BannerTask extends AbstractTask<any> {
 		super("Banner");
 	}
 
+	public getDescription(): string {
+		return "Add the copyright banner to the built files";
+	}
+
 	public async execute(): Promise<void> {
 		const raw: any = this.getTaskConfig(SECTION_NAME);
 		let config: BannerConfig = null;

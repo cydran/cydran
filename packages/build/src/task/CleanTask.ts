@@ -10,6 +10,10 @@ class CleanTask extends AbstractTask<any> {
 		super("Clean");
 	}
 
+	public getDescription(): string {
+		return "Remove the build output (dist, target, coverage and *.tgz by default)";
+	}
+
 	public async execute(): Promise<void> {
 		const packageRoot: string = this.getConfig().getEnvironment().getRootPath();
 		const common = this.getConfig().getCommon();

@@ -17,12 +17,15 @@ class Config {
 
 	private options: Options;
 
-	constructor(environment: Environment, common: Common, raw: any, packageJson: any, options: Options) {
+	private taskArguments: string[];
+
+	constructor(environment: Environment, common: Common, raw: any, packageJson: any, options: Options, taskArguments: string[]) {
 		this.environment = requireNotNull(environment, "environment");
 		this.common = requireNotNull(common, "common");
 		this.raw = requireNotNull(raw, "raw");
 		this.packageJson = requireNotNull(packageJson, "packageJson");
 		this.options = requireNotNull(options, "options");
+		this.taskArguments = requireNotNull(taskArguments, "taskArguments");
 	}
 
 	public getEnvironment(): Environment {
@@ -43,6 +46,11 @@ class Config {
 
 	public getOptions(): Options {
 		return this.options;
+	}
+
+	/** The arguments after the task name that are not options. */
+	public getTaskArguments(): string[] {
+		return this.taskArguments;
 	}
 
 }
