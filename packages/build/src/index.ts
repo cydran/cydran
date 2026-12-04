@@ -1,9 +1,7 @@
 #!/usr/bin/env node
 
 import path from "path";
-import StartTask from "./task/StartTask.js";
 import HelpTask from "./task/HelpTask.js";
-import EjectTask from "./task/EjectTask.js";
 import CleanTask from "./task/CleanTask.js";
 import TestTask from "./task/TestTask.js";
 import BuildTask from "./task/BuildTask.js";
@@ -21,16 +19,14 @@ const filename: string = fileURLToPath(import.meta.url);
 const dirname: string = path.dirname(filename);
 const appRootPath: string = path.resolve(dirname, "..");
 
-const executor: TaskExecutor = new TaskExecutor(HelpTask);
+const executor: TaskExecutor = new TaskExecutor();
 executor.register("validate", ValidateTask);
 executor.register("fix", FixTask);
 executor.register("format", FormatTask);
 executor.register("banner", BannerTask);
-executor.register("start", StartTask);
 executor.register("build", BuildTask);
 executor.register("clean", CleanTask);
 executor.register("test", TestTask);
-executor.register("eject", EjectTask);
 executor.register("help", HelpTask);
 
 const parser: ArgumentsParser = new ArgumentsParser(process.argv);

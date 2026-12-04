@@ -2,16 +2,12 @@ import Config from "./Config.js";
 import SimpleMap from "./SimpleMap.js";
 import Task from "./task/Task.js";
 import Type from "./Type.js";
-import { isDefined, requireNotNull } from './Utils.js';
 
 class TaskExecutor {
 
 	private tasks: SimpleMap<Type<Task>>;
 
-	private defaultTask: Type<Task>;
-
-	constructor(defaultTask: Type<Task>) {
-		this.defaultTask = requireNotNull(defaultTask, "defaultTask");
+	constructor() {
 		this.tasks = {};
 	}
 
@@ -20,11 +16,14 @@ class TaskExecutor {
 	}
 
 	public async execute(name: string, config: Config): Promise<void> {
-		const taskClass = isDefined(this.tasks[name]) ? this.tasks[name] : this.defaultTask;
-		const task = new taskClass(config);
-		const unsupported: string[] = config.getOptions().getUnsupported(task.getSupportedOptions());
+		const known: boolean = Object.prototype.hasOwnProperty.call(this.tasks, name);
+		const task: Task = known ? new this.tasks[name](config) : null;
+		const unsupported: string[] = known ? config.getOptions().getUnsupported(task.getSupportedOptions()) : [];
 
-		if (unsupported.length > 0) {
+		if (!known) {
+			console.error(`${name} is not a task. Tasks: ${Object.keys(this.tasks).sort().join(", ")}`);
+			process.exit(1);
+		} else if (unsupported.length > 0) {
 			for (const option of unsupported) {
 				console.error(`${option} is not an option of ${name}`);
 			}
