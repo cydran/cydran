@@ -10,6 +10,17 @@
 	"clean": {
 		"paths": null
 	},
+	"docs": {
+		"out": "docs",
+		"entryPoint": null,
+		"name": null,
+		"readme": "README.md",
+		"exclude": [
+			"./src/",
+			"**/*+(index|.spec|.e2e).ts",
+			"**/ObjectUtils.ts"
+		]
+	},
 	"test": {
 		"coverage": true,
 		"setupFiles": [],
