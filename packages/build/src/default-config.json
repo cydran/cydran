@@ -10,7 +10,14 @@
 	"clean": {
 		"paths": null
 	},
-	"test": {},
+	"test": {
+		"coverage": true,
+		"setupFiles": [],
+		"verbose": true,
+		"environment": "jsdom",
+		"roots": null,
+		"moduleDirectories": null
+	},
 	"help": {},
 	"eslint-rules": {
 		"@typescript-eslint/parameter-properties": [
