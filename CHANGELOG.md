@@ -4,7 +4,7 @@ All notable changes to Cydran are documented in this file.
 
 ## [0.7.0](https://github.com/cydran/cydran/compare/v0.6.0...v0.7.0) (unreleased)
 
-In development on `release/0.7.0`. So far 7 pull requests, closing 8 issues (one of them, [#870](https://github.com/cydran/cydran/issues/870), an audit with no code change).
+In development on `release/0.7.0`. So far 8 pull requests, closing 9 issues (one of them, [#870](https://github.com/cydran/cydran/issues/870), an audit with no code change).
 
 ### Testing and sandbox
 
@@ -24,14 +24,16 @@ In development on `release/0.7.0`. So far 7 pull requests, closing 8 issues (one
 
 - **`help` in `@cydran/build` lists the tasks, options and configuration** ([#878](https://github.com/cydran/cydran/issues/878), PR [#889](https://github.com/cydran/cydran/pull/889)). `npx @cydran/build help` printed only "Help Task run" and created empty `dist/` and `target/` directories. It now lists every task with a one-line description and its options, the `cydran-build` configuration sections, and the path of the tool's `default-config.json`, and creates nothing. `help <task>` describes one task. Arguments after the task name that don't start with `--` are no longer read as options: `help` takes at most one, the other tasks none, and a command with more fails with exit code 1 before anything runs (`build takes no arguments: foo`, where it used to report `foo is not an option of build`). A unit test checks that every task, option and configuration section has a description. Found by the build tooling audit ([#870](https://github.com/cydran/cydran/issues/870)).
 
+- **The `test` task of `@cydran/build` is configurable** ([#880](https://github.com/cydran/cydran/issues/880), PR [#890](https://github.com/cydran/cydran/pull/890)). The `test` task ran Jest with a fixed configuration. The `test` section now sets `coverage`, `setupFiles` (a package's own setup files, run after the tool's), `verbose`, `environment` (`jsdom` or `node`), `roots` and `moduleDirectories`. `roots` and `moduleDirectories` default to the directories of the `common` section. The defaults give the same configuration as before, and no package sets the section, so test results and coverage are unchanged. A wrong value fails the task with the property named before any test runs. ts-jest is now given the package's `tsconfig.json` through `tsconfig`, the option it reads; `tsConfigPath` was ignored. Found by the build tooling audit ([#870](https://github.com/cydran/cydran/issues/870)).
+
 ### Other
 
 - [`3408d1b`](https://github.com/cydran/cydran/commit/3408d1b6509de4ec85f493392230fb91db1414f6) and [`3aafce8`](https://github.com/cydran/cydran/commit/3aafce87e8bedc8b8df3dadda93b34759275169f): the 0.6.0 release cut was dispatched with `next_version` set to `0.7.0-snapshot`, and the workflow appended `-snapshot` again, so every package went to `0.7.0-snapshot-snapshot`. The version was corrected by hand. [#869](https://github.com/cydran/cydran/issues/869), still open, will make the workflow reject such inputs.
 - [`5a64378`](https://github.com/cydran/cydran/commit/5a64378456a2475de6a53e82d7896f9e8baacf1f): the identical `CHANGELOG.md` files of cydran, testsupport and integration were merged into this root changelog. Their history, 0.0.32 to 0.1.37 with version headings only, is under "Earlier releases" at the end.
 
-### Issues closed (8)
+### Issues closed (9)
 
-[#870](https://github.com/cydran/cydran/issues/870), [#873](https://github.com/cydran/cydran/issues/873), [#874](https://github.com/cydran/cydran/issues/874), [#875](https://github.com/cydran/cydran/issues/875), [#876](https://github.com/cydran/cydran/issues/876), [#877](https://github.com/cydran/cydran/issues/877), [#878](https://github.com/cydran/cydran/issues/878), [#881](https://github.com/cydran/cydran/issues/881)
+[#870](https://github.com/cydran/cydran/issues/870), [#873](https://github.com/cydran/cydran/issues/873), [#874](https://github.com/cydran/cydran/issues/874), [#875](https://github.com/cydran/cydran/issues/875), [#876](https://github.com/cydran/cydran/issues/876), [#877](https://github.com/cydran/cydran/issues/877), [#878](https://github.com/cydran/cydran/issues/878), [#880](https://github.com/cydran/cydran/issues/880), [#881](https://github.com/cydran/cydran/issues/881)
 
 ## [0.6.0](https://github.com/cydran/cydran/compare/v0.5.1...v0.6.0) (2026-12-02)
 
