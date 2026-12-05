@@ -1,8 +1,4 @@
 {
-	"start": {
-		"port": 8080,
-		"host": "localhost"
-	},
 	"build": {
 		"active": false,
 		"name": null,
@@ -14,7 +10,25 @@
 	"clean": {
 		"paths": null
 	},
-	"test": {},
+	"docs": {
+		"out": "docs",
+		"entryPoint": null,
+		"name": null,
+		"readme": "README.md",
+		"exclude": [
+			"./src/",
+			"**/*+(index|.spec|.e2e).ts",
+			"**/ObjectUtils.ts"
+		]
+	},
+	"test": {
+		"coverage": true,
+		"setupFiles": [],
+		"verbose": true,
+		"environment": "jsdom",
+		"roots": null,
+		"moduleDirectories": null
+	},
 	"help": {},
 	"eslint-rules": {
 		"@typescript-eslint/parameter-properties": [
@@ -71,17 +85,10 @@
 	},
 	"common": {
 		"type": "lib",
-		"staticDirectory": "static",
 		"distDirectory": "dist",
 		"workDirectory": "target",
 		"srcDirectory": "src",
 		"testDirectory": "test",
-		"staticFileExtensions": [
-			"png",
-			"svg",
-			"jpg",
-			"gif"
-		],
 		"textFileExtensions": [
 			"html",
 			"htm",

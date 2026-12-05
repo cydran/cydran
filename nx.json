@@ -2,7 +2,7 @@
 	"targetDefaults": {
 		"validate": {
 			"cache": true,
-			"dependsOn": ["^build", "build"],
+			"dependsOn": ["^build"],
 			"inputs": [
 				"{projectRoot}/src/**/*",
 				"{projectRoot}/test/**/*",

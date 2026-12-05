@@ -17,6 +17,10 @@ class ValidateTask extends AbstractCompoundTask {
 		this.add(new CheckFormattingTask());
 		this.add(new EsLintTask());
 	}
+
+	public getDescription(): string {
+		return "Check unit tests, dependencies, package.json, source headers, formatting and lint";
+	}
 	
 }
 

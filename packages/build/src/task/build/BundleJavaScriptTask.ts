@@ -31,6 +31,7 @@ class BundleJavaScriptTask extends AbstractTask<any> {
 		}
 
 		const tsConfigPath: string = paths.getBundlerTsConfig();
+		fs.mkdirSync(path.dirname(tsConfigPath), { recursive: true });
 		fs.writeFileSync(tsConfigPath, JSON.stringify({ compilerOptions: { baseUrl: paths.getCompiledPath() }, include: [] }, null, "\t") + "\n", "utf8");
 
 		try {
