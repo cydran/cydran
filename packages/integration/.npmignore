@@ -6,7 +6,6 @@ npm-debug.log
 tsconfig*.json
 .vscode/
 coverage/**
-typedoc.json
 nbproject/**
 docs/**
 test/**

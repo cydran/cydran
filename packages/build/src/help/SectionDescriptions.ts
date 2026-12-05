@@ -6,6 +6,7 @@ const SECTION_DESCRIPTIONS: SimpleMap<string> = {
 	"build": "Library build: whether it runs, bundle name, target, platform, external dependencies and globals",
 	"clean": "Paths the clean task removes",
 	"common": "Source, test, output and work directories",
+	"docs": "API documentation: output directory, entry point, title, readme and excluded files",
 	"eslint-rules": "ESLint rules, added to the default rules",
 	"format": "Source formatting: whether it is checked, the files, line width, indentation, quotes and spacing",
 	"help": "No settings",

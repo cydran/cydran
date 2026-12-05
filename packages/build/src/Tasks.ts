@@ -1,6 +1,7 @@
 import BannerTask from "./task/BannerTask.js";
 import BuildTask from "./task/BuildTask.js";
 import CleanTask from "./task/CleanTask.js";
+import DocsTask from "./task/DocsTask.js";
 import FixTask from "./task/FixTask.js";
 import FormatTask from "./task/FormatTask.js";
 import HelpTask from "./task/HelpTask.js";
@@ -20,6 +21,7 @@ function registerTasks(executor: TaskExecutor): void {
 	executor.register("build", () => new BuildTask());
 	executor.register("clean", () => new CleanTask());
 	executor.register("test", () => new TestTask());
+	executor.register("docs", () => new DocsTask());
 	executor.register("help", () => new HelpTask(executor));
 }
 

@@ -17,6 +17,7 @@
 		"resolveJsonModule": true,
 		"emitDeclarationOnly": false,
 		"noLib": false,
+		"skipLibCheck": true,
 		"noEmitHelpers": false,
 		"outDir": "./bin/",
 		"newLine": "lf",
