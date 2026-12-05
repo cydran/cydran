@@ -84,8 +84,7 @@
 	"devDependencies": {
 		"@cydran/build": "file:../build",
 		"@types/node": "22.5.4",
-		"expose-gc": "1.0.0",
-		"typescript": "5.6.2"
+		"expose-gc": "1.0.0"
 	},
 	"dependencies": {
 		"@cydran/cydran": "file:../cydran",

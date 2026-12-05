@@ -12,7 +12,11 @@
 import * as path from "path";
 import { execFileSync } from "child_process";
 
-const TSC: string = path.resolve("node_modules", "typescript", "bin", "tsc");
+// The fixtures are checked with the TypeScript that @cydran/build compiles the packages with, the one that produced the
+// declaration files they import. This package has no TypeScript of its own.
+const TOOL_ROOT: string = path.dirname(require.resolve("@cydran/build/package.json"));
+
+const TSC: string = require.resolve("typescript/bin/tsc", { paths: [TOOL_ROOT] });
 
 const FIXTURES: string = path.resolve(__dirname, "types");
 
