@@ -4,7 +4,7 @@ All notable changes to Cydran are documented in this file.
 
 ## [0.7.0](https://github.com/cydran/cydran/compare/v0.6.0...v0.7.0) (unreleased)
 
-In development on `release/0.7.0`. So far 12 pull requests, closing 13 issues (one of them, [#870](https://github.com/cydran/cydran/issues/870), an audit with no code change).
+In development on `release/0.7.0`. So far 13 pull requests, closing 14 issues (one of them, [#870](https://github.com/cydran/cydran/issues/870), an audit with no code change).
 
 ### Testing and sandbox
 
@@ -34,14 +34,16 @@ In development on `release/0.7.0`. So far 12 pull requests, closing 13 issues (o
 
 - **The release workflow accepts only plain versions** ([#869](https://github.com/cydran/cydran/issues/869), PR [#895](https://github.com/cydran/cydran/pull/895)). `release_version` and `next_version` must be plain `x.y.z` numbers without leading zeros, `next_version` must be higher, and `release_version` must match the snapshot version on `master`; otherwise the run fails before anything is committed, tagged or published. This prevents a repeat of the `0.7.0-snapshot-snapshot` version below. The inputs are no longer pasted into the step's script, the input descriptions say what to enter, and the run title loses its stray quote.
 
+- **`EsLintTask` follows the one-exit rule** ([#866](https://github.com/cydran/cydran/issues/866), PR [#897](https://github.com/cydran/cydran/pull/897)). The maintainer coding rules from the [#817](https://github.com/cydran/cydran/issues/817) review (one return per method, argument guards at the top, errors constructed where they are thrown, the normal path in the `else` of a `process.exit` check) now hold across `@cydran/build`. The only exception left in the older code was `EsLintTask`, which exited when `tsconfig.json` was missing and then carried on after the check; its normal path is now in the `else` branch. Behavior and output are unchanged.
+
 ### Other
 
-- [`3408d1b`](https://github.com/cydran/cydran/commit/3408d1b6509de4ec85f493392230fb91db1414f6) and [`3aafce8`](https://github.com/cydran/cydran/commit/3aafce87e8bedc8b8df3dadda93b34759275169f): the 0.6.0 release cut was dispatched with `next_version` set to `0.7.0-snapshot`, and the workflow appended `-snapshot` again, so every package went to `0.7.0-snapshot-snapshot`. The version was corrected by hand. [#869](https://github.com/cydran/cydran/issues/869), still open, will make the workflow reject such inputs.
+- [`3408d1b`](https://github.com/cydran/cydran/commit/3408d1b6509de4ec85f493392230fb91db1414f6) and [`3aafce8`](https://github.com/cydran/cydran/commit/3aafce87e8bedc8b8df3dadda93b34759275169f): the 0.6.0 release cut was dispatched with `next_version` set to `0.7.0-snapshot`, and the workflow appended `-snapshot` again, so every package went to `0.7.0-snapshot-snapshot`. The version was corrected by hand. [#869](https://github.com/cydran/cydran/issues/869) makes the workflow reject such inputs.
 - [`5a64378`](https://github.com/cydran/cydran/commit/5a64378456a2475de6a53e82d7896f9e8baacf1f): the identical `CHANGELOG.md` files of cydran, testsupport and integration were merged into this root changelog. Their history, 0.0.32 to 0.1.37 with version headings only, is under "Earlier releases" at the end.
 
-### Issues closed (13)
+### Issues closed (14)
 
-[#869](https://github.com/cydran/cydran/issues/869), [#870](https://github.com/cydran/cydran/issues/870), [#873](https://github.com/cydran/cydran/issues/873), [#874](https://github.com/cydran/cydran/issues/874), [#875](https://github.com/cydran/cydran/issues/875), [#876](https://github.com/cydran/cydran/issues/876), [#877](https://github.com/cydran/cydran/issues/877), [#878](https://github.com/cydran/cydran/issues/878), [#879](https://github.com/cydran/cydran/issues/879), [#880](https://github.com/cydran/cydran/issues/880), [#881](https://github.com/cydran/cydran/issues/881), [#884](https://github.com/cydran/cydran/issues/884), [#891](https://github.com/cydran/cydran/issues/891)
+[#866](https://github.com/cydran/cydran/issues/866), [#869](https://github.com/cydran/cydran/issues/869), [#870](https://github.com/cydran/cydran/issues/870), [#873](https://github.com/cydran/cydran/issues/873), [#874](https://github.com/cydran/cydran/issues/874), [#875](https://github.com/cydran/cydran/issues/875), [#876](https://github.com/cydran/cydran/issues/876), [#877](https://github.com/cydran/cydran/issues/877), [#878](https://github.com/cydran/cydran/issues/878), [#879](https://github.com/cydran/cydran/issues/879), [#880](https://github.com/cydran/cydran/issues/880), [#881](https://github.com/cydran/cydran/issues/881), [#884](https://github.com/cydran/cydran/issues/884), [#891](https://github.com/cydran/cydran/issues/891)
 
 ## [0.6.0](https://github.com/cydran/cydran/compare/v0.5.1...v0.6.0) (2026-12-02)
 
