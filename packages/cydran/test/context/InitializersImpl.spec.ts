@@ -9,6 +9,7 @@
 import InitializersImpl from "context/InitializersImpl";
 import { CallBackThisObject } from "CydranTypes";
 import { test, expect } from "@jest/globals";
+import gc from "expose-gc/function";
 
 test("execute invokes every registered callback once, in registration order", () => {
 	const order: number[] = [];
@@ -72,10 +73,9 @@ test("duplicate registration runs the callback twice (no de-duplication)", () =>
 
 // Retention across GC — guards against reverting to weak-reference storage. The callback is registered
 // inline with no other strong reference; under weak storage a forced collection could drop it before
-// execute() runs. Requires node --expose-gc; skipped (noted) when global.gc is unavailable.
-const forceGc: (() => void) | undefined = (globalThis as { gc?: () => void }).gc as () => void;
-
-((forceGc as unknown) ? test : test.skip)("registered callback survives a forced garbage collection", async () => {
+// execute() runs. gc comes from expose-gc, imported here so the test doesn't depend on another spec having
+// exposed it first.
+test("registered callback survives a forced garbage collection", async () => {
 	const calls: number[] = [];
 	const specimen: InitializersImpl<string> = new InitializersImpl<string>();
 
@@ -83,9 +83,9 @@ const forceGc: (() => void) | undefined = (globalThis as { gc?: () => void }).gc
 		calls.push(1);
 	});
 
-	forceGc();
+	gc();
 	await new Promise<void>((resolve) => setTimeout(resolve, 0));
-	forceGc();
+	gc();
 
 	specimen.execute("ctx");
 
