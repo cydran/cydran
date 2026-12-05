@@ -28,46 +28,46 @@ class EsLintTask extends AbstractTask<any> {
 		if (fs.existsSync(tsConfigPath) === false) {
 			console.error(`\n\n\nNo tsconfig.json found at ${tsConfigPath}\n\n\n`);
 			process.exit(1);
-		}
-
-		const config: Linter.Config<Linter.RulesRecord>[] = tseslint.config(
-			eslint.configs.recommended,
-			tseslint.configs.recommended,
-			{
-				languageOptions: {
-					"parser": typescriptEslintParser,
-					"parserOptions": {
-						"ecmaVersion": "latest",
-						"sourceType": "script",
-						"project": tsConfigPath
+		} else {
+			const config: Linter.Config<Linter.RulesRecord>[] = tseslint.config(
+				eslint.configs.recommended,
+				tseslint.configs.recommended,
+				{
+					languageOptions: {
+						"parser": typescriptEslintParser,
+						"parserOptions": {
+							"ecmaVersion": "latest",
+							"sourceType": "script",
+							"project": tsConfigPath
+						},
 					},
+					files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
+					rules: this.getTaskConfig("eslint-rules"),
 				},
-				files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
-				rules: this.getTaskConfig("eslint-rules"),
-			},
-			// Last, so that no rule above can conflict with the formatter
-			eslintConfigPrettier
-		) as Linter.Config<Linter.RulesRecord>[];
+				// Last, so that no rule above can conflict with the formatter
+				eslintConfigPrettier
+			) as Linter.Config<Linter.RulesRecord>[];
 
-		const params: ESLint.Options = {
-			cwd: targetDirectory,
-			overrideConfigFile: true,
-			overrideConfig: config
-		};
+			const params: ESLint.Options = {
+				cwd: targetDirectory,
+				overrideConfigFile: true,
+				overrideConfig: config
+			};
 
-		try {
-			const eslint = new ESLint(params);
-			const results = await eslint.lintFiles(["."]);
-			const formatter = await eslint.loadFormatter("stylish");
-			const resultText = formatter.format(results);
-			console.log(resultText);
+			try {
+				const eslint = new ESLint(params);
+				const results = await eslint.lintFiles(["."]);
+				const formatter = await eslint.loadFormatter("stylish");
+				const resultText = formatter.format(results);
+				console.log(resultText);
 
-			if (results.filter(result => result.errorCount > 0).length > 0) {
+				if (results.filter(result => result.errorCount > 0).length > 0) {
+					process.exit(1);
+				}
+			} catch (error) {
+				console.error(error);
 				process.exit(1);
 			}
-		} catch (error) {
-			console.error(error);
-			process.exit(1);
 		}
 	}
 
