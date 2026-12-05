@@ -79,6 +79,7 @@ class BundleDeclarationsTask extends AbstractTask<any> {
 		compilerOptions["typeRoots"] = typeRoots;
 
 		const tsConfigPath: string = paths.getDeclarationsTsConfig();
+		fs.mkdirSync(path.dirname(tsConfigPath), { recursive: true });
 		fs.writeFileSync(tsConfigPath, JSON.stringify({ compilerOptions: compilerOptions, files: [paths.getCompiledDeclarationEntry()] }, null, "\t") + "\n", "utf8");
 
 		return tsConfigPath;
