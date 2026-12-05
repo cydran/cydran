@@ -4,7 +4,7 @@ All notable changes to Cydran are documented in this file.
 
 ## [0.7.0](https://github.com/cydran/cydran/compare/v0.6.0...v0.7.0) (unreleased)
 
-In development on `release/0.7.0`. So far 9 pull requests, closing 10 issues (one of them, [#870](https://github.com/cydran/cydran/issues/870), an audit with no code change).
+In development on `release/0.7.0`. So far 10 pull requests, closing 11 issues (one of them, [#870](https://github.com/cydran/cydran/issues/870), an audit with no code change).
 
 ### Testing and sandbox
 
@@ -28,14 +28,16 @@ In development on `release/0.7.0`. So far 9 pull requests, closing 10 issues (on
 
 - **A `docs` task in `@cydran/build`** ([#879](https://github.com/cydran/cydran/issues/879), PR [#892](https://github.com/cydran/cydran/pull/892)). cydran, testsupport and integration generated their API documentation with their own `docs` scripts (`rimraf`, then `typedoc` with a package `typedoc.json`). They now run `npx @cydran/build docs`, which generates the same pages into `docs/` and replaces its contents on each run, as before. A new `docs` section sets the output directory, entry point, title, readme and excluded files, with defaults matching the old `typedoc.json` files. An output directory that is or contains the source, test, output or work directory, or is inside the source or test directory, fails the task before anything is written. `typedoc` moves to the tool's dependencies, and the packages lose `typedoc.json` and their `typedoc` and `rimraf` devDependencies. Published output is unchanged. Found by the build tooling audit ([#870](https://github.com/cydran/cydran/issues/870)).
 
+- **`@cydran/build` tasks no longer create empty `dist` and `target` directories** ([#884](https://github.com/cydran/cydran/issues/884), PR [#893](https://github.com/cydran/cydran/pull/893)). Every task except `help` created the package's output and work directories before it ran, so `validate`, `fix`, `format`, `test`, `docs` and an inactive `build` left them behind empty, and a root `npm run validate` on a clean tree left them in integration and sandbox. Tasks now create only the directories they write to. A successful `build` still leaves an empty `target/`. Build output and test results are unchanged.
+
 ### Other
 
 - [`3408d1b`](https://github.com/cydran/cydran/commit/3408d1b6509de4ec85f493392230fb91db1414f6) and [`3aafce8`](https://github.com/cydran/cydran/commit/3aafce87e8bedc8b8df3dadda93b34759275169f): the 0.6.0 release cut was dispatched with `next_version` set to `0.7.0-snapshot`, and the workflow appended `-snapshot` again, so every package went to `0.7.0-snapshot-snapshot`. The version was corrected by hand. [#869](https://github.com/cydran/cydran/issues/869), still open, will make the workflow reject such inputs.
 - [`5a64378`](https://github.com/cydran/cydran/commit/5a64378456a2475de6a53e82d7896f9e8baacf1f): the identical `CHANGELOG.md` files of cydran, testsupport and integration were merged into this root changelog. Their history, 0.0.32 to 0.1.37 with version headings only, is under "Earlier releases" at the end.
 
-### Issues closed (10)
+### Issues closed (11)
 
-[#870](https://github.com/cydran/cydran/issues/870), [#873](https://github.com/cydran/cydran/issues/873), [#874](https://github.com/cydran/cydran/issues/874), [#875](https://github.com/cydran/cydran/issues/875), [#876](https://github.com/cydran/cydran/issues/876), [#877](https://github.com/cydran/cydran/issues/877), [#878](https://github.com/cydran/cydran/issues/878), [#879](https://github.com/cydran/cydran/issues/879), [#880](https://github.com/cydran/cydran/issues/880), [#881](https://github.com/cydran/cydran/issues/881)
+[#870](https://github.com/cydran/cydran/issues/870), [#873](https://github.com/cydran/cydran/issues/873), [#874](https://github.com/cydran/cydran/issues/874), [#875](https://github.com/cydran/cydran/issues/875), [#876](https://github.com/cydran/cydran/issues/876), [#877](https://github.com/cydran/cydran/issues/877), [#878](https://github.com/cydran/cydran/issues/878), [#879](https://github.com/cydran/cydran/issues/879), [#880](https://github.com/cydran/cydran/issues/880), [#881](https://github.com/cydran/cydran/issues/881), [#884](https://github.com/cydran/cydran/issues/884)
 
 ## [0.6.0](https://github.com/cydran/cydran/compare/v0.5.1...v0.6.0) (2026-12-02)
 
