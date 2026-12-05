@@ -4,11 +4,13 @@ All notable changes to Cydran are documented in this file.
 
 ## [0.7.0](https://github.com/cydran/cydran/compare/v0.6.0...v0.7.0) (unreleased)
 
-In development on `release/0.7.0`. So far 13 pull requests, closing 14 issues (one of them, [#870](https://github.com/cydran/cydran/issues/870), an audit with no code change).
+In development on `release/0.7.0`. So far 14 pull requests, closing 15 issues (one of them, [#870](https://github.com/cydran/cydran/issues/870), an audit with no code change).
 
 ### Testing and sandbox
 
 - **Per-package fast Jest setup removed** ([#873](https://github.com/cydran/cydran/issues/873), PR [#885](https://github.com/cydran/cydran/pull/885)). cydran, testsupport and integration no longer have `conf/jest.unit.ts`, `conf/jest.setup.js` and `babel.config.js`, or the devDependencies `@babel/core`, `@babel/preset-env`, `@babel/preset-typescript` and `ts-node`. They served `npx jest -c conf/jest.unit.ts`, a fast run through Babel that didn't type-check, so it could pass tests that `npm run test` fails. `npm run test` (ts-jest, type-checked) is now the only way to run the tests, and it used none of the removed files or dependencies. Published output is unchanged. Decided by the build tooling audit ([#870](https://github.com/cydran/cydran/issues/870)).
+
+- **The forced-GC test of `InitializersImpl` always runs** ([#896](https://github.com/cydran/cydran/issues/896), PR [#898](https://github.com/cydran/cydran/pull/898)). The test that guards against storing initializers weakly again read a global `gc` and was skipped when it was missing. The global only existed when another test file had imported `expose-gc` earlier in the same Jest worker, so depending on the order the test was silently skipped. The spec now imports `gc` itself and always runs the test. Test counts are unchanged.
 
 ### Build and CI
 
@@ -41,9 +43,9 @@ In development on `release/0.7.0`. So far 13 pull requests, closing 14 issues (o
 - [`3408d1b`](https://github.com/cydran/cydran/commit/3408d1b6509de4ec85f493392230fb91db1414f6) and [`3aafce8`](https://github.com/cydran/cydran/commit/3aafce87e8bedc8b8df3dadda93b34759275169f): the 0.6.0 release cut was dispatched with `next_version` set to `0.7.0-snapshot`, and the workflow appended `-snapshot` again, so every package went to `0.7.0-snapshot-snapshot`. The version was corrected by hand. [#869](https://github.com/cydran/cydran/issues/869) makes the workflow reject such inputs.
 - [`5a64378`](https://github.com/cydran/cydran/commit/5a64378456a2475de6a53e82d7896f9e8baacf1f): the identical `CHANGELOG.md` files of cydran, testsupport and integration were merged into this root changelog. Their history, 0.0.32 to 0.1.37 with version headings only, is under "Earlier releases" at the end.
 
-### Issues closed (14)
+### Issues closed (15)
 
-[#866](https://github.com/cydran/cydran/issues/866), [#869](https://github.com/cydran/cydran/issues/869), [#870](https://github.com/cydran/cydran/issues/870), [#873](https://github.com/cydran/cydran/issues/873), [#874](https://github.com/cydran/cydran/issues/874), [#875](https://github.com/cydran/cydran/issues/875), [#876](https://github.com/cydran/cydran/issues/876), [#877](https://github.com/cydran/cydran/issues/877), [#878](https://github.com/cydran/cydran/issues/878), [#879](https://github.com/cydran/cydran/issues/879), [#880](https://github.com/cydran/cydran/issues/880), [#881](https://github.com/cydran/cydran/issues/881), [#884](https://github.com/cydran/cydran/issues/884), [#891](https://github.com/cydran/cydran/issues/891)
+[#866](https://github.com/cydran/cydran/issues/866), [#869](https://github.com/cydran/cydran/issues/869), [#870](https://github.com/cydran/cydran/issues/870), [#873](https://github.com/cydran/cydran/issues/873), [#874](https://github.com/cydran/cydran/issues/874), [#875](https://github.com/cydran/cydran/issues/875), [#876](https://github.com/cydran/cydran/issues/876), [#877](https://github.com/cydran/cydran/issues/877), [#878](https://github.com/cydran/cydran/issues/878), [#879](https://github.com/cydran/cydran/issues/879), [#880](https://github.com/cydran/cydran/issues/880), [#881](https://github.com/cydran/cydran/issues/881), [#884](https://github.com/cydran/cydran/issues/884), [#891](https://github.com/cydran/cydran/issues/891), [#896](https://github.com/cydran/cydran/issues/896)
 
 ## [0.6.0](https://github.com/cydran/cydran/compare/v0.5.1...v0.6.0) (2026-12-02)
 
