@@ -2,6 +2,54 @@
 
 All notable changes to Cydran are documented in this file.
 
+## [0.7.0](https://github.com/cydran/cydran/compare/v0.6.0...v0.7.0) (unreleased)
+
+In development on `release/0.7.0`. So far 16 pull requests, closing 17 issues (one of them, [#870](https://github.com/cydran/cydran/issues/870), an audit with no code change).
+
+### Testing and sandbox
+
+- **Per-package fast Jest setup removed** ([#873](https://github.com/cydran/cydran/issues/873), PR [#885](https://github.com/cydran/cydran/pull/885)). cydran, testsupport and integration no longer have `conf/jest.unit.ts`, `conf/jest.setup.js` and `babel.config.js`, or the devDependencies `@babel/core`, `@babel/preset-env`, `@babel/preset-typescript` and `ts-node`. They served `npx jest -c conf/jest.unit.ts`, a fast run through Babel that didn't type-check, so it could pass tests that `npm run test` fails. `npm run test` (ts-jest, type-checked) is now the only way to run the tests, and it used none of the removed files or dependencies. Published output is unchanged. Decided by the build tooling audit ([#870](https://github.com/cydran/cydran/issues/870)).
+
+- **The forced-GC test of `InitializersImpl` always runs** ([#896](https://github.com/cydran/cydran/issues/896), PR [#898](https://github.com/cydran/cydran/pull/898)). The test that guards against storing initializers weakly again read a global `gc` and was skipped when it was missing. The global only existed when another test file had imported `expose-gc` earlier in the same Jest worker, so depending on the order the test was silently skipped. The spec now imports `gc` itself and always runs the test. Test counts are unchanged.
+
+### Build and CI
+
+- **Unused dependencies removed from `@cydran/build`** ([#876](https://github.com/cydran/cydran/issues/876), PR [#882](https://github.com/cydran/cydran/pull/882)). The tool's `babel.config.js` and its two Babel presets, `@types/rimraf` and `ts-node` (with its `tsconfig.json` section) are removed. Each was proven unused: nothing loads the Babel config because every Jest configuration sets a ts-jest transform, nothing imports `rimraf`, and nothing runs `ts-node`, which Jest would only need for a `jest.config.ts`. The tool's npm scripts are unchanged. The packages that link the tool see only their lockfiles' `../build` entries change. Found by the build tooling audit ([#870](https://github.com/cydran/cydran/issues/870)), which filed the remaining work before `@cydran/build` moves to its own repository as [#872](https://github.com/cydran/cydran/issues/872) to [#880](https://github.com/cydran/cydran/issues/880).
+
+- **No more circular task dependency between `build` and `validate`** ([#881](https://github.com/cydran/cydran/issues/881), PR [#883](https://github.com/cydran/cydran/pull/883)). Every build printed "The task graph has a circular dependency", because `nx.json` made `validate` depend on the project's own `build` while `build` depends on `validate` and `test`. `validate` now depends only on its dependencies' builds, so each project runs `validate`, `test` and `build` in that order, as the graph now guarantees. A full build runs the same tasks as before, and a root `npm run validate` builds only the projects others depend on.
+
+- **Obsolete scripts and config files removed from the library packages and the root** ([#875](https://github.com/cydran/cydran/issues/875), PR [#886](https://github.com/cydran/cydran/pull/886)). cydran, testsupport and integration lose `tsconfig.test.json`, `.babelrc`, `.jshintrc` and `cydran-metadata.json`, which no tool reads, the `build.all` and `docsification` scripts (both called things that don't exist), `pkg.check` in cydran (run `npm pack --dry-run` instead) and the `docpress` key, along with `.npmignore` lines for tools the repository no longer has (webpack, Babel, nyc, FuseBox and others). The root loses the `package` script, which no package defines, the `notes` key and six stale `.gitignore` entries. The packed files of `@cydran/cydran` and `@cydran/testsupport` are unchanged. Found by the build tooling audit ([#870](https://github.com/cydran/cydran/issues/870)).
+
+- **Unused devDependencies removed from the library packages and the root** ([#874](https://github.com/cydran/cydran/issues/874), PR [#887](https://github.com/cydran/cydran/pull/887)). cydran, testsupport and integration no longer declare `@babel/cli`, `@babel/plugin-transform-modules-umd`, `docpress`, `@types/lodash` or `source-map-support`. cydran also drops `babel-preset-env`, `cjs-to-es6`, `@testing-library/dom` and `@testing-library/jest-dom`; testsupport drops `babel-preset-es2015`, `requirejs` and `ts-mockito`; integration drops `babel-preset-es2015`, `@testing-library/jest-dom` and `requirejs`. The root drops `expose-gc`. These were leftovers of the Babel, docpress, RequireJS and older test setups, and nothing used them. `npm run install` now installs about 2,600 fewer packages across the three libraries. Dependencies that are still used stay: cydran's `requirejs` (its examples) and `ts-mockito`, integration's `@testing-library/dom` and `ts-mockito`, each library's `expose-gc`, and testsupport's runtime dependencies. Published output is unchanged. Found by the build tooling audit ([#870](https://github.com/cydran/cydran/issues/870)).
+
+- **`start` and `eject` tasks removed from `@cydran/build`, and unknown task names fail** ([#877](https://github.com/cydran/cydran/issues/877), PR [#888](https://github.com/cydran/cydran/pull/888)). `start` copied a static directory into `dist/` and served it with Express; the sandbox builds and serves with Vite, and only its unused `start.new` script called it. `eject` only printed "Not yet implemented". Both are removed with the `start` configuration section, the `staticDirectory` and `staticFileExtensions` defaults and the `express` and `fs-extra` dependencies. The sandbox loses its `start.new`, `build.new` and `eject` scripts and its old `static/` directory. An unknown task name, such as `start` now or a misspelling, fails with exit code 1 and a list of the tasks, instead of silently running `help`; with no task name, `help` still runs. Found by the build tooling audit ([#870](https://github.com/cydran/cydran/issues/870)).
+
+- **`help` in `@cydran/build` lists the tasks, options and configuration** ([#878](https://github.com/cydran/cydran/issues/878), PR [#889](https://github.com/cydran/cydran/pull/889)). `npx @cydran/build help` printed only "Help Task run" and created empty `dist/` and `target/` directories. It now lists every task with a one-line description and its options, the `cydran-build` configuration sections, and the path of the tool's `default-config.json`, and creates nothing. `help <task>` describes one task. Arguments after the task name that don't start with `--` are no longer read as options: `help` takes at most one, the other tasks none, and a command with more fails with exit code 1 before anything runs (`build takes no arguments: foo`, where it used to report `foo is not an option of build`). A unit test checks that every task, option and configuration section has a description. Found by the build tooling audit ([#870](https://github.com/cydran/cydran/issues/870)).
+
+- **The `test` task of `@cydran/build` is configurable** ([#880](https://github.com/cydran/cydran/issues/880), PR [#890](https://github.com/cydran/cydran/pull/890)). The `test` task ran Jest with a fixed configuration. The `test` section now sets `coverage`, `setupFiles` (a package's own setup files, run after the tool's), `verbose`, `environment` (`jsdom` or `node`), `roots` and `moduleDirectories`. `roots` and `moduleDirectories` default to the directories of the `common` section. The defaults give the same configuration as before, and no package sets the section, so test results and coverage are unchanged. A wrong value fails the task with the property named before any test runs. ts-jest is now given the package's `tsconfig.json` through `tsconfig`, the option it reads; `tsConfigPath` was ignored. Found by the build tooling audit ([#870](https://github.com/cydran/cydran/issues/870)).
+
+- **A `docs` task in `@cydran/build`** ([#879](https://github.com/cydran/cydran/issues/879), PR [#892](https://github.com/cydran/cydran/pull/892)). cydran, testsupport and integration generated their API documentation with their own `docs` scripts (`rimraf`, then `typedoc` with a package `typedoc.json`). They now run `npx @cydran/build docs`, which generates the same pages into `docs/` and replaces its contents on each run, as before. A new `docs` section sets the output directory, entry point, title, readme and excluded files, with defaults matching the old `typedoc.json` files. An output directory that is or contains the source, test, output or work directory, or is inside the source or test directory, fails the task before anything is written. `typedoc` moves to the tool's dependencies, and the packages lose `typedoc.json` and their `typedoc` and `rimraf` devDependencies. Published output is unchanged. Found by the build tooling audit ([#870](https://github.com/cydran/cydran/issues/870)).
+
+- **`@cydran/build` tasks no longer create empty `dist` and `target` directories** ([#884](https://github.com/cydran/cydran/issues/884), PR [#893](https://github.com/cydran/cydran/pull/893)). Every task except `help` created the package's output and work directories before it ran, so `validate`, `fix`, `format`, `test`, `docs` and an inactive `build` left them behind empty, and a root `npm run validate` on a clean tree left them in integration and sandbox. Tasks now create only the directories they write to. A successful `build` still leaves an empty `target/`. Build output and test results are unchanged.
+
+- **`typescript` removed from the library packages** ([#891](https://github.com/cydran/cydran/issues/891), PR [#894](https://github.com/cydran/cydran/pull/894)). cydran, testsupport and integration no longer declare `typescript` as a devDependency. Everything `@cydran/build` runs for them already used the tool's own `typescript`. integration's consumer type test, the only other user, now runs the tool's `tsc`, the compiler that produced the declarations it checks, so there is no second version to keep in step. Test results, built files and generated docs are unchanged. Found while adding the `docs` task ([#879](https://github.com/cydran/cydran/issues/879)).
+
+- **The release workflow accepts only plain versions** ([#869](https://github.com/cydran/cydran/issues/869), PR [#895](https://github.com/cydran/cydran/pull/895)). `release_version` and `next_version` must be plain `x.y.z` numbers without leading zeros, `next_version` must be higher, and `release_version` must match the snapshot version on `master`; otherwise the run fails before anything is committed, tagged or published. This prevents a repeat of the `0.7.0-snapshot-snapshot` version below. The inputs are no longer pasted into the step's script, the input descriptions say what to enter, and the run title loses its stray quote.
+
+- **`EsLintTask` follows the one-exit rule** ([#866](https://github.com/cydran/cydran/issues/866), PR [#897](https://github.com/cydran/cydran/pull/897)). The maintainer coding rules from the [#817](https://github.com/cydran/cydran/issues/817) review (one return per method, argument guards at the top, errors constructed where they are thrown, the normal path in the `else` of a `process.exit` check) now hold across `@cydran/build`. The only exception left in the older code was `EsLintTask`, which exited when `tsconfig.json` was missing and then carried on after the check; its normal path is now in the `else` branch. Behavior and output are unchanged.
+
+- **`@cydran/build` works when installed as a package** ([#872](https://github.com/cydran/cydran/issues/872), PR [#899](https://github.com/cydran/cydran/pull/899)). Packed and installed outside the monorepo, as it will be published, the tool didn't work: `npm pack` shipped the placeholder CLI, and `test` couldn't find `ts-jest` or load the tool's TypeScript Jest setup file. `npm pack` now builds the tool first, `prepare` writes the placeholder only when there is no built CLI (so a fresh clone still gets it, and `npm install` in `packages/build` no longer resets a built one), `ts-jest` is found wherever npm installs it, and the setup file is plain CommonJS. A `files` list limits the tarball to the CLI, the setup file and `resources/`. Installed from the tarball, `validate`, `test`, `build` and `clean` pass. Found by the build tooling audit ([#870](https://github.com/cydran/cydran/issues/870)); the last prerequisite that blocks moving `@cydran/build` to its own repository ([#815](https://github.com/cydran/cydran/issues/815)).
+
+### Other
+
+- [`3408d1b`](https://github.com/cydran/cydran/commit/3408d1b6509de4ec85f493392230fb91db1414f6) and [`3aafce8`](https://github.com/cydran/cydran/commit/3aafce87e8bedc8b8df3dadda93b34759275169f): the 0.6.0 release cut was dispatched with `next_version` set to `0.7.0-snapshot`, and the workflow appended `-snapshot` again, so every package went to `0.7.0-snapshot-snapshot`. The version was corrected by hand. [#869](https://github.com/cydran/cydran/issues/869) makes the workflow reject such inputs.
+- [`5a64378`](https://github.com/cydran/cydran/commit/5a64378456a2475de6a53e82d7896f9e8baacf1f): the identical `CHANGELOG.md` files of cydran, testsupport and integration were merged into this root changelog. Their history, 0.0.32 to 0.1.37 with version headings only, is under "Earlier releases" at the end.
+- **`LoggerImpl` gets its property access injected** ([#752](https://github.com/cydran/cydran/issues/752), PR [#901](https://github.com/cydran/cydran/pull/901)). Loggers no longer call `getProperties()` on their context to read and watch their level, appenders and default-appender setting. They get that access through an internal argument resolver that takes the property key on each call, which the public `withPropertyFallbackSubscriber` can't, because a logger's keys depend on the key passed to `getLogger` and on the context name. The public API, the property keys and logging behavior are unchanged. `LoggerImpl` now has unit tests.
+
+### Issues closed (17)
+
+[#752](https://github.com/cydran/cydran/issues/752), [#866](https://github.com/cydran/cydran/issues/866), [#869](https://github.com/cydran/cydran/issues/869), [#870](https://github.com/cydran/cydran/issues/870), [#872](https://github.com/cydran/cydran/issues/872), [#873](https://github.com/cydran/cydran/issues/873), [#874](https://github.com/cydran/cydran/issues/874), [#875](https://github.com/cydran/cydran/issues/875), [#876](https://github.com/cydran/cydran/issues/876), [#877](https://github.com/cydran/cydran/issues/877), [#878](https://github.com/cydran/cydran/issues/878), [#879](https://github.com/cydran/cydran/issues/879), [#880](https://github.com/cydran/cydran/issues/880), [#881](https://github.com/cydran/cydran/issues/881), [#884](https://github.com/cydran/cydran/issues/884), [#891](https://github.com/cydran/cydran/issues/891), [#896](https://github.com/cydran/cydran/issues/896)
+
 ## [0.6.0](https://github.com/cydran/cydran/compare/v0.5.1...v0.6.0) (2026-12-02)
 
 15 pull requests plus three direct commits, closing 15 issues. This release adds the `<c-each>` element, `Context.promote`, the Cydran standard types and separate ES module and UMD bundles. It moves the library build, source headers, formatting and the unit test check into `@cydran/build`, and moves the sandbox to Vite.
@@ -93,3 +141,135 @@ All notable changes to Cydran are documented in this file.
 ### Issues closed (18)
 
 [#729](https://github.com/cydran/cydran/issues/729), [#793](https://github.com/cydran/cydran/issues/793), [#795](https://github.com/cydran/cydran/issues/795), [#796](https://github.com/cydran/cydran/issues/796), [#797](https://github.com/cydran/cydran/issues/797), [#800](https://github.com/cydran/cydran/issues/800), [#807](https://github.com/cydran/cydran/issues/807), [#810](https://github.com/cydran/cydran/issues/810), [#812](https://github.com/cydran/cydran/issues/812), [#814](https://github.com/cydran/cydran/issues/814), [#816](https://github.com/cydran/cydran/issues/816), [#818](https://github.com/cydran/cydran/issues/818), [#823](https://github.com/cydran/cydran/issues/823), [#825](https://github.com/cydran/cydran/issues/825), [#826](https://github.com/cydran/cydran/issues/826), [#830](https://github.com/cydran/cydran/issues/830), [#832](https://github.com/cydran/cydran/issues/832), [#840](https://github.com/cydran/cydran/issues/840)
+
+## Earlier releases
+
+Releases from 0.0.32 to 0.1.37 were recorded per package with standard-version, which wrote only the version, its compare link and its date. cydran, testsupport and integration had identical copies; they are merged here.
+
+## [0.1.37](https://github.com/cydran/cydran/compare/v0.1.36...v0.1.37) (2020-08-06)
+
+## [0.1.36](https://github.com/cydran/cydran/compare/v0.1.35...v0.1.36) (2020-08-06)
+
+## [0.1.35](https://github.com/cydran/cydran/compare/v0.1.34...v0.1.35) (2020-07-30)
+
+## [0.1.34](https://github.com/cydran/cydran/compare/v0.1.33...v0.1.34) (2020-07-27)
+
+## [0.1.33](https://github.com/cydran/cydran/compare/v0.1.32...v0.1.33) (2020-07-16)
+
+## [0.1.32](https://github.com/cydran/cydran/compare/v0.1.31...v0.1.32) (2020-07-15)
+
+## [0.1.31](https://github.com/cydran/cydran/compare/v0.1.30...v0.1.31) (2020-07-13)
+
+## [0.1.30](https://github.com/cydran/cydran/compare/v0.1.29...v0.1.30) (2020-07-09)
+
+## [0.1.29](https://github.com/cydran/cydran/compare/v0.1.28...v0.1.29) (2020-07-08)
+
+## [0.1.28](https://github.com/cydran/cydran/compare/v0.1.27...v0.1.28) (2020-07-05)
+
+## [0.1.27](https://github.com/cydran/cydran/compare/v0.1.26...v0.1.27) (2020-07-04)
+
+## [0.1.26](https://github.com/cydran/cydran/compare/v0.1.25...v0.1.26) (2020-07-04)
+
+## [0.1.25](https://github.com/cydran/cydran/compare/v0.1.24...v0.1.25) (2020-06-30)
+
+## [0.1.24](https://github.com/cydran/cydran/compare/v0.1.23...v0.1.24) (2020-06-29)
+
+## [0.1.23](https://github.com/cydran/cydran/compare/v0.1.22...v0.1.23) (2020-06-28)
+
+## [0.1.22](https://github.com/cydran/cydran/compare/v0.1.21...v0.1.22) (2020-06-25)
+
+## [0.1.21](https://github.com/cydran/cydran/compare/v0.1.20...v0.1.21) (2020-06-13)
+
+## [0.1.20](https://github.com/cydran/cydran/compare/v0.1.19...v0.1.20) (2020-06-07)
+
+## [0.1.19](https://github.com/cydran/cydran/compare/v0.1.18...v0.1.19) (2020-06-05)
+
+## [0.1.18](https://github.com/cydran/cydran/compare/v0.1.17...v0.1.18) (2020-06-04)
+
+## [0.1.17](https://github.com/cydran/cydran/compare/v0.1.16...v0.1.17) (2020-05-24)
+
+## [0.1.16](https://github.com/cydran/cydran/compare/v0.1.15...v0.1.16) (2020-05-20)
+
+## [0.1.15](https://github.com/cydran/cydran/compare/v0.1.14...v0.1.15) (2020-05-18)
+
+## [0.1.14](https://github.com/cydran/cydran/compare/v0.1.13...v0.1.14) (2020-05-14)
+
+## [0.1.13](https://github.com/cydran/cydran/compare/v0.1.12...v0.1.13) (2020-05-13)
+
+## [0.1.12](https://github.com/cydran/cydran/compare/v0.1.11...v0.1.12) (2020-05-13)
+
+## [0.1.11](https://github.com/cydran/cydran/compare/v0.1.10...v0.1.11) (2020-05-06)
+
+## [0.1.10](https://github.com/cydran/cydran/compare/v0.1.9...v0.1.10) (2020-05-02)
+
+## [0.1.9](https://github.com/cydran/cydran/compare/v0.1.8...v0.1.9) (2020-04-23)
+
+## [0.1.8](https://github.com/cydran/cydran/compare/v0.1.7...v0.1.8) (2020-04-21)
+
+## [0.1.7](https://github.com/cydran/cydran/compare/v0.1.6...v0.1.7) (2020-04-21)
+
+## [0.1.6](https://github.com/cydran/cydran/compare/v0.1.5...v0.1.6) (2020-04-10)
+
+## [0.1.5](https://github.com/cydran/cydran/compare/v0.1.4...v0.1.5) (2020-04-09)
+
+## [0.1.4](https://github.com/cydran/cydran/compare/v0.1.3...v0.1.4) (2020-04-02)
+
+## [0.1.3](https://github.com/cydran/cydran/compare/v0.1.2...v0.1.3) (2020-04-02)
+
+## [0.1.2](https://github.com/cydran/cydran/compare/v0.1.1...v0.1.2) (2020-02-25)
+
+## [0.1.1](https://github.com/cydran/cydran/compare/v0.0.58...v0.1.1) (2020-02-25)
+
+## [0.0.58](https://github.com/cydran/cydran/compare/v0.0.57...v0.0.58) (2020-02-24)
+
+## [0.0.57](https://github.com/cydran/cydran/compare/v0.0.56...v0.0.57) (2020-02-23)
+
+## [0.0.56](https://github.com/cydran/cydran/compare/v0.0.55...v0.0.56) (2020-02-22)
+
+## [0.0.55](https://github.com/cydran/cydran/compare/v0.0.54...v0.0.55) (2020-02-18)
+
+## [0.0.54](https://github.com/cydran/cydran/compare/v0.0.53...v0.0.54) (2020-02-06)
+
+## [0.0.53](https://github.com/cydran/cydran/compare/v0.0.52...v0.0.53) (2020-01-31)
+
+## [0.0.52](https://github.com/cydran/cydran/compare/v0.0.51...v0.0.52) (2020-01-31)
+
+## [0.0.51](https://github.com/cydran/cydran/compare/v0.0.50...v0.0.51) (2020-01-30)
+
+## [0.0.50](https://github.com/cydran/cydran/compare/v0.0.49...v0.0.50) (2020-01-28)
+
+## [0.0.49](https://github.com/cydran/cydran/compare/v0.0.48...v0.0.49) (2020-01-23)
+
+## [0.0.48](https://github.com/cydran/cydran/compare/v0.0.47...v0.0.48) (2020-01-15)
+
+## [0.0.47](https://github.com/cydran/cydran/compare/v0.0.46...v0.0.47) (2020-01-15)
+
+## [0.0.46](https://github.com/cydran/cydran/compare/v0.0.45...v0.0.46) (2020-01-13)
+
+## [0.0.45](https://github.com/cydran/cydran/compare/v0.0.44...v0.0.45) (2020-01-11)
+
+## [0.0.44](https://github.com/cydran/cydran/compare/v0.0.43...v0.0.44) (2020-01-08)
+
+## [0.0.43](https://github.com/cydran/cydran/compare/v0.0.42...v0.0.43) (2020-01-01)
+
+## [0.0.42](https://github.com/cydran/cydran/compare/v0.0.41...v0.0.42) (2019-12-16)
+
+## [0.0.41](https://github.com/cydran/cydran/compare/v0.0.40...v0.0.41) (2019-12-16)
+
+## [0.0.40](https://github.com/cydran/cydran/compare/v0.0.39...v0.0.40) (2019-12-13)
+
+## [0.0.39](https://github.com/cydran/cydran/compare/v0.0.38...v0.0.39) (2019-12-13)
+
+## [0.0.38](https://github.com/cydran/cydran/compare/v0.0.37...v0.0.38) (2019-12-11)
+
+## [0.0.37](https://github.com/cydran/cydran/compare/v0.0.36...v0.0.37) (2019-12-07)
+
+## [0.0.36](https://github.com/cydran/cydran/compare/v0.0.35...v0.0.36) (2019-12-06)
+
+## [0.0.35](https://github.com/cydran/cydran/compare/v0.0.34...v0.0.35) (2019-12-04)
+
+## [0.0.34](https://github.com/cydran/cydran/compare/v0.0.33...v0.0.34) (2019-12-02)
+
+## [0.0.33](https://github.com/cydran/cydran/compare/v0.0.32...v0.0.33) (2019-11-27)
+
+## [0.0.32](https://github.com/cydran/cydran/compare/v0.0.31...v0.0.32) (2019-11-23)

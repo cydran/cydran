@@ -8,6 +8,10 @@ class FixTask extends AbstractCompoundTask {
 		this.add(new FixSourceHeadersTask());
 	}
 
+	public getDescription(): string {
+		return "Add missing source headers and update their years";
+	}
+
 }
 
 export default FixTask;

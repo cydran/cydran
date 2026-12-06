@@ -3,7 +3,6 @@ import { requireNotNull } from "../Utils.js";
 import Config from "../Config.js";
 import Output from "../Output.js";
 import OutputImpl from "../OutputImpl.js";
-import fs from "fs";
 
 abstract class AbstractTask<T> implements Task, Output {
 
@@ -34,8 +33,16 @@ abstract class AbstractTask<T> implements Task, Output {
 		return this.name;
 	}
 
+	public getDescription(): string {
+		return null;
+	}
+
 	public getSupportedOptions(): string[] {
 		return [];
+	}
+
+	public getMaxArguments(): number {
+		return 0;
 	}
 
 	public getConfig(): Config {
@@ -51,7 +58,6 @@ abstract class AbstractTask<T> implements Task, Output {
 		this.print(this.name + " task - Started");
 		this.separator();
 		this.blankLine() 
-		this.initialize();
 		await this.execute();
 		this.blankLine() 
 		this.separator();
@@ -71,13 +77,6 @@ abstract class AbstractTask<T> implements Task, Output {
 		console.log("Task name: " + name);
 
 		return this.config.getTask(name);
-	}
-
-	private initialize(): void {
-		fs.mkdirSync(this.getConfig().getCommon().getWorkPath(), {recursive: true});
-		fs.mkdirSync(this.getConfig().getCommon().getDistPath(), {recursive: true});
-
-		// TODO - Implement
 	}
 
 }

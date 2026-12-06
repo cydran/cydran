@@ -17,6 +17,7 @@
 		"resolveJsonModule": true,
 		"emitDeclarationOnly": false,
 		"noLib": false,
+		"skipLibCheck": true,
 		"noEmitHelpers": false,
 		"outDir": "./bin/",
 		"newLine": "lf",
@@ -42,8 +43,5 @@
 	"exclude": [
 		"node_modules",
 		"dist"
-	],
-	"ts-node": {
- 		"esm": true
-	},
+	]
 }
