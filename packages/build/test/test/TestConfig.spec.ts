@@ -9,7 +9,7 @@ const DIRECTORIES: TestDirectories = {
 	distPath: path.join(PACKAGE_ROOT, "dist")
 };
 
-const TOOL_SETUP_FILE: string = "/tool/conf/jest.setup.ts";
+const TOOL_SETUP_FILE: string = "/tool/conf/jest.setup.cjs";
 
 const TS_JEST_PATH: string = "/tool/node_modules/ts-jest";
 
@@ -59,7 +59,7 @@ describe("TestConfig", () => {
 			["environment", "node", "testEnvironment", "node"],
 			["roots", ["./spec", "./more"], "roots", ["./spec", "./more"]],
 			["moduleDirectories", ["node_modules"], "moduleDirectories", ["node_modules"]],
-			["setupFiles", ["conf/jest.setup.ts"], "setupFilesAfterEnv", [TOOL_SETUP_FILE, path.join(PACKAGE_ROOT, "conf/jest.setup.ts")]]
+			["setupFiles", ["conf/jest.setup.cjs"], "setupFilesAfterEnv", [TOOL_SETUP_FILE, path.join(PACKAGE_ROOT, "conf/jest.setup.cjs")]]
 		];
 
 		for (const [property, value, option, expected] of cases) {

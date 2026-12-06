@@ -4,7 +4,7 @@ All notable changes to Cydran are documented in this file.
 
 ## [0.7.0](https://github.com/cydran/cydran/compare/v0.6.0...v0.7.0) (unreleased)
 
-In development on `release/0.7.0`. So far 14 pull requests, closing 15 issues (one of them, [#870](https://github.com/cydran/cydran/issues/870), an audit with no code change).
+In development on `release/0.7.0`. So far 15 pull requests, closing 16 issues (one of them, [#870](https://github.com/cydran/cydran/issues/870), an audit with no code change).
 
 ### Testing and sandbox
 
@@ -38,14 +38,16 @@ In development on `release/0.7.0`. So far 14 pull requests, closing 15 issues (o
 
 - **`EsLintTask` follows the one-exit rule** ([#866](https://github.com/cydran/cydran/issues/866), PR [#897](https://github.com/cydran/cydran/pull/897)). The maintainer coding rules from the [#817](https://github.com/cydran/cydran/issues/817) review (one return per method, argument guards at the top, errors constructed where they are thrown, the normal path in the `else` of a `process.exit` check) now hold across `@cydran/build`. The only exception left in the older code was `EsLintTask`, which exited when `tsconfig.json` was missing and then carried on after the check; its normal path is now in the `else` branch. Behavior and output are unchanged.
 
+- **`@cydran/build` works when installed as a package** ([#872](https://github.com/cydran/cydran/issues/872), PR [#899](https://github.com/cydran/cydran/pull/899)). Packed and installed outside the monorepo, as it will be published, the tool didn't work: `npm pack` shipped the placeholder CLI, and `test` couldn't find `ts-jest` or load the tool's TypeScript Jest setup file. `npm pack` now builds the tool first, `prepare` writes the placeholder only when there is no built CLI (so a fresh clone still gets it, and `npm install` in `packages/build` no longer resets a built one), `ts-jest` is found wherever npm installs it, and the setup file is plain CommonJS. A `files` list limits the tarball to the CLI, the setup file and `resources/`. Installed from the tarball, `validate`, `test`, `build` and `clean` pass. Found by the build tooling audit ([#870](https://github.com/cydran/cydran/issues/870)); the last prerequisite that blocks moving `@cydran/build` to its own repository ([#815](https://github.com/cydran/cydran/issues/815)).
+
 ### Other
 
 - [`3408d1b`](https://github.com/cydran/cydran/commit/3408d1b6509de4ec85f493392230fb91db1414f6) and [`3aafce8`](https://github.com/cydran/cydran/commit/3aafce87e8bedc8b8df3dadda93b34759275169f): the 0.6.0 release cut was dispatched with `next_version` set to `0.7.0-snapshot`, and the workflow appended `-snapshot` again, so every package went to `0.7.0-snapshot-snapshot`. The version was corrected by hand. [#869](https://github.com/cydran/cydran/issues/869) makes the workflow reject such inputs.
 - [`5a64378`](https://github.com/cydran/cydran/commit/5a64378456a2475de6a53e82d7896f9e8baacf1f): the identical `CHANGELOG.md` files of cydran, testsupport and integration were merged into this root changelog. Their history, 0.0.32 to 0.1.37 with version headings only, is under "Earlier releases" at the end.
 
-### Issues closed (15)
+### Issues closed (16)
 
-[#866](https://github.com/cydran/cydran/issues/866), [#869](https://github.com/cydran/cydran/issues/869), [#870](https://github.com/cydran/cydran/issues/870), [#873](https://github.com/cydran/cydran/issues/873), [#874](https://github.com/cydran/cydran/issues/874), [#875](https://github.com/cydran/cydran/issues/875), [#876](https://github.com/cydran/cydran/issues/876), [#877](https://github.com/cydran/cydran/issues/877), [#878](https://github.com/cydran/cydran/issues/878), [#879](https://github.com/cydran/cydran/issues/879), [#880](https://github.com/cydran/cydran/issues/880), [#881](https://github.com/cydran/cydran/issues/881), [#884](https://github.com/cydran/cydran/issues/884), [#891](https://github.com/cydran/cydran/issues/891), [#896](https://github.com/cydran/cydran/issues/896)
+[#866](https://github.com/cydran/cydran/issues/866), [#869](https://github.com/cydran/cydran/issues/869), [#870](https://github.com/cydran/cydran/issues/870), [#872](https://github.com/cydran/cydran/issues/872), [#873](https://github.com/cydran/cydran/issues/873), [#874](https://github.com/cydran/cydran/issues/874), [#875](https://github.com/cydran/cydran/issues/875), [#876](https://github.com/cydran/cydran/issues/876), [#877](https://github.com/cydran/cydran/issues/877), [#878](https://github.com/cydran/cydran/issues/878), [#879](https://github.com/cydran/cydran/issues/879), [#880](https://github.com/cydran/cydran/issues/880), [#881](https://github.com/cydran/cydran/issues/881), [#884](https://github.com/cydran/cydran/issues/884), [#891](https://github.com/cydran/cydran/issues/891), [#896](https://github.com/cydran/cydran/issues/896)
 
 ## [0.6.0](https://github.com/cydran/cydran/compare/v0.5.1...v0.6.0) (2026-12-02)
 

@@ -10,13 +10,20 @@
 		"validate": "echo Not Yet Implemented",
 		"test": "node node_modules/jest-cli/bin/jest.js -c conf/jest.config.cjs",
 		"tschelp": "tsc -help",
-		"build": "npm run prepare && tsc",
-		"watch": "npm run prepare && tsc -w",
-		"prepare": "npx rimraf --glob bin && npx shx mkdir -p bin && npx shx cp conf/placeholder.js bin/index.js && npx shx chmod +x bin/index.js"
+		"build": "npm run placeholder && tsc",
+		"watch": "npm run placeholder && tsc -w",
+		"placeholder": "npx rimraf --glob bin && npx shx mkdir -p bin && npx shx cp conf/placeholder.js bin/index.js && npx shx chmod +x bin/index.js",
+		"prepare": "npx shx test -e bin/index.js || npm run placeholder",
+		"prepack": "npm run build"
 	},
 	"bin": {
 		"@cydran/build": "bin/index.js"
 	},
+	"files": [
+		"bin/",
+		"conf/jest.setup.cjs",
+		"resources/"
+	],
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/cydran/cydran.git"
