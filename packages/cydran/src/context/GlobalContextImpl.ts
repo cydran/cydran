@@ -202,7 +202,7 @@ class GlobalContextImpl extends AbstractContextImpl<Context> implements GlobalCo
 		this.registerSingleton(
 			"cydranSegmentDigester",
 			SegmentDigesterImpl,
-			argumentsBuilder().withLogger("cydranSegmentDigester").build()
+			argumentsBuilder().withLogger("segment-digester", "SegmentDigester").build()
 		);
 		this.registerPrototype(
 			"cydranDigestionState",
@@ -213,7 +213,7 @@ class GlobalContextImpl extends AbstractContextImpl<Context> implements GlobalCo
 			"cydranDigester",
 			DigesterImpl,
 			argumentsBuilder()
-				.withLogger("cydranDigester")
+				.withLogger("digester", "Digester")
 				.withProvider("cydranDigestionState")
 				.withArgument(0)
 				.withArgument(1)

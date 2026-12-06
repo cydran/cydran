@@ -93,7 +93,7 @@ import { IdGenerator } from "util/IdGenerator";
 import { ActionContinuation, Context, Nestable, SeriesOperations } from "context/Context";
 import DomWalker from "component/DomWalker";
 import GlobalContextHolder from "context/GlobalContextHolder";
-import getLogger from "log/getLogger";
+import ContextLoggerImpl from "log/ContextLoggerImpl";
 import Series from "component/Series";
 import SeriesOperationsImpl from "component/SeriesOperationsImpl";
 import { bothPresentButDifferent } from "util/NestableUtils";
@@ -220,7 +220,11 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		}
 
 		this.id = IdGenerator.generate();
-		this.logger = getLogger(`component-${this.id}`, `Component[${this.getName()}] ${this.id}`);
+		this.logger = new ContextLoggerImpl(
+			() => this.getContext(),
+			`component-${this.id}`,
+			`Component[${this.getName()}] ${this.id}`
+		);
 
 		if (!isDefined(this.options.name) || this.options.name.trim().length === 0) {
 			this.options.name = extractClassName(this.component);
@@ -565,7 +569,8 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 			this.scope,
 			reducerFn,
 			(value: T) => clone(this.cloneDepth, value),
-			(first: unknown, second: unknown) => equals(this.equalsDepth, first, second)
+			(first: unknown, second: unknown) => equals(this.equalsDepth, first, second),
+			() => this.getContext()
 		);
 
 		this.mediators.push(mediator as MediatorImpl<unknown>);
@@ -662,11 +667,7 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 
 	public withFilter(expression: string): FilterBuilder {
 		requireNotNull(expression, "expression");
-		const watcher: Watcher<unknown[]> = new WatcherImpl<unknown[]>(
-			this,
-			expression,
-			getLogger(`watcher-${this.id}`, `Watcher: ${expression}`)
-		);
+		const watcher: Watcher<unknown[]> = new WatcherImpl<unknown[]>(this, expression);
 		return new FilterBuilderImpl(this, watcher);
 	}
 

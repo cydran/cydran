@@ -11,10 +11,10 @@ import Logger from "log/Logger";
 import noOp from "function/noOp";
 import { requireNotNull, equals, isDefined, clone } from "util/Utils";
 import { DEFAULT_EQUALS_DEPTH, DEFAULT_CLONE_DEPTH } from "CydranConstants";
-import getLogger from "log/getLogger";
+import ContextLoggerImpl from "log/ContextLoggerImpl";
+import Watchable from "interface/ables/Watchable";
+import { IdGenerator } from "util/IdGenerator";
 import { ListItem } from "CydranTypes";
-
-const regex: RegExp = /(^[^ - ]+) - (.+)$/;
 
 type LogPayload = { message: string; items: ListItem[] };
 
@@ -28,18 +28,12 @@ abstract class AbstractPhaseImpl implements Phase {
 
 	private logger: Logger;
 
-	constructor(name: string, previous: Phase) {
-		let wkLogName = name;
-		let expStr = "";
-
-		if (regex.test(name)) {
-			const segs: string[] = regex.exec(name);
-			wkLogName = segs[1];
-			expStr = segs[2];
-		}
-
-		this.logger = getLogger(wkLogName);
-		this.logger.ifDebug(() => `New phase: "${expStr.trim() === "" ? wkLogName : expStr}"`);
+	constructor(kind: string, label: string, previous: Phase, watchable: Watchable) {
+		requireNotNull(kind, "kind");
+		requireNotNull(label, "label");
+		requireNotNull(watchable, "watchable");
+		this.logger = new ContextLoggerImpl(() => watchable.getContext(), `${kind}-phase-${IdGenerator.generate()}`, label);
+		this.logger.ifDebug(() => `New phase: "${label}"`);
 		this.previous = requireNotNull(previous, "previous");
 		this.memo = null;
 		this.callback = noOp;

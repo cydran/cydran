@@ -16,6 +16,7 @@ import { NullValueError } from "error/Errors";
 import { JSType, FORM_KEY } from "CydranConstants";
 import RegionBehavior from "behavior/core/RegionBehavior";
 import GlobalContextImpl from "context/GlobalContextImpl";
+import ContextLoggerImpl from "log/ContextLoggerImpl";
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 
 const context: Context = new GlobalContextImpl();
@@ -226,5 +227,45 @@ describe("ComponentInternalsImpl", () => {
 		inElem.name = elName;
 		expect(() => cii.addForm(inElem)).toThrowError();
 		expect(spyCii).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe("ComponentInternalsImpl logger", () => {
+	function createContext(level: string): Context {
+		const result: Context = new GlobalContextImpl().createChild();
+		result.getProperties().load({ "cydran.logging.level": level });
+
+		return result;
+	}
+
+	test("is keyed component-<id> and labeled with the component name and id", () => {
+		const specimen: ComponentInternalsImpl = new ComponentInternalsImpl(testComponent, template, { name: "Sample" });
+		specimen.bootstrap();
+
+		expect(specimen.getLogger().getKey()).toEqual("component-" + specimen.getId());
+		expect(specimen.getLogger().getLabel()).toEqual("Component[Sample] " + specimen.getId());
+	});
+
+	test("reads the properties of the component's context and follows a change of it", () => {
+		const specimen: ComponentInternalsImpl = new ComponentInternalsImpl(testComponent, template, {});
+		specimen.bootstrap();
+		specimen.setContext(createContext("fatal"));
+
+		expect((specimen.getLogger() as ContextLoggerImpl).getLevel()).toEqual("FATAL");
+
+		specimen.setContext(createContext("warn"));
+
+		expect((specimen.getLogger() as ContextLoggerImpl).getLevel()).toEqual("WARN");
+	});
+
+	test("gets the context segments of a child context", () => {
+		const root: Context = createContext("error");
+		const admin: Context = root.addChild("admin");
+		const specimen: ComponentInternalsImpl = new ComponentInternalsImpl(testComponent, template, {});
+		specimen.bootstrap();
+		specimen.setContext(admin);
+		root.getProperties().set(`cydran.logging.admin.component-${specimen.getId()}.level`, "trace");
+
+		expect((specimen.getLogger() as ContextLoggerImpl).getLevel()).toEqual("TRACE");
 	});
 });

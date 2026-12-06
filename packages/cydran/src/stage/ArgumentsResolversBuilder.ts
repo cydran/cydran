@@ -62,11 +62,10 @@ interface ArgumentsResolversBuilder extends Builder<ArgumentsResolvers> {
 
 	/**
 	 * Intent to resolve a Cydran {Logger} instance
-	 * @param name - of the {Logger} instance
-	 * @param level - optional value representation of logging threshold
+	 * @param key - key of the {Logger}, used in its cydran.logging properties
+	 * @param label - optional label shown in its output; the key when omitted
 	 */
-	// TODO - Use key / label instead of name
-	withLogger(name: string, level?: string): ArgumentsResolversBuilder;
+	withLogger(key: string, label?: string): ArgumentsResolversBuilder;
 
 	/**
 	 * Intent to resolve a defined function
