@@ -23,6 +23,9 @@ import Broker from "message/Broker";
 import BrokerImpl from "message/BrokerImpl";
 import MessageCallback from "message/MessageCallback";
 import LoggerImpl from "log/LoggerImpl";
+import ContextArgumentResolver from "argument/resolver/ContextArgumentResolver";
+import ArgumentArgumentResolver from "argument/resolver/ArgumentArgumentResolver";
+import PropertyFallbackAccessArgumentResolver from "argument/resolver/PropertyFallbackAccessArgumentResolver";
 import argumentsBuilder from "function/argumentsBuilder";
 import { CONTEXT_NAME, REQUESTABLE_OBJECT_PATH, To } from "CydranConstants";
 import ContextPathResolver from "context/ContextPathResolver";
@@ -277,12 +280,12 @@ abstract class AbstractContextImpl<C extends Context> implements InternalContext
 
 	private commonInit(): void {
 		this.getRegistry().registerSingleton("consoleAppender", ConsoleAppender, argumentsBuilder().withInstanceId().build());
-		this.getRegistry().registerPrototype(
-			"logger",
-			LoggerImpl,
-			argumentsBuilder().withContext().withArgument(0).withArgument(1).build(),
-			true
-		);
+		const loggerResolvers: ArgumentsResolversImpl = new ArgumentsResolversImpl();
+		loggerResolvers.add(new ContextArgumentResolver());
+		loggerResolvers.add(new ArgumentArgumentResolver(0));
+		loggerResolvers.add(new ArgumentArgumentResolver(1));
+		loggerResolvers.add(new PropertyFallbackAccessArgumentResolver());
+		this.getRegistry().registerPrototype("logger", LoggerImpl, loggerResolvers, true);
 	}
 
 }
