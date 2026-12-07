@@ -62,9 +62,9 @@ class LoggerImpl implements Logger {
 
 		this.initObservation(
 			propertyPrefix,
-			"allowSupressDefaultAppender",
-			this.updateAllowSupressDefaultAppender,
-			"onAllowSupressDefaultAppenderChange"
+			"allow-suppress-default-appender",
+			this.updateAllowSuppressDefaultAppender,
+			"onAllowSuppressDefaultAppenderChange"
 		);
 		this.initObservation(propertyPrefix, "appenders", this.updateAppenders, "onAppendersChange");
 		this.initObservation(propertyPrefix, "level", this.updateStrategy, "onLevelChange");
@@ -189,16 +189,16 @@ class LoggerImpl implements Logger {
 		this.ifDebug(() => `Appenders set to: ${value}`);
 	}
 
-	private onAllowSupressDefaultAppenderChange(key: string, value: boolean): void {
+	private onAllowSuppressDefaultAppenderChange(key: string, value: boolean): void {
 		if (!isDefined(value)) {
 			return;
 		}
 
-		this.updateAllowSupressDefaultAppender(value);
-		this.ifDebug(() => `AllowSupressDefaultAppender set to: ${value}`);
+		this.updateAllowSuppressDefaultAppender(value);
+		this.ifDebug(() => `allow-suppress-default-appender set to: ${value}`);
 	}
 
-	private updateAllowSupressDefaultAppender(allowSuppression: boolean): void {
+	private updateAllowSuppressDefaultAppender(allowSuppression: boolean): void {
 		this.allowSuppression = allowSuppression;
 	}
 

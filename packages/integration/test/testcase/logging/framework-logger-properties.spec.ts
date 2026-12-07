@@ -84,7 +84,7 @@ describe("Framework loggers read the properties of their context", () => {
 			{
 				"cydran.logging.level": "trace",
 				"cydran.logging.appenders": "recordingAppender",
-				"cydran.logging.allowSupressDefaultAppender": true
+				"cydran.logging.allow-suppress-default-appender": true
 			},
 			(context: Context) => context.registerConstant("recordingAppender", appender)
 		);
