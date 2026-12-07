@@ -20,7 +20,8 @@ import Provider from "interface/Provider";
 import Callback from "interface/Callback";
 import { requireNotNull, isDefined, equals, defaulted } from "util/Utils";
 import { DEFAULT_EQUALS_DEPTH } from "CydranConstants";
-import getLogger from "log/getLogger";
+import ContextLoggerImpl from "log/ContextLoggerImpl";
+import { IdGenerator } from "util/IdGenerator";
 import { CallBackThisObject, ListItem } from "CydranTypes";
 
 class FilterBuilderImpl implements FilterBuilder {
@@ -44,13 +45,13 @@ class FilterBuilderImpl implements FilterBuilder {
 	}
 
 	public withSimplePredicate(predicate: (index: number, value: ListItem) => boolean): FilterBuilder {
-		this.phase = new SimplePredicatePhaseImpl(this.phase, predicate);
+		this.phase = new SimplePredicatePhaseImpl(this.phase, predicate, this.watchable);
 
 		return this;
 	}
 
 	public withPhase(fn: (input: ListItem[]) => ListItem[]): FilterBuilder {
-		this.phase = new DelegatingPhaseImpl(this.phase, fn);
+		this.phase = new DelegatingPhaseImpl(this.phase, fn, this.watchable);
 
 		return this;
 	}
@@ -77,11 +78,11 @@ class FilterBuilderImpl implements FilterBuilder {
 	}
 
 	public paged(): PagedFilter {
-		return new PagedFilterImpl(this.build());
+		return new PagedFilterImpl(this.build(), this.watchable);
 	}
 
 	public limited(): LimitOffsetFilter {
-		return new LimitOffsetFilterImpl(this.build());
+		return new LimitOffsetFilterImpl(this.build(), this.watchable);
 	}
 
 }
@@ -103,7 +104,9 @@ class FilterImpl implements Filter, Watcher<ListItem[]> {
 	private logger: Logger;
 
 	constructor(watchable: Watchable, watcher: Watcher<ListItem[]>, phase: Phase) {
-		this.logger = getLogger(`filter`);
+		requireNotNull(watchable, "watchable");
+		const id: string = IdGenerator.generate();
+		this.logger = new ContextLoggerImpl(() => watchable.getContext(), `filter-${id}`, `Filter ${id}`);
 		this.filteredItems = [];
 		this.phase = phase;
 		this.watchable = requireNotNull(watchable, "watchable");
@@ -186,9 +189,11 @@ class LimitOffsetFilterImpl implements LimitOffsetFilter {
 
 	private logger: Logger;
 
-	constructor(parent: Filter) {
+	constructor(parent: Filter, watchable: Watchable) {
+		requireNotNull(watchable, "watchable");
 		this.parent = requireNotNull(parent, "parent") as FilterImpl;
-		this.logger = getLogger(`limitOffsetFilter`);
+		const id: string = IdGenerator.generate();
+		this.logger = new ContextLoggerImpl(() => watchable.getContext(), `limit-offset-filter-${id}`, `LimitOffsetFilter ${id}`);
 		this.limiting = this.parent
 			.extend()
 			.withPhase((input: ListItem[]) => {
@@ -276,10 +281,12 @@ class PagedFilterImpl implements PagedFilter {
 
 	private logger: Logger;
 
-	constructor(parent: Filter) {
+	constructor(parent: Filter, watchable: Watchable) {
+		requireNotNull(watchable, "watchable");
 		this.parent = requireNotNull(parent, "parent") as FilterImpl;
 		this.limited = this.parent.extend().limited() as LimitOffsetFilterImpl;
-		this.logger = getLogger(`pagedFilter`);
+		const id: string = IdGenerator.generate();
+		this.logger = new ContextLoggerImpl(() => watchable.getContext(), `paged-filter-${id}`, `PagedFilter ${id}`);
 		this.page = 0;
 		this.pageSize = 10;
 		this.parent.addCallback(this, () => {

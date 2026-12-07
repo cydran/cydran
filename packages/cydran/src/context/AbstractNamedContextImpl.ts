@@ -21,7 +21,6 @@ import StageInternalsImpl from "stage/StageInternalsImpl";
 import argumentsBuilder from "function/argumentsBuilder";
 import GlobalContextHolder from "context/GlobalContextHolder";
 import StageComponent from "stage/StageComponent";
-import getLogger from "log/getLogger";
 import { CallBackThisObject, MessagePayload } from "CydranTypes";
 
 abstract class AbstractNamedContextImpl<C extends Context> extends AbstractContextImpl<Context> implements Context {
@@ -104,7 +103,7 @@ abstract class AbstractNamedContextImpl<C extends Context> extends AbstractConte
 
 	public getLogger(): Logger {
 		if (!isDefined(this.logger)) {
-			this.logger = getLogger(this.getName());
+			this.logger = this.getObject("logger", "context", `Context[${this.getFullName()}]`);
 		}
 
 		return this.logger;

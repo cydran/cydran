@@ -28,7 +28,8 @@ function createInternals(): Fixture {
 		addBehavior: addBehavior,
 		getModel: () => ({}),
 		isValidated: () => false,
-		getExtractor: () => ({ getPrefix: () => "c", asTypePrefix: (type: string) => `c-${type}` })
+		getExtractor: () => ({ getPrefix: () => "c", asTypePrefix: (type: string) => `c-${type}` }),
+		getContext: () => null
 	} as unknown as ComponentInternals;
 
 	return { internals: internals, addBehavior: addBehavior };

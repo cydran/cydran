@@ -16,6 +16,9 @@ import { clone, equals, requireNotNull } from "util/Utils";
 import PROPS from "../log/loggerTestProps.json";
 import PropertiesImpl from "properties/PropertiesImpl";
 import GlobalContextImpl from "context/GlobalContextImpl";
+import { Context } from "context/Context";
+import Logger from "log/Logger";
+import ContextLoggerImpl from "log/ContextLoggerImpl";
 
 const IDENTITY_FN: (input: any) => any = (input: any) => input;
 
@@ -37,7 +40,8 @@ function getNewMediator() {
 		scope,
 		IDENTITY_FN,
 		(value: any) => clone(100, value),
-		(first: any, second: any) => equals(100, first, second)
+		(first: any, second: any) => equals(100, first, second),
+		() => null
 	);
 }
 
@@ -62,7 +66,7 @@ describe("MediatorImpl", () => {
 	});
 
 	test("Constructor - null scope", () => {
-		assertNullGuarded("scope", () => new MediatorImpl("m().foo", null, IDENTITY_FN, null, null));
+		assertNullGuarded("scope", () => new MediatorImpl("m().foo", null, IDENTITY_FN, null, null, () => null));
 	});
 
 	test("watch() - null thisObject", () => {
@@ -183,7 +187,8 @@ describe("Mediator.set takes the mediator's type", () => {
 			scope,
 			(input: unknown) => input as string,
 			(value: string) => clone(100, value),
-			(first: unknown, second: unknown) => equals(100, first, second)
+			(first: unknown, second: unknown) => equals(100, first, second),
+			() => null
 		);
 	}
 
@@ -204,5 +209,58 @@ describe("Mediator.set takes the mediator's type", () => {
 		mediator.set(42);
 
 		expect(target.value).toBe(42);
+	});
+});
+
+describe("MediatorImpl loggers", () => {
+	function loggerOf(target: unknown): Logger {
+		return (target as { logger: Logger }).logger;
+	}
+
+	function createMediator(context: Context): MediatorImpl<unknown> {
+		const scope: ScopeImpl = new ScopeImpl();
+		scope.setMFn(() => ({}));
+		scope.setVFn(() => ({}));
+
+		return new MediatorImpl<unknown>(
+			"m().value",
+			scope,
+			IDENTITY_FN,
+			IDENTITY_FN,
+			() => false,
+			() => context
+		);
+	}
+
+	test("are keyed mediator-<id>, mediator-getter-<id> and mediator-setter-<id> with one id", () => {
+		const specimen: MediatorImpl<unknown> = createMediator(null);
+		const key: string = loggerOf(specimen).getKey();
+		const id: string = key.substring("mediator-".length);
+
+		expect(key).toMatch(/^mediator-\d+-\d+-\d+$/);
+		expect(loggerOf((specimen as unknown as { getter: unknown }).getter).getKey()).toEqual("mediator-getter-" + id);
+		expect(loggerOf((specimen as unknown as { setter: unknown }).setter).getKey()).toEqual("mediator-setter-" + id);
+	});
+
+	test("are labeled with the expression", () => {
+		const specimen: MediatorImpl<unknown> = createMediator(null);
+
+		expect(loggerOf(specimen).getLabel()).toEqual("Mediator: m().value");
+		expect(loggerOf((specimen as unknown as { getter: unknown }).getter).getLabel()).toEqual("Getter: m().value");
+		expect(loggerOf((specimen as unknown as { setter: unknown }).setter).getLabel()).toEqual("Setter: m().value");
+	});
+
+	test("read the properties of the context the function returns", () => {
+		const context: Context = new GlobalContextImpl().createChild();
+		context.getProperties().load({ "cydran.logging.level": "fatal" });
+
+		expect((loggerOf(createMediator(context)) as ContextLoggerImpl).getLevel()).toEqual("FATAL");
+	});
+
+	test("require a context function", () => {
+		assertNullGuarded(
+			"contextFn",
+			() => new MediatorImpl("m().foo", new ScopeImpl(), IDENTITY_FN, IDENTITY_FN, () => false, null)
+		);
 	});
 });

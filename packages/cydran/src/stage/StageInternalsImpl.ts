@@ -82,7 +82,7 @@ class StageInternalsImpl implements StageInternals {
 			DomUtils.setWindow(overrideWindow);
 		}
 
-		this.logger = this.context.getObject("logger", Ids.STAGE_INTERNALS);
+		this.logger = this.context.getObject("logger", "stage", "Stage");
 		this.root = null;
 		this.transitionTo(ContextTransitions.BOOTSTRAP);
 	}
