@@ -3,7 +3,7 @@ import path from "path";
 import AbstractTask from "./AbstractTask.js";
 import Task from "./Task.js";
 import TaskCatalog from "../TaskCatalog.js";
-import { OPTION_DESCRIPTIONS } from "../Confirm.js";
+import OPTION_DESCRIPTIONS from "../OptionDescriptions.js";
 import SECTION_DESCRIPTIONS from "../help/SectionDescriptions.js";
 import { Described, TaskSummary, renderOverview, renderTask } from "../help/HelpText.js";
 import { requireNotNull } from "../Utils.js";
@@ -62,7 +62,10 @@ class HelpTask extends AbstractTask<any> {
 			name: name,
 			description: task.getDescription(),
 			argumentsUsage: task instanceof HelpTask ? ARGUMENTS_USAGE : "",
-			options: task.getSupportedOptions().map((option) => ({ name: option, description: OPTION_DESCRIPTIONS[option] }))
+			options: [
+				...task.getSupportedOptions().map((option) => ({ name: option, description: OPTION_DESCRIPTIONS[option] })),
+				...task.getValueOptions().map((option) => ({ name: `${option}=<value>`, description: OPTION_DESCRIPTIONS[option] }))
+			]
 		};
 	}
 

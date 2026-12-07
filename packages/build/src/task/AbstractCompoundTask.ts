@@ -35,6 +35,20 @@ abstract class AbstractCompoundTask extends AbstractTask<any> {
 		return supported;
 	}
 
+	public getValueOptions(): string[] {
+		const supported: string[] = [];
+
+		for (const task of this.tasks) {
+			for (const name of task.getValueOptions()) {
+				if (supported.indexOf(name) === -1) {
+					supported.push(name);
+				}
+			}
+		}
+
+		return supported;
+	}
+
 	protected add(task: AbstractTask<any>): void {
 		requireNotNull(task, "task");
 

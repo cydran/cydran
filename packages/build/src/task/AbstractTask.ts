@@ -41,6 +41,10 @@ abstract class AbstractTask<T> implements Task, Output {
 		return [];
 	}
 
+	public getValueOptions(): string[] {
+		return [];
+	}
+
 	public getMaxArguments(): number {
 		return 0;
 	}

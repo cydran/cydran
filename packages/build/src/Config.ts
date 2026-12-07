@@ -23,7 +23,7 @@ class Config {
 		this.environment = requireNotNull(environment, "environment");
 		this.common = requireNotNull(common, "common");
 		this.raw = requireNotNull(raw, "raw");
-		this.packageJson = requireNotNull(packageJson, "packageJson");
+		this.packageJson = packageJson === undefined ? null : packageJson;
 		this.options = requireNotNull(options, "options");
 		this.taskArguments = requireNotNull(taskArguments, "taskArguments");
 	}
@@ -40,6 +40,7 @@ class Config {
 		return this.raw[name] as T;
 	}
 
+	/** The package's package.json, or null when the directory has none (only init and help run then). */
 	public getPackageJson(): any {
 		return this.packageJson;
 	}

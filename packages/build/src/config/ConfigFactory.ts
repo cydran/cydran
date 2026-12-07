@@ -1,3 +1,4 @@
+import fs from "fs";
 import path from "path";
 import Environment from "../Environment.js";
 import EnvironmentImpl from "../EnvironmentImpl.js";
@@ -25,8 +26,8 @@ class ConfigFactory {
 		const environment: Environment = new EnvironmentImpl(this.appRootPath);
 
 		const packageJsonPath = path.resolve(environment.getRootPath(), "package.json");
-		const packageJson = loadJson(packageJsonPath);
-		const packageJsonConfig = packageJson["cydran-build"];
+		const packageJson = fs.existsSync(packageJsonPath) ? loadJson(packageJsonPath) : null;
+		const packageJsonConfig = packageJson === null ? undefined : packageJson["cydran-build"];
 		const raw = mergeConfig(DEFAULT_CONFIG, packageJsonConfig);
 		const common: Common = new CommonImpl(environment, resolver, raw["common"]);
 		const config: Config = new Config(environment, common, raw, packageJson, options, taskArguments);
