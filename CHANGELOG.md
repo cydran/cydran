@@ -4,7 +4,7 @@ All notable changes to Cydran are documented in this file.
 
 ## [0.7.0](https://github.com/cydran/cydran/compare/v0.6.0...v0.7.0) (unreleased)
 
-In development on `release/0.7.0`. So far 18 pull requests, closing 19 issues (one of them, [#870](https://github.com/cydran/cydran/issues/870), an audit with no code change).
+In development on `release/0.7.0`. So far 19 pull requests, closing 19 issues (one of them, [#870](https://github.com/cydran/cydran/issues/870), an audit with no code change).
 
 ### Breaking changes
 
