@@ -140,6 +140,9 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 	/** The mediators by trimmed expression, each with the reducer it was created for, so a repeat shares one. */
 	private mediatorsByExpression: AdvancedMap<SharedMediator[]>;
 
+	/** Whether the mediators have been told MOUNT and not yet UNMOUNT, so a new one must be mounted at once. */
+	private mediatorsMounted: boolean;
+
 	private propagatingBehaviors: Behavior<unknown, HTMLElement | Text, unknown>[];
 
 	private namedElements: SimpleMap<HTMLElement>;
@@ -323,6 +326,7 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		this.behaviors.setContext(this.getContext());
 		this.tellBehaviors(ComponentTransitions.MOUNT);
 		this.tellMediators(MediatorTransitions.MOUNT);
+		this.mediatorsMounted = true;
 		this.ready = true;
 		this.component.onMount();
 		this.intervals.enable();
@@ -333,6 +337,7 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		this.component.onUnmount();
 		this.tellBehaviors(ComponentTransitions.UNMOUNT);
 		this.tellMediators(MediatorTransitions.UNMOUNT);
+		this.mediatorsMounted = false;
 		this.intervals.disable();
 	}
 
@@ -340,6 +345,7 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		this.behaviors.setContext(this.getContext());
 		this.tellBehaviors(ComponentTransitions.MOUNT);
 		this.tellMediators(MediatorTransitions.MOUNT);
+		this.mediatorsMounted = true;
 		this.component.onRemount();
 		this.digest();
 		this.intervals.enable();
@@ -605,6 +611,10 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 			shared.push({ reducerFn: reducer, mediator: mediator as MediatorImpl<unknown> });
 			this.mediators.push(mediator as MediatorImpl<unknown>);
 			mediator.tell(MediatorTransitions.INIT);
+
+			if (this.mediatorsMounted) {
+				mediator.tell(MediatorTransitions.MOUNT);
+			}
 		}
 
 		return mediator;
@@ -771,6 +781,7 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		this.forms = [];
 		this.mediators = [];
 		this.mediatorsByExpression = new AdvancedMapImpl<SharedMediator[]>();
+		this.mediatorsMounted = false;
 		this.parent = null;
 		this.itemLookupFn = emptyObject;
 		this.externalItemLookup = false;

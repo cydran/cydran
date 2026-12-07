@@ -19,6 +19,9 @@ import GlobalContextImpl from "context/GlobalContextImpl";
 import ContextLoggerImpl from "log/ContextLoggerImpl";
 import DigestionCandidateConsumer from "digest/DigestionCandidateConsumer";
 import { asBoolean, asIdentity, asString } from "util/AsFunctions";
+import StageImpl from "stage/StageImpl";
+import MediatorImpl from "mediator/MediatorImpl";
+import MediatorTransitions from "mediator/MediatorTransitions";
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 
 const context: Context = new GlobalContextImpl();
@@ -330,5 +333,82 @@ describe("ComponentInternalsImpl mediators", () => {
 
 		expect(before).toEqual(1);
 		expect(candidateCount(specimen)).toEqual(before);
+	});
+});
+
+class CountingComponent extends Component {
+
+	public count: number = 0;
+
+	constructor() {
+		super("<div><p>x</p></div>");
+	}
+
+	public onCount(): void {
+		// Watched only to make the mediator evaluate
+	}
+
+}
+
+describe("ComponentInternalsImpl mediators created after mount", () => {
+	let stage: StageImpl = null;
+
+	beforeEach(() => {
+		document.body.innerHTML = "<div id='app'></div>";
+		stage = new StageImpl("#app", { "cydran.startup.synchronous": true });
+		stage.start();
+	});
+
+	afterEach(() => {
+		stage.$release();
+	});
+
+	function internalsOf(component: CountingComponent): ComponentInternalsImpl {
+		return (component as unknown as { ____internal$$cydran____: ComponentInternalsImpl }).____internal$$cydran____;
+	}
+
+	function watchedMediator(component: CountingComponent): MediatorImpl<unknown> {
+		const mediator: MediatorImpl<unknown> = internalsOf(component).mediate("m().count") as MediatorImpl<unknown>;
+		mediator.watch(component, "onCount");
+
+		return mediator;
+	}
+
+	test("a mediator created after mount is evaluated", () => {
+		const component: CountingComponent = new CountingComponent();
+		stage.setComponent(component);
+		const mediator: MediatorImpl<unknown> = watchedMediator(component);
+
+		expect(mediator.evaluate()).toBe(false);
+
+		component.count = 5;
+
+		expect(mediator.evaluate()).toBe(true);
+	});
+
+	test("a mediator created before mount is mounted once", () => {
+		const component: CountingComponent = new CountingComponent();
+		const mediator: MediatorImpl<unknown> = watchedMediator(component);
+		const tell = jest.spyOn(mediator, "tell");
+		stage.setComponent(component);
+		component.count = 5;
+
+		expect(tell.mock.calls.filter((call) => call[0] === MediatorTransitions.MOUNT).length).toEqual(1);
+		expect(mediator.evaluate()).toBe(true);
+	});
+
+	test("a mediator created after unmount is evaluated only after the next mount", () => {
+		const component: CountingComponent = new CountingComponent();
+		stage.setComponent(component);
+		stage.setComponent(null);
+		const mediator: MediatorImpl<unknown> = watchedMediator(component);
+		component.count = 5;
+
+		expect(mediator.evaluate()).toBe(false);
+
+		stage.setComponent(component);
+		component.count = 6;
+
+		expect(mediator.evaluate()).toBe(true);
 	});
 });
