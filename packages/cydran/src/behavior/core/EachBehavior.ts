@@ -10,7 +10,7 @@ import EachAttributes from "behavior/core/each/EachAttributes";
 import ScopeImpl from "scope/ScopeImpl";
 import ComponentFactory from "component/ComponentFactory";
 import IdStrategy from "behavior/core/each/IdStrategy";
-import { DEFAULT_ID_KEY } from "CydranConstants";
+import { BEHAVIOR_EACH_RENDERED, DEFAULT_ID_KEY } from "CydranConstants";
 import GeneratedIdStrategyImpl from "behavior/core/each/GeneratedIdStrategyImpl";
 import ExpressionIdStrategyImpl from "behavior/core/each/ExpressionIdStrategyImpl";
 import NoneIdStrategyImpl from "behavior/core/each/NoneIdStrategyImpl";
@@ -111,6 +111,7 @@ class EachBehavior extends AbstractContainerBehavior<ListItem[], HTMLElement, Ea
 		}
 
 		this.state.mount();
+		this.announceRendered();
 	}
 
 	public onUnmount(): void {
@@ -135,6 +136,16 @@ class EachBehavior extends AbstractContainerBehavior<ListItem[], HTMLElement, Ea
 		} else {
 			this.unfocusedRefreshStrategy.refresh(items);
 		}
+
+		this.announceRendered();
+	}
+
+	/**
+	 * Tells the other behaviors on the host element that its children were rendered, so that one whose state depends
+	 * on them, such as c-model on a select, can apply it again.
+	 */
+	protected announceRendered(): void {
+		this.notify(BEHAVIOR_EACH_RENDERED, {});
 	}
 
 	protected initChildElements(items: ListItem[] = []): void {

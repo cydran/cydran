@@ -29,6 +29,13 @@ class EachElementBehavior extends EachBehavior {
 		this.setPrefixed(false);
 	}
 
+	/**
+	 * The element form renders between markers, not into an element other behaviors manage, so there is no one to tell.
+	 */
+	protected announceRendered(): void {
+		// Intentionally do nothing
+	}
+
 	protected createPlacement(): EachPlacement {
 		const element: HTMLElement = this.getEl();
 		const top: Comment = DomUtils.createComment(TOP_COMMENT_TEXT);
