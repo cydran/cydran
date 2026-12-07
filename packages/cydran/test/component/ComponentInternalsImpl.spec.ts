@@ -17,6 +17,8 @@ import { JSType, FORM_KEY } from "CydranConstants";
 import RegionBehavior from "behavior/core/RegionBehavior";
 import GlobalContextImpl from "context/GlobalContextImpl";
 import ContextLoggerImpl from "log/ContextLoggerImpl";
+import DigestionCandidateConsumer from "digest/DigestionCandidateConsumer";
+import { asBoolean, asIdentity, asString } from "util/AsFunctions";
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 
 const context: Context = new GlobalContextImpl();
@@ -267,5 +269,66 @@ describe("ComponentInternalsImpl logger", () => {
 		root.getProperties().set(`cydran.logging.admin.component-${specimen.getId()}.level`, "trace");
 
 		expect((specimen.getLogger() as ContextLoggerImpl).getLevel()).toEqual("TRACE");
+	});
+});
+
+describe("ComponentInternalsImpl mediators", () => {
+	function createInternals(): ComponentInternalsImpl {
+		const specimen: ComponentInternalsImpl = new ComponentInternalsImpl(testComponent, template, {});
+		specimen.bootstrap();
+
+		return specimen;
+	}
+
+	function candidateCount(specimen: ComponentInternalsImpl): number {
+		let count: number = 0;
+		specimen.requestDigestionCandidates({
+			add: (key: string, candidates: unknown[]) => {
+				count = candidates.length;
+			}
+		} as unknown as DigestionCandidateConsumer);
+
+		return count;
+	}
+
+	test("the same expression and reducer share one mediator", () => {
+		const specimen: ComponentInternalsImpl = createInternals();
+
+		expect(specimen.mediate("m().testItems", asString)).toBe(specimen.mediate("m().testItems", asString));
+	});
+
+	test("surrounding whitespace doesn't make another mediator", () => {
+		const specimen: ComponentInternalsImpl = createInternals();
+
+		expect(specimen.mediate("  m().testItems ", asString)).toBe(specimen.mediate("m().testItems", asString));
+	});
+
+	test("no reducer is the same as asIdentity", () => {
+		const specimen: ComponentInternalsImpl = createInternals();
+
+		expect(specimen.mediate("m().testItems")).toBe(specimen.mediate("m().testItems", asIdentity));
+	});
+
+	test("another reducer gets another mediator", () => {
+		const specimen: ComponentInternalsImpl = createInternals();
+
+		expect(specimen.mediate("m().testItems", asString)).not.toBe(specimen.mediate("m().testItems", asBoolean));
+	});
+
+	test("another component gets another mediator", () => {
+		expect(createInternals().mediate("m().testItems", asString)).not.toBe(createInternals().mediate("m().testItems", asString));
+	});
+
+	test("asking again doesn't add digestion candidates", () => {
+		const specimen: ComponentInternalsImpl = createInternals();
+		specimen.mediate("m().testItems");
+		const before: number = candidateCount(specimen);
+
+		for (let i = 0; i < 50; i++) {
+			specimen.mediate("m().testItems");
+		}
+
+		expect(before).toEqual(1);
+		expect(candidateCount(specimen)).toEqual(before);
 	});
 });
