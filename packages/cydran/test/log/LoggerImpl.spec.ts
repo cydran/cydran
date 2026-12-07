@@ -6,12 +6,13 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { describe, expect, test } from "@jest/globals";
+import { describe, expect, jest, test } from "@jest/globals";
 import { Context } from "context/Context";
 import GlobalContextImpl from "context/GlobalContextImpl";
 import LoggerImpl from "log/LoggerImpl";
 import { Appender } from "log/appender/Appender";
 import { LogArgument } from "CydranTypes";
+import { DEFAULT_PROPERTIES_VALUES, PropertyKeys } from "CydranConstants";
 
 class RecordingAppender implements Appender {
 
@@ -118,7 +119,7 @@ describe("LoggerImpl", () => {
 		const appender: RecordingAppender = new RecordingAppender();
 		const context: Context = createRoot({
 			"cydran.logging.level": "error",
-			"cydran.logging.zeta.allowSupressDefaultAppender": true,
+			"cydran.logging.zeta.allow-suppress-default-appender": true,
 			"cydran.logging.zeta.appenders": "recordingAppender"
 		});
 		context.registerConstant("recordingAppender", appender);
@@ -134,7 +135,7 @@ describe("LoggerImpl", () => {
 		const appender: RecordingAppender = new RecordingAppender();
 		const context: Context = createRoot({
 			"cydran.logging.level": "error",
-			"cydran.logging.eta.allowSupressDefaultAppender": true
+			"cydran.logging.eta.allow-suppress-default-appender": true
 		});
 		context.registerConstant("recordingAppender", appender);
 		const specimen: LoggerImpl = createLogger(context, "eta");
@@ -144,5 +145,57 @@ describe("LoggerImpl", () => {
 		specimen.error("after");
 
 		expect(appender.messages).toEqual(["error eta after"]);
+	});
+	test("leaves out the console appender when allow-suppress-default-appender is true", () => {
+		const appender: RecordingAppender = new RecordingAppender();
+		const context: Context = createRoot({
+			"cydran.logging.level": "error",
+			"cydran.logging.allow-suppress-default-appender": true,
+			"cydran.logging.theta.appenders": "recordingAppender"
+		});
+		context.registerConstant("recordingAppender", appender);
+		const consoleLog = jest.spyOn(console, "log").mockImplementation(() => undefined);
+
+		try {
+			createLogger(context, "theta").error("suppressed");
+
+			expect(appender.messages).toEqual(["error theta suppressed"]);
+			expect(consoleLog).not.toHaveBeenCalled();
+		} finally {
+			consoleLog.mockRestore();
+		}
+	});
+
+	test("keeps the console appender when only the old allowSupressDefaultAppender name is set", () => {
+		const appender: RecordingAppender = new RecordingAppender();
+		const context: Context = createRoot({
+			"cydran.logging.level": "error",
+			"cydran.logging.allowSupressDefaultAppender": true,
+			"cydran.logging.iota.appenders": "recordingAppender"
+		});
+		context.registerConstant("recordingAppender", appender);
+		const consoleLog = jest.spyOn(console, "log").mockImplementation(() => undefined);
+
+		try {
+			createLogger(context, "iota").error("not suppressed");
+
+			expect(appender.messages).toEqual(["error iota not suppressed"]);
+			expect(consoleLog).toHaveBeenCalled();
+		} finally {
+			consoleLog.mockRestore();
+		}
+	});
+});
+
+describe("Logging property keys", () => {
+	test("name the suppression setting allow-suppress-default-appender", () => {
+		expect(PropertyKeys.CYDRAN_LOG_ALLOW_SUPPRESS_DEFAULT_APPENDER).toEqual("cydran.logging.allow-suppress-default-appender");
+		expect(DEFAULT_PROPERTIES_VALUES["cydran.logging.allow-suppress-default-appender"]).toBe(false);
+	});
+
+	test("hold the preamble order default under cydran.logging.preamble.order", () => {
+		expect(PropertyKeys.CYDRAN_LOG_PREAMBLE_ORDER).toEqual("cydran.logging.preamble.order");
+		expect(DEFAULT_PROPERTIES_VALUES["cydran.logging.preamble.order"]).toEqual("time:level:name");
+		expect(DEFAULT_PROPERTIES_VALUES).not.toHaveProperty(["cydran.logging.pramble.order"]);
 	});
 });
