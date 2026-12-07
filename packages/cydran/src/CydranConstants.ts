@@ -127,6 +127,7 @@ const ATTRIBUTE_DELIMITER: string = "-" as const;
 const BEHAVIOR_KEY: string = "behavior" as const;
 const CYDRAN_KEY: string = "cydran" as const;
 const BEHAVIOR_FORM_RESET: string = `${CYDRAN_KEY}:${BEHAVIOR_KEY}:form:reset` as const;
+const BEHAVIOR_EACH_RENDERED: string = `${CYDRAN_KEY}:${BEHAVIOR_KEY}:each:rendered` as const;
 const CHANGE_KEY: string = "change" as const;
 const CYDRAN_RELEASE_FN_NAME = "$release" as const;
 const CYDRAN_PUBLIC_CHANNEL: string = "Cydran$$Public$$Channel" as const;
@@ -245,6 +246,7 @@ export {
 	Attrs,
 	BEHAVIOR_KEY,
 	BEHAVIOR_FORM_RESET,
+	BEHAVIOR_EACH_RENDERED,
 	CHANGE_KEY,
 	CYDRAN_RELEASE_FN_NAME,
 	CYDRAN_KEY,

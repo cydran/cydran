@@ -56,6 +56,7 @@ import EachBehaviorSpecimen from "./EachBehaviorSpecimen";
 import EachElementSpecimen from "./EachElementSpecimen";
 import ErrorCatalogSpecimen from "./ErrorCatalogSpecimen";
 import InputModelBehaviorSelectSpecimen from "./InputModelBehaviorSelectSpecimen";
+import SelectEachOrderSpecimen from "./SelectEachOrderSpecimen";
 import InputModelBehaviorSelectMultipleSpecimen from "./InputModelBehaviorSelectMultipleSpecimen";
 import InputModelBehaviorRadioSpecimen from "./InputModelBehaviorRadioSpecimen";
 import ValidatedBehaviorSpecimen from "./ValidatedBehaviorSpecimen";
@@ -121,6 +122,7 @@ function specimensCapability(context: Context) {
 	context.registerPrototype("promotionCounterView", PromotionCounterView, argumentsBuilder().with("promotionCounter").build());
 	context.registerPrototype("promotionFallback", PromotionFallback);
 	context.registerPrototype("inputModelBehaviorSelect", InputModelBehaviorSelectSpecimen);
+	context.registerPrototype("selectEachOrder", SelectEachOrderSpecimen);
 	context.registerPrototype("inputModelBehaviorSelectMultiple", InputModelBehaviorSelectMultipleSpecimen);
 	context.registerPrototype("inputModelBehaviorRadio", InputModelBehaviorRadioSpecimen);
 	context.registerPrototype("validatedBehavior", ValidatedBehaviorSpecimen);
