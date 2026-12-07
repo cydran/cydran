@@ -35,6 +35,7 @@ import Renderer from "component/Renderer";
 import Scope from "scope/Scope";
 import ScopeImpl from "scope/ScopeImpl";
 import SimpleMap from "interface/SimpleMap";
+import { asIdentity } from "util/AsFunctions";
 import StringRendererImpl from "component/renderer/StringRendererImpl";
 import Tellable from "interface/ables/Tellable";
 import stateMachineBuilder from "machine/StateMachineBuilder";
@@ -101,6 +102,15 @@ import { CallBackThisObject, MessagePayload, InstanceArgument, ModelValue } from
 
 const VALID_PREFIX_REGEX: RegExp = /^([a-z]+-)*[a-z]+$/;
 
+/** A mediator of a component and the reducer it was created for. */
+interface SharedMediator {
+
+	reducerFn: (input: ModelValue) => unknown;
+
+	mediator: MediatorImpl<unknown>;
+
+}
+
 class ComponentInternalsImpl implements ComponentInternals, Tellable {
 
 	private id: string;
@@ -126,6 +136,9 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 	private behaviors: Behaviors;
 
 	private mediators: MediatorImpl<unknown>[];
+
+	/** The mediators by trimmed expression, each with the reducer it was created for, so a repeat shares one. */
+	private mediatorsByExpression: AdvancedMap<SharedMediator[]>;
 
 	private propagatingBehaviors: Behavior<unknown, HTMLElement | Text, unknown>[];
 
@@ -563,19 +576,36 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		}
 	}
 
+	/**
+	 * Returns the component's mediator for the expression and reducer, creating it on first use. Uses of the same
+	 * expression (ignoring surrounding whitespace) with the same reducer function share one mediator, so the expression
+	 * is evaluated once per digest pass. No reducer counts as asIdentity, which the mediator applies then.
+	 */
 	public mediate<T>(expression: string, reducerFn?: (input: ModelValue) => T): Mediator<T> {
-		const mediator: Mediator<T> = new MediatorImpl<T>(
-			expression,
-			this.scope,
-			reducerFn,
-			(value: T) => clone(this.cloneDepth, value),
-			(first: unknown, second: unknown) => equals(this.equalsDepth, first, second),
-			() => this.getContext()
-		);
+		requireNotNull(expression, "expression");
 
-		this.mediators.push(mediator as MediatorImpl<unknown>);
+		const key: string = expression.trim();
+		const reducer: (input: ModelValue) => unknown = isDefined(reducerFn) ? reducerFn : asIdentity;
+		const shared: SharedMediator[] = this.mediatorsByExpression.computeIfAbsent(key, () => []);
+		const existing: SharedMediator = shared.find((candidate: SharedMediator) => candidate.reducerFn === reducer);
+		let mediator: Mediator<T> = null;
 
-		mediator.tell(MediatorTransitions.INIT);
+		if (isDefined(existing)) {
+			mediator = existing.mediator as Mediator<T>;
+		} else {
+			mediator = new MediatorImpl<T>(
+				expression,
+				this.scope,
+				reducerFn,
+				(value: T) => clone(this.cloneDepth, value),
+				(first: unknown, second: unknown) => equals(this.equalsDepth, first, second),
+				() => this.getContext()
+			);
+
+			shared.push({ reducerFn: reducer, mediator: mediator as MediatorImpl<unknown> });
+			this.mediators.push(mediator as MediatorImpl<unknown>);
+			mediator.tell(MediatorTransitions.INIT);
+		}
 
 		return mediator;
 	}
@@ -740,6 +770,7 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		this.namedElements = {};
 		this.forms = [];
 		this.mediators = [];
+		this.mediatorsByExpression = new AdvancedMapImpl<SharedMediator[]>();
 		this.parent = null;
 		this.itemLookupFn = emptyObject;
 		this.externalItemLookup = false;
