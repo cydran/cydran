@@ -164,14 +164,10 @@ class FilterImpl implements Filter, Watcher<ListItem[]> {
 	}
 
 	public refresh(): void {
-		const result: ListItem[] = this.filter(this.watcher.get());
+		this.filteredItems = this.filter(this.watcher.get());
 
-		if (isDefined(result)) {
-			this.filteredItems = result;
-
-			for (const callback of this.callbacks) {
-				callback.fn.apply(callback.fn, []);
-			}
+		for (const callback of this.callbacks) {
+			callback.fn.apply(callback.fn, []);
 		}
 	}
 
@@ -284,7 +280,7 @@ class PagedFilterImpl implements PagedFilter {
 	constructor(parent: Filter, watchable: Watchable) {
 		requireNotNull(watchable, "watchable");
 		this.parent = requireNotNull(parent, "parent") as FilterImpl;
-		this.limited = this.parent.extend().limited() as LimitOffsetFilterImpl;
+		this.limited = new LimitOffsetFilterImpl(this.parent, watchable);
 		const id: string = IdGenerator.generate();
 		this.logger = new ContextLoggerImpl(() => watchable.getContext(), `paged-filter-${id}`, `PagedFilter ${id}`);
 		this.page = 0;
@@ -303,6 +299,7 @@ class PagedFilterImpl implements PagedFilter {
 	public setPageSize(size: number): void {
 		this.logger.ifTrace(() => `Page size set to: ${size}`);
 		this.pageSize = size < 1 ? 1 : Math.floor(size);
+		this.enforcePageBounds();
 		this.sync();
 	}
 

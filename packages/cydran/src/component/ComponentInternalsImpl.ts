@@ -247,6 +247,7 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		}
 
 		this.initFields();
+		this.initScopeFunctions();
 		this.initRenderer();
 		this.render();
 		this.validateEl();
@@ -263,13 +264,10 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		this.maxEvaluations = this.getContext().getProperties().get(PropertyKeys.CYDRAN_DIGEST_MAX_EVALUATIONS);
 		this.cloneDepth = isDefined(configuredCloneDepth) ? configuredCloneDepth : DEFAULT_CLONE_DEPTH;
 		this.equalsDepth = isDefined(configuredEqualsDepth) ? configuredEqualsDepth : DEFAULT_EQUALS_DEPTH;
-		const localModelFn: () => unknown = () => this.component;
-		this.modelFn = isDefined(this.options.parentModelFn) ? this.options.parentModelFn : localModelFn;
 		const parentScope: ScopeImpl = new ScopeImpl();
 		parentScope.setParent(this.getContext().getScope() as ScopeImpl);
 		this.scope.setParent(parentScope);
-		this.scope.setMFn(this.modelFn);
-		this.scope.setVFn(this.itemFn);
+		this.initScopeFunctions();
 		this.invoker = new Invoker(this.scope);
 		this.getContext().addListener(this.receiver, this.receiver.message);
 		this.digester = this.getContext().getObject(
@@ -768,6 +766,14 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 
 	private getObjectContext(): Context {
 		return defaulted(this.getContext(), GlobalContextHolder.getContext());
+	}
+
+	/** Gives the scope its m() and v(), so expressions evaluated before initialization (in the constructor) read the component. */
+	private initScopeFunctions(): void {
+		const localModelFn: () => unknown = () => this.component;
+		this.modelFn = isDefined(this.options.parentModelFn) ? this.options.parentModelFn : localModelFn;
+		this.scope.setMFn(this.modelFn);
+		this.scope.setVFn(this.itemFn);
 	}
 
 	private initFields(): void {

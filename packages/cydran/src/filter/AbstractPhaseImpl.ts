@@ -9,8 +9,7 @@
 import Phase from "filter/Phase";
 import Logger from "log/Logger";
 import noOp from "function/noOp";
-import { requireNotNull, equals, isDefined, clone } from "util/Utils";
-import { DEFAULT_EQUALS_DEPTH, DEFAULT_CLONE_DEPTH } from "CydranConstants";
+import { requireNotNull } from "util/Utils";
 import ContextLoggerImpl from "log/ContextLoggerImpl";
 import Watchable from "interface/ables/Watchable";
 import { IdGenerator } from "util/IdGenerator";
@@ -21,8 +20,6 @@ type LogPayload = { message: string; items: ListItem[] };
 abstract class AbstractPhaseImpl implements Phase {
 
 	private previous: Phase;
-
-	private memo: ListItem[];
 
 	private callback: () => void;
 
@@ -35,32 +32,20 @@ abstract class AbstractPhaseImpl implements Phase {
 		this.logger = new ContextLoggerImpl(() => watchable.getContext(), `${kind}-phase-${IdGenerator.generate()}`, label);
 		this.logger.ifDebug(() => `New phase: "${label}"`);
 		this.previous = requireNotNull(previous, "previous");
-		this.memo = null;
 		this.callback = noOp;
 	}
 
 	public process(items: ListItem[]): ListItem[] {
-		const processed: ListItem[] = this.previous.process(items);
-
-		if (!isDefined(processed) || equals(DEFAULT_EQUALS_DEPTH, processed, this.memo)) {
-			this.logger.ifTrace(() => "Not changed, returning null");
-			return null;
-		}
-
-		this.memo = clone(DEFAULT_CLONE_DEPTH, processed);
-
-		return this.execute(processed);
+		return this.execute(this.previous.process(items));
 	}
 
 	public onChange(): void {
 		this.logger.trace("Changed - Invoking callbacks");
-		this.memo = null;
 		this.callback();
 	}
 
 	public invalidate(): void {
-		this.onChange();
-		this.logger.trace("Changed - Invalidating previous");
+		this.logger.trace("Invalidating previous");
 		this.previous.invalidate();
 	}
 
