@@ -6,11 +6,21 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { To } from "CydranConstants";
+import { ToComponents, ToContexts } from "CydranConstants";
 
 interface DestinationContinuation {
 
-	withPropagation(propagation: To): void;
+	/**
+	 * Sends the message over the context hierarchy.
+	 * @param propagation The contexts to send the message to, relative to the sender's context
+	 */
+	toContexts(propagation: ToContexts): void;
+
+	/**
+	 * Sends the message over the component hierarchy (components in regions, series and c-each).
+	 * @param propagation The components to send the message to, relative to the sending component
+	 */
+	toComponents(propagation: ToComponents): void;
 
 	toSelf(): void;
 

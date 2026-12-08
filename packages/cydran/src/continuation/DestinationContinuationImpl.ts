@@ -9,7 +9,7 @@
 import BehaviorInternals from "behavior/BehaviorInternals";
 import ComponentInternals from "component/ComponentInternals";
 import DestinationContinuation from "continuation/DestinationContinuation";
-import { To } from "CydranConstants";
+import { ToComponents, ToContexts } from "CydranConstants";
 import { requireNotNull } from "util/Utils";
 import { MessagePayload } from "CydranTypes";
 
@@ -39,8 +39,12 @@ class DestinationContinuationImpl implements DestinationContinuation {
 		this.startFrom = startFrom;
 	}
 
-	public withPropagation(propagation: To): void {
+	public toContexts(propagation: ToContexts): void {
 		this.internals.send(propagation, this.channelName, this.messageName, this.payload, this.startFrom);
+	}
+
+	public toComponents(propagation: ToComponents): void {
+		this.internals.sendToComponents(propagation, this.channelName, this.messageName, this.payload, this.startFrom);
 	}
 
 	public toSelf(): void {

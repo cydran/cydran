@@ -11,7 +11,7 @@ import { requireNotNull } from "util/Utils";
 import SendContinuation from "continuation/SendContinuation";
 import DestinationContinuation from "continuation/DestinationContinuation";
 import DestinationContinuationImpl from "continuation/DestinationContinuationImpl";
-import { INTERNAL_CHANNEL_NAME, To } from "CydranConstants";
+import { INTERNAL_CHANNEL_NAME, ToComponents, ToContexts } from "CydranConstants";
 import ComponentInternals from "component/ComponentInternals";
 import { MessagePayload } from "CydranTypes";
 
@@ -37,8 +37,12 @@ class BehaviorMessageContinuationImpl implements SendContinuation {
 		this.startFrom = startFrom;
 	}
 
-	public withPropagation(propagation: To): void {
+	public toContexts(propagation: ToContexts): void {
 		this.internals.send(propagation, INTERNAL_CHANNEL_NAME, this.messageName, this.payload, this.startFrom);
+	}
+
+	public toComponents(propagation: ToComponents): void {
+		this.internals.sendToComponents(propagation, INTERNAL_CHANNEL_NAME, this.messageName, this.payload, this.startFrom);
 	}
 
 	public onChannel(channelName: string): DestinationContinuation {

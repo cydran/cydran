@@ -20,6 +20,7 @@ import SeriesAttributes from "behavior/core/series/SeriesAttributes";
 import { validateValidSeriesName } from "validator/Validations";
 import { BoundsError, DuplicateComponentError } from "error/Errors";
 import { MessagePayload } from "CydranTypes";
+import ComponentContainer from "component/ComponentContainer";
 
 const TOP_COMMENT_TEXT: string = "SS";
 const BOTTOM_COMMENT_TEXT: string = "SE";
@@ -28,7 +29,10 @@ const DEFAULT_ATTRIBUTES: SeriesAttributes = {
 	name: null
 };
 
-class SeriesBehavior extends AbstractContainerBehavior<unknown, HTMLElement, SeriesAttributes> implements Series, Tellable {
+class SeriesBehavior
+	extends AbstractContainerBehavior<unknown, HTMLElement, SeriesAttributes>
+	implements Series, Tellable, ComponentContainer
+{
 
 	private components: Nestable[];
 
@@ -200,6 +204,12 @@ class SeriesBehavior extends AbstractContainerBehavior<unknown, HTMLElement, Ser
 	public messageComponents(channelName: string, messageName: string, payload: MessagePayload): void {
 		for (const component of this.components) {
 			component.$c().send(messageName, payload).onChannel(channelName).toSelf();
+		}
+	}
+
+	public requestChildComponents(components: Nestable[]): void {
+		for (const component of this.components) {
+			components.push(component);
 		}
 	}
 

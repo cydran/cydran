@@ -16,7 +16,8 @@ import Machine from "machine/Machine";
 import MachineState from "machine/MachineState";
 import Behavior from "behavior/Behavior";
 import stateMachineBuilder from "machine/StateMachineBuilder";
-import { DOM_KEY, INTERNAL_CHANNEL_NAME, DigestionActions, OBJECT_ID, To } from "CydranConstants";
+import { DOM_KEY, INTERNAL_CHANNEL_NAME, DigestionActions, OBJECT_ID, ToComponents, ToContexts } from "CydranConstants";
+import { isComponentContainer } from "component/ComponentContainer";
 import { requireNotNull, isDefined, requireValid, elementAsString, hasContents, defaulted, concat } from "util/Utils";
 import SimpleMap from "interface/SimpleMap";
 import Attributes from "component/Attributes";
@@ -95,8 +96,24 @@ class BehaviorInternalsImpl<M, E extends HTMLElement | Text, P> implements Behav
 		this.loggerLabel = null;
 	}
 
-	public send(propagation: To, channelName: string, messageName: string, payload?: MessagePayload, startFrom?: string): void {
+	public send(
+		propagation: ToContexts,
+		channelName: string,
+		messageName: string,
+		payload?: MessagePayload,
+		startFrom?: string
+	): void {
 		this.getMessagingContext().send(propagation, channelName, messageName, payload, startFrom);
+	}
+
+	public sendToComponents(
+		propagation: ToComponents,
+		channelName: string,
+		messageName: string,
+		payload?: MessagePayload,
+		startFrom?: string
+	): void {
+		this.dependencies.parent.sendToComponents(propagation, channelName, messageName, payload, startFrom);
 	}
 
 	public getLogger(): Logger {
@@ -125,6 +142,12 @@ class BehaviorInternalsImpl<M, E extends HTMLElement | Text, P> implements Behav
 		switch (name) {
 			case DigestionActions.REQUEST_DIGESTION_SOURCES:
 				this.parent.requestDigestionSources(payload as DigestableSource[]);
+				break;
+
+			case DigestionActions.REQUEST_CHILD_COMPONENTS:
+				if (isComponentContainer(this.parent)) {
+					this.parent.requestChildComponents(payload as Nestable[]);
+				}
 				break;
 
 			// TODO - Replace with constant

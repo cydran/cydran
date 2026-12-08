@@ -14,7 +14,7 @@ import Mediator from "mediator/Mediator";
 import BehaviorDependencies from "behavior/BehaviorDependencies";
 import Behavior from "behavior/Behavior";
 import BehaviorTransitions from "behavior/BehaviorTransitions";
-import { JSType, To } from "CydranConstants";
+import { JSType, ToContexts } from "CydranConstants";
 import { describe, expect, test } from "@jest/globals";
 import GlobalContextImpl from "context/GlobalContextImpl";
 import { Context } from "context/Context";
@@ -110,12 +110,12 @@ describe("AbstractBehavior", () => {
 
 	test("message - context() - null channelName", () => {
 		assertNullGuarded(CHANNEL_NAME, () =>
-			createBehavior().send(MESSAGE_NAME, PAYLOAD).onChannel(null).withPropagation(To.CONTEXT));
+			createBehavior().send(MESSAGE_NAME, PAYLOAD).onChannel(null).toContexts(ToContexts.CONTEXT));
 	});
 
 	test("message - context() - null messageName", () => {
 		assertNullGuarded(MESSAGE_NAME, () =>
-			createBehavior().send(null, PAYLOAD).onChannel(CHANNEL_NAME).withPropagation(To.CONTEXT));
+			createBehavior().send(null, PAYLOAD).onChannel(CHANNEL_NAME).toContexts(ToContexts.CONTEXT));
 	});
 
 	test("getId()", () => {

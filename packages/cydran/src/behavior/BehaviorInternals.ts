@@ -18,7 +18,8 @@ import OnContinuation from "continuation/OnContinuation";
 import Sendable from "interface/ables/Sendable";
 import { Context, Nestable } from "context/Context";
 import Receivable from "interface/ables/Receivable";
-import { InstanceArgument, ModelValue } from "CydranTypes";
+import { InstanceArgument, MessagePayload, ModelValue } from "CydranTypes";
+import { ToComponents } from "CydranConstants";
 
 interface BehaviorInternals<M, E extends HTMLElement | Text, P> extends Tellable, Sendable, Receivable {
 
@@ -43,6 +44,18 @@ interface BehaviorInternals<M, E extends HTMLElement | Text, P> extends Tellable
 	getContext(): Context;
 
 	on(messageName: string): OnContinuation;
+
+	/**
+	 * Sends a message over the component hierarchy, relative to this component (a behavior's: its component).
+	 * @throws IllegalArgumentError if startFrom is given: component scopes have no path to start from
+	 */
+	sendToComponents(
+		propagation: ToComponents,
+		channelName: string,
+		messageName: string,
+		payload?: MessagePayload,
+		startFrom?: string
+	): void;
 
 	bridge(name: string): void;
 
