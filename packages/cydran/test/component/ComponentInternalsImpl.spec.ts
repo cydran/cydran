@@ -412,3 +412,49 @@ describe("ComponentInternalsImpl mediators created after mount", () => {
 		expect(mediator.evaluate()).toBe(true);
 	});
 });
+
+describe("ComponentInternalsImpl scope functions before initialization", () => {
+	let stage: StageImpl = null;
+
+	beforeEach(() => {
+		document.body.innerHTML = "<div id='app'></div>";
+		stage = new StageImpl("#app", { "cydran.startup.synchronous": true });
+		stage.start();
+	});
+
+	afterEach(() => {
+		stage.$release();
+	});
+
+	class EarlyComponent extends Component {
+
+		public value: number = 7;
+
+		public model: unknown;
+
+		public item: unknown;
+
+		constructor() {
+			super("<div></div>");
+			this.model = this.$c().evaluate("m().value");
+			this.item = this.$c().evaluate("v()");
+		}
+
+	}
+
+	test("m() reads the component in its constructor", () => {
+		expect(new EarlyComponent().model).toEqual(7);
+	});
+
+	test("v() is the empty item in the constructor", () => {
+		expect(new EarlyComponent().item).toEqual({});
+	});
+
+	test("m() still reads the component after it is mounted", () => {
+		const component: EarlyComponent = new EarlyComponent();
+		stage.setComponent(component);
+		component.value = 9;
+
+		expect(component.$c().evaluate("m().value")).toEqual(9);
+	});
+});
