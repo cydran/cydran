@@ -21,7 +21,7 @@ import {
 	STAGE_BODY_REGION_NAME,
 	CYDRAN_PUBLIC_CHANNEL,
 	Events,
-	To,
+	ToContexts,
 	StageComponentSeries
 } from "CydranConstants";
 import ContextTransitions from "component/ContextTransitions";
@@ -188,7 +188,7 @@ class StageInternalsImpl implements StageInternals {
 	}
 
 	public onDisposing(): void {
-		this.getContext().getRoot().send(To.GLOBALLY, CYDRAN_PUBLIC_CHANNEL, Events.CYDRAN_PREAPP_DISPOSAL);
+		this.getContext().getRoot().send(ToContexts.GLOBALLY, CYDRAN_PUBLIC_CHANNEL, Events.CYDRAN_PREAPP_DISPOSAL);
 		this.root.$c().tell(ComponentTransitions.UNMOUNT);
 	}
 

@@ -52,7 +52,8 @@ import {
 	PropertyKeys,
 	FORM_KEY,
 	REGION_NAME,
-	To,
+	ToComponents,
+	ToContexts,
 	SERIES_NAME
 } from "CydranConstants";
 import emptyObject from "function/emptyObject";
@@ -62,8 +63,10 @@ import {
 	UnknownElementError,
 	SetComponentError,
 	ValidationError,
-	ContextUnavailableError
+	ContextUnavailableError,
+	IllegalArgumentError
 } from "error/Errors";
+import AnonymousParentNestable from "stage/AnonymousParentNestable";
 import {
 	isDefined,
 	requireNotNull,
@@ -207,11 +210,35 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		this.getMessagingContext().message(channelName, messageName, payload);
 	}
 
-	public send(propagation: To, channelName: string, messageName: string, payload?: MessagePayload, startFrom?: string): void {
-		if (propagation === To.IMMEDIATE_CHILD_COMPONENTS) {
-			this.messageChildren(channelName, messageName, payload);
-		} else {
-			this.getMessagingContext().send(propagation, channelName, messageName, payload, startFrom);
+	public send(
+		propagation: ToContexts,
+		channelName: string,
+		messageName: string,
+		payload?: MessagePayload,
+		startFrom?: string
+	): void {
+		this.getMessagingContext().send(propagation, channelName, messageName, payload, startFrom);
+	}
+
+	public sendToComponents(
+		propagation: ToComponents,
+		channelName: string,
+		messageName: string,
+		payload?: MessagePayload,
+		startFrom?: string
+	): void {
+		requireNotNull(propagation, "propagation");
+		requireNotNull(channelName, "channelName");
+		requireNotNull(messageName, "messageName");
+
+		if (isDefined(startFrom)) {
+			throw new IllegalArgumentError(`startFrom is not supported with ToComponents.${propagation}`);
+		}
+
+		const targets: Nestable[] = this.findComponents(propagation);
+
+		for (const target of targets) {
+			target.$c().send(messageName, payload).onChannel(channelName).toSelf();
 		}
 	}
 
@@ -425,6 +452,10 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 
 			case DigestionActions.REQUEST_DIGESTION_SOURCES:
 				this.requestDigestionSources(payload as DigestableSource[]);
+				break;
+
+			case DigestionActions.REQUEST_CHILD_COMPONENTS:
+				this.requestChildComponents(payload as Nestable[]);
 				break;
 
 			case DigestionActions.REQUEST_DIGESTION_CANDIDATES:
@@ -837,6 +868,102 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 	private messageChildren(channelName: string, messageName: string, payload?: MessagePayload): void {
 		this.regionMap.each((region) => region.messageComponent(channelName, messageName, payload));
 		this.seriesMap.each((series) => series.messageComponents(channelName, messageName, payload));
+	}
+
+	private findComponents(propagation: ToComponents): Nestable[] {
+		let targets: Nestable[];
+
+		switch (propagation) {
+			case ToComponents.PARENT:
+				targets = this.findAncestors().slice(0, 1);
+				break;
+
+			case ToComponents.PARENTS:
+				targets = this.findAncestors();
+				break;
+
+			case ToComponents.IMMEDIATE_CHILDREN:
+				targets = this.findChildren(this.component);
+				break;
+
+			case ToComponents.DESCENDANTS:
+				targets = this.findDescendants(this.component);
+				break;
+
+			case ToComponents.ROOT:
+				targets = [this.findRoot()];
+				break;
+
+			case ToComponents.GLOBALLY:
+				targets = [this.findRoot()].concat(this.findDescendants(this.findRoot()));
+				break;
+
+			default:
+				throw new IllegalArgumentError(`Unsupported propagation: ${propagation}`);
+		}
+
+		return targets;
+	}
+
+	private findAncestors(): Nestable[] {
+		const ancestors: Nestable[] = [];
+		let current: Nestable = this.parent;
+
+		while (this.isNestedComponent(current)) {
+			ancestors.push(current);
+			current = current.$c().getParent();
+		}
+
+		return ancestors;
+	}
+
+	/**
+	 * Whether the nestable is a component inside the component hierarchy: not missing, not the stage's anonymous parent,
+	 * and not the stage's own component (whose parent is the anonymous parent), which holds the app's component in its
+	 * body region.
+	 */
+	private isNestedComponent(nestable: Nestable): boolean {
+		return (
+			isDefined(nestable) &&
+			!(nestable instanceof AnonymousParentNestable) &&
+			!(nestable.$c().getParent() instanceof AnonymousParentNestable)
+		);
+	}
+
+	private findRoot(): Nestable {
+		const ancestors: Nestable[] = this.findAncestors();
+
+		return ancestors.length > 0 ? ancestors[ancestors.length - 1] : this.component;
+	}
+
+	private findChildren(nestable: Nestable): Nestable[] {
+		const children: Nestable[] = [];
+		nestable.$c().tell(DigestionActions.REQUEST_CHILD_COMPONENTS, children);
+
+		return children;
+	}
+
+	private findDescendants(nestable: Nestable): Nestable[] {
+		const descendants: Nestable[] = [];
+		const pending: Nestable[] = this.findChildren(nestable).reverse();
+
+		while (pending.length > 0) {
+			const current: Nestable = pending.pop();
+			descendants.push(current);
+			pending.push(...this.findChildren(current).reverse());
+		}
+
+		return descendants;
+	}
+
+	private requestChildComponents(components: Nestable[]): void {
+		this.regionMap.each((region: Region) => {
+			if (region.hasComponent()) {
+				components.push(region.getComponent());
+			}
+		});
+
+		this.behaviors.tell(DigestionActions.REQUEST_CHILD_COMPONENTS, components);
 	}
 
 	private messageBehaviors(channelName: string, messageName: string, payload?: MessagePayload): void {

@@ -15,7 +15,7 @@ enum Ids {
 
 }
 
-enum To {
+enum ToContexts {
 
 	/**
 	 * Sends a message globally to all contexts.
@@ -34,10 +34,6 @@ enum To {
 	 */
 	IMMEDIATE_CHILDREN = "IMMEDIATE_CHILDREN",
 	/**
-	 * Sends a message to all immediate child components of the current component.
-	 */
-	IMMEDIATE_CHILD_COMPONENTS = "IMMEDIATE_CHILD_COMPONENTS",
-	/**
 	 * Sends a message to the parent of the current context.
 	 */
 	PARENT = "PARENT",
@@ -49,6 +45,40 @@ enum To {
 	 * Sends a message to the root object.
 	 */
 	ROOT = "ROOT"
+
+}
+
+/**
+ * Scopes for sending a message over the component hierarchy: the components held in regions, series and c-each,
+ * relative to the sending component.
+ */
+enum ToComponents {
+
+	/**
+	 * Sends a message to the parent component, if there is one.
+	 */
+	PARENT = "PARENT",
+	/**
+	 * Sends a message to every ancestor component, from the parent up to and including the topmost one.
+	 */
+	PARENTS = "PARENTS",
+	/**
+	 * Sends a message to the child components: those in the component's regions, series and c-each (items, and the
+	 * first, last and empty components).
+	 */
+	IMMEDIATE_CHILDREN = "IMMEDIATE_CHILDREN",
+	/**
+	 * Sends a message to every descendant component, at any depth.
+	 */
+	DESCENDANTS = "DESCENDANTS",
+	/**
+	 * Sends a message to the topmost ancestor component, which is the sender when it has no parent component.
+	 */
+	ROOT = "ROOT",
+	/**
+	 * Sends a message to the topmost ancestor component and all its descendants, the sender included.
+	 */
+	GLOBALLY = "GLOBALLY"
 
 }
 
@@ -75,7 +105,8 @@ enum CydranMode {
 enum DigestionActions {
 
 	REQUEST_DIGESTION_SOURCES = "REQUEST_DIGESTION_SOURCES",
-	REQUEST_DIGESTION_CANDIDATES = "REQUEST_DIGESTION_CANDIDATES"
+	REQUEST_DIGESTION_CANDIDATES = "REQUEST_DIGESTION_CANDIDATES",
+	REQUEST_CHILD_COMPONENTS = "REQUEST_CHILD_COMPONENTS"
 
 }
 
@@ -267,7 +298,8 @@ export {
 	INTERNAL_CHANNEL_NAME,
 	Ids,
 	StageComponentSeries,
-	To,
+	ToComponents,
+	ToContexts,
 	JSType,
 	PropertyKeys,
 	RESET_KEY,

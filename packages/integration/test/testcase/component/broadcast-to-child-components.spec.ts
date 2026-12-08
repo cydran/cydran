@@ -6,7 +6,7 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { Component, To } from "@cydran/cydran";
+import { Component, ToComponents } from "@cydran/cydran";
 import { describe, test } from "@jest/globals";
 import { Harness } from "@cydran/testsupport";
 
@@ -26,7 +26,7 @@ class TestComponent extends Component {
 	}
 
 	public notifyChildren(): void {
-		this.$c().send("updateChildren", null).onChannel("channelForChildren").withPropagation(To.IMMEDIATE_CHILD_COMPONENTS);
+		this.$c().send("updateChildren", null).onChannel("channelForChildren").toComponents(ToComponents.IMMEDIATE_CHILDREN);
 	}
 
 	private incrementCount(): void {

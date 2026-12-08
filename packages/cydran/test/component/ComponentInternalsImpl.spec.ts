@@ -12,8 +12,8 @@ import Component from "component/Component";
 import ComponentInternalsImpl from "component/ComponentInternalsImpl";
 import InternalComponentOptions from "component/InternalComponentOptions";
 import DomUtils from "dom/DomUtils";
-import { NullValueError } from "error/Errors";
-import { JSType, FORM_KEY } from "CydranConstants";
+import { IllegalArgumentError, NullValueError } from "error/Errors";
+import { JSType, FORM_KEY, ToComponents } from "CydranConstants";
 import RegionBehavior from "behavior/core/RegionBehavior";
 import GlobalContextImpl from "context/GlobalContextImpl";
 import ContextLoggerImpl from "log/ContextLoggerImpl";
@@ -456,5 +456,146 @@ describe("ComponentInternalsImpl scope functions before initialization", () => {
 		component.value = 9;
 
 		expect(component.$c().evaluate("m().value")).toEqual(9);
+	});
+});
+
+describe("ComponentInternalsImpl component messaging", () => {
+	let stage: StageImpl = null;
+
+	let received: string[] = [];
+
+	class Node extends Component {
+
+		public label: string;
+
+		constructor(label: string) {
+			super('<div><c-region name="a"></c-region><c-series name="s"></c-series></div>');
+			this.label = label;
+			this.$c().onMessage("ping").forChannel("test").invoke("onPing");
+		}
+
+		public onPing(payload: unknown): void {
+			received.push(`${this.label}:${payload}`);
+		}
+
+	}
+
+	interface Tree {
+
+		app: Node;
+
+		child: Node;
+
+		grandchild: Node;
+
+		member: Node;
+
+	}
+
+	/** app -> region a: child -> region a: grandchild; app -> series s: member */
+	function createTree(): Tree {
+		const tree: Tree = {
+			app: new Node("app"),
+			child: new Node("child"),
+			grandchild: new Node("grandchild"),
+			member: new Node("member")
+		};
+		stage.setComponent(tree.app);
+		tree.app.$c().regions().set("a", tree.child);
+		tree.child.$c().regions().set("a", tree.grandchild);
+		tree.app.$c().forSeries("s").insertLast(tree.member);
+		received = [];
+
+		return tree;
+	}
+
+	function send(sender: Node, propagation: ToComponents): string[] {
+		sender.$c().send("ping", "x").onChannel("test").toComponents(propagation);
+
+		return received.slice().sort();
+	}
+
+	beforeEach(() => {
+		received = [];
+		document.body.innerHTML = "<div id='app'></div>";
+		stage = new StageImpl("#app", { "cydran.startup.synchronous": true });
+		stage.start();
+	});
+
+	afterEach(() => {
+		stage.$release();
+	});
+
+	test("PARENT reaches the parent only", () => {
+		const tree: Tree = createTree();
+
+		expect(send(tree.grandchild, ToComponents.PARENT)).toEqual(["child:x"]);
+	});
+
+	test("PARENT of the stage's component reaches nothing", () => {
+		const tree: Tree = createTree();
+
+		expect(send(tree.app, ToComponents.PARENT)).toEqual([]);
+	});
+
+	test("PARENTS reaches every ancestor up to the stage's component", () => {
+		const tree: Tree = createTree();
+
+		expect(send(tree.grandchild, ToComponents.PARENTS)).toEqual(["app:x", "child:x"]);
+	});
+
+	test("IMMEDIATE_CHILDREN reaches region and series children only", () => {
+		const tree: Tree = createTree();
+
+		expect(send(tree.app, ToComponents.IMMEDIATE_CHILDREN)).toEqual(["child:x", "member:x"]);
+	});
+
+	test("DESCENDANTS reaches every descendant but not the sender", () => {
+		const tree: Tree = createTree();
+
+		expect(send(tree.app, ToComponents.DESCENDANTS)).toEqual(["child:x", "grandchild:x", "member:x"]);
+	});
+
+	test("ROOT reaches the stage's component", () => {
+		const tree: Tree = createTree();
+
+		expect(send(tree.grandchild, ToComponents.ROOT)).toEqual(["app:x"]);
+	});
+
+	test("ROOT from the stage's component reaches itself", () => {
+		const tree: Tree = createTree();
+
+		expect(send(tree.app, ToComponents.ROOT)).toEqual(["app:x"]);
+	});
+
+	test("GLOBALLY reaches every component once, the sender included", () => {
+		const tree: Tree = createTree();
+
+		expect(send(tree.grandchild, ToComponents.GLOBALLY)).toEqual(["app:x", "child:x", "grandchild:x", "member:x"]);
+	});
+
+	test("a component outside any container is its own root", () => {
+		const tree: Tree = createTree();
+		const loose: Node = new Node("loose");
+		tree.app.$c().forSeries("s").insertLast(loose);
+		tree.app.$c().forSeries("s").remove(loose);
+		received = [];
+		loose.$c().send("ping", "x").onChannel("test").toComponents(ToComponents.ROOT);
+
+		expect(received).toEqual(["loose:x"]);
+	});
+
+	test("startFrom with a component scope throws and delivers nothing", () => {
+		const tree: Tree = createTree();
+		const internals: ComponentInternalsImpl = (tree.child as unknown as { ____internal$$cydran____: ComponentInternalsImpl })
+			.____internal$$cydran____;
+
+		expect(() => internals.sendToComponents(ToComponents.PARENT, "test", "ping", "x", "some/path")).toThrow(
+			IllegalArgumentError
+		);
+		expect(() => internals.sendToComponents(ToComponents.PARENT, "test", "ping", "x", "some/path")).toThrow(
+			"startFrom is not supported with ToComponents.PARENT"
+		);
+		expect(received).toEqual([]);
 	});
 });

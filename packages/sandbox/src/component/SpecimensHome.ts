@@ -824,7 +824,7 @@ class SpecimensHome extends Component {
 					},
 					{
 						id: "notyetimplemented",
-						title: "Msg: send IMMEDIATE_CHILD_COMPONENTS"
+						title: "Msg: send ToComponents"
 					},
 					{
 						id: "notyetimplemented",

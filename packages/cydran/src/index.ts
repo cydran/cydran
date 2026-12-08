@@ -6,7 +6,7 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { JSType, Events, CYDRAN_KEY, PropertyKeys, To } from "CydranConstants";
+import { JSType, Events, CYDRAN_KEY, PropertyKeys, ToComponents, ToContexts } from "CydranConstants";
 import {
 	PropertyChangeCallback,
 	PropertyChangeFallbackCallback,
@@ -191,7 +191,8 @@ export {
 	uuidV4,
 	Transmitter,
 	Receiver,
-	To,
+	ToComponents,
+	ToContexts,
 	DigestionCandidate, // TODO - Remove this from being publicly exposed
 	ArgumentType,
 	ArgumentOption
