@@ -96,7 +96,7 @@
 		}
 	},
 	"devDependencies": {
-		"@cydran/build": "file:../build",
+		"@cydran/build": "0.4.0",
 		"@types/jest": "29.5.13",
 		"@types/jsdom": "21.1.7",
 		"@types/node": "22.5.4",

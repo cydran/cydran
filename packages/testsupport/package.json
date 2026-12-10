@@ -82,7 +82,7 @@
 		}
 	},
 	"devDependencies": {
-		"@cydran/build": "file:../build",
+		"@cydran/build": "0.4.0",
 		"@types/node": "22.5.4",
 		"expose-gc": "1.0.0"
 	},

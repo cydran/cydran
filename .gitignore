@@ -13,7 +13,6 @@ coverage/
 .DS_Store
 /.nx/*
 /lerna-debug.log
-/packages/build/bin/*
 .npmrc
 
 # Playwright
