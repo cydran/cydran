@@ -1,5 +1,93 @@
-## @cydran/testsupport
+# @cydran/testsupport
 
-### An unobtrusive Javascript presentation framework
+Helpers for testing components built with [`@cydran/cydran`](https://www.npmjs.com/package/@cydran/cydran) under Jest.
 
-This is a supplementary library to assist with testing of components built using the @cydran/cydran library.
+Its `Harness` starts a component in its own jsdom window, lets the test interact with it through
+[Testing Library](https://testing-library.com/) queries, and checks the result.
+
+## Installation
+
+```shell
+npm install --save-dev @cydran/testsupport
+```
+
+It brings Jest 29 and jsdom with it. For tests written in TypeScript, also install `ts-jest` and `typescript`:
+
+```shell
+npm install --save-dev ts-jest@29 typescript@5
+```
+
+## Jest settings
+
+The tests run in Jest's jsdom environment, which needs `TextEncoder` and `TextDecoder` defined. In `jest.config.js`:
+
+```js
+module.exports = {
+  testEnvironment: "jsdom",
+  transform: { "^.+\\.ts$": "ts-jest" },
+  setupFiles: ["<rootDir>/jest.setup.js"]
+};
+```
+
+And in `jest.setup.js`:
+
+```js
+const { TextEncoder, TextDecoder } = require("util");
+
+global.TextEncoder = TextEncoder;
+global.TextDecoder = TextDecoder;
+```
+
+For TypeScript, a `tsconfig.json` with at least:
+
+```json
+{
+  "compilerOptions": {
+    "esModuleInterop": true,
+    "strict": true
+  }
+}
+```
+
+## A first test
+
+`counter.spec.ts`:
+
+```ts
+import { Component } from "@cydran/cydran";
+import { Harness } from "@cydran/testsupport";
+import { describe, test } from "@jest/globals";
+
+class Counter extends Component {
+  count: number;
+
+  constructor() {
+    super(`<button data-testid="counter" c-onclick="m().increment()">Clicked {{ m().count }} times</button>`);
+    this.count = 0;
+  }
+
+  increment() {
+    this.count++;
+  }
+}
+
+describe("Counter", () => {
+  test("counts clicks", () => {
+    const harness = new Harness<Counter>(() => new Counter()).start();
+
+    harness.forTestId("counter").get().click();
+
+    harness.forTestId("counter").expect().trimmedTextContent().toEqual("Clicked 1 times");
+  });
+});
+```
+
+Run it with `npx jest`. `new Harness(...)` takes a function that creates the component, and `start()` starts it.
+`forTestId(...)`, `forText(...)`, `forRole(...)` and the other `for...` methods find elements as Testing Library does;
+`get()` returns the element and `expect()` checks its content. `getComponent()` returns the component, and
+`expectBody()` checks the whole page.
+
+## More
+
+- [Cydran repository](https://github.com/cydran/cydran)
+- [Cydran guide](https://github.com/cydran/cydran/blob/master/CYDRAN_GUIDE.md)
