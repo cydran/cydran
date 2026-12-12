@@ -60,7 +60,12 @@ A maintainer reviews the pull request and merges it. Be ready to make changes th
 
 ## Code of conduct
 
-Everyone taking part is expected to follow the [code of conduct](CODE_OF_CONDUCT.md).
+Everyone taking part is expected to follow the [code of conduct](CODE_OF_CONDUCT.md). To report a problem, write to
+[contact@cydran.io](mailto:contact@cydran.io).
+
+## Security
+
+Don't report a vulnerability in a public issue. [SECURITY.md](SECURITY.md) explains how to report it privately.
 
 ## License
 
