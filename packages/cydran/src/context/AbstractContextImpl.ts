@@ -23,8 +23,11 @@ import Broker from "message/Broker";
 import BrokerImpl from "message/BrokerImpl";
 import MessageCallback from "message/MessageCallback";
 import LoggerImpl from "log/LoggerImpl";
+import ContextArgumentResolver from "argument/resolver/ContextArgumentResolver";
+import ArgumentArgumentResolver from "argument/resolver/ArgumentArgumentResolver";
+import PropertyFallbackAccessArgumentResolver from "argument/resolver/PropertyFallbackAccessArgumentResolver";
 import argumentsBuilder from "function/argumentsBuilder";
-import { CONTEXT_NAME, REQUESTABLE_OBJECT_PATH, To } from "CydranConstants";
+import { CONTEXT_NAME, REQUESTABLE_OBJECT_PATH, ToContexts } from "CydranConstants";
 import ContextPathResolver from "context/ContextPathResolver";
 import ContextPathResolverImpl from "context/ContextPathResolverImpl";
 import ConsoleAppender from "log/appender/ConsoleAppender";
@@ -80,7 +83,13 @@ abstract class AbstractContextImpl<C extends Context> implements InternalContext
 
 	public abstract addDisposer(thisObject: CallBackThisObject, callback: (context?: Context) => void): void;
 
-	public send(propagation: To, channelName: string, messageName: string, payload?: MessagePayload, startFrom?: string): void {
+	public send(
+		propagation: ToContexts,
+		channelName: string,
+		messageName: string,
+		payload?: MessagePayload,
+		startFrom?: string
+	): void {
 		requireNotNull(propagation, "propagation");
 		requireNotNull(channelName, "channelName");
 		requireNotNull(messageName, "messageName");
@@ -90,32 +99,32 @@ abstract class AbstractContextImpl<C extends Context> implements InternalContext
 			: this;
 
 		switch (propagation) {
-			case To.GLOBALLY:
+			case ToContexts.GLOBALLY:
 				targetContext.getRoot().message(channelName, messageName, payload);
-				targetContext.getRoot().send(To.DESCENDANTS, channelName, messageName, payload);
+				targetContext.getRoot().send(ToContexts.DESCENDANTS, channelName, messageName, payload);
 				break;
 
-			case To.CONTEXT:
+			case ToContexts.CONTEXT:
 				targetContext.message(channelName, messageName, payload);
 				break;
 
-			case To.DESCENDANTS:
+			case ToContexts.DESCENDANTS:
 				targetContext.sendToDescendants(channelName, messageName, payload);
 				break;
 
-			case To.IMMEDIATE_CHILDREN:
+			case ToContexts.IMMEDIATE_CHILDREN:
 				targetContext.sendToImmediateChildren(channelName, messageName, payload);
 				break;
 
-			case To.PARENT:
+			case ToContexts.PARENT:
 				targetContext.getParent().message(channelName, messageName, payload);
 				break;
 
-			case To.PARENTS:
+			case ToContexts.PARENTS:
 				targetContext.sendToParents(channelName, messageName, payload);
 				break;
 
-			case To.ROOT:
+			case ToContexts.ROOT:
 				targetContext.getRoot().message(channelName, messageName, payload);
 				break;
 
@@ -277,12 +286,12 @@ abstract class AbstractContextImpl<C extends Context> implements InternalContext
 
 	private commonInit(): void {
 		this.getRegistry().registerSingleton("consoleAppender", ConsoleAppender, argumentsBuilder().withInstanceId().build());
-		this.getRegistry().registerPrototype(
-			"logger",
-			LoggerImpl,
-			argumentsBuilder().withContext().withArgument(0).withArgument(1).build(),
-			true
-		);
+		const loggerResolvers: ArgumentsResolversImpl = new ArgumentsResolversImpl();
+		loggerResolvers.add(new ContextArgumentResolver());
+		loggerResolvers.add(new ArgumentArgumentResolver(0));
+		loggerResolvers.add(new ArgumentArgumentResolver(1));
+		loggerResolvers.add(new PropertyFallbackAccessArgumentResolver());
+		this.getRegistry().registerPrototype("logger", LoggerImpl, loggerResolvers, true);
 	}
 
 }

@@ -50,6 +50,8 @@ interface EachState {
 
 	requestDigestionSources(sources: DigestableSource[]): void;
 
+	requestChildComponents(components: Nestable[]): void;
+
 	tellChildren(name: string, payload?: MessagePayload): void;
 
 }

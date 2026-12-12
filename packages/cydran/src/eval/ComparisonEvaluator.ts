@@ -19,6 +19,9 @@ class ComparisonEvaluator {
 
 	private code: string;
 
+	/** The compiled code, created on the first call and reused; null until then or while it fails to compile. */
+	private fn: (...args: unknown[]) => unknown;
+
 	private scope: ScopeImpl;
 
 	constructor(expression: string, scope: Scope, logr: Logger) {
@@ -31,6 +34,7 @@ class ComparisonEvaluator {
 				return (${this.expression});
 			})(arguments[0], arguments[1], arguments[2], arguments[3]);
 		`;
+		this.fn = null;
 	}
 
 	public compare(first: unknown, second: unknown, values: (() => unknown)[]): number {
@@ -39,7 +43,11 @@ class ComparisonEvaluator {
 		const scopeFn: () => unknown = () => this.scope.getItemsCopy();
 
 		try {
-			result = Function(this.code).apply({}, [first, second, valueFn, scopeFn]);
+			if (this.fn === null) {
+				this.fn = Function(this.code) as (...args: unknown[]) => unknown;
+			}
+
+			result = this.fn.apply({}, [first, second, valueFn, scopeFn]) as number;
 		} catch (e) {
 			this.logger.ifError(
 				() =>

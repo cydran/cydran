@@ -14,7 +14,9 @@ import BehaviorDependencies from "behavior/BehaviorDependencies";
 import EachBehavior from "behavior/core/EachBehavior";
 import Behavior from "behavior/Behavior";
 import BehaviorTransitions from "behavior/BehaviorTransitions";
-import { describe, expect, test } from "@jest/globals";
+import StageImpl from "stage/StageImpl";
+import { BEHAVIOR_EACH_RENDERED } from "CydranConstants";
+import { afterEach, beforeEach, describe, expect, test } from "@jest/globals";
 
 const testPrefix: string = "prefix";
 const testModelFn: Function = () => {
@@ -68,5 +70,74 @@ describe("EachBehavior", () => {
 		expect(GlobalContextImpl).not.toBeUndefined();
 		const emed = createBehavior();
 		expect(emed).not.toBeNull();
+	});
+});
+
+interface Row {
+
+	id: string;
+
+}
+
+class ListComponent extends Component {
+
+	public items: Row[];
+
+	constructor(template: string) {
+		super(template);
+		this.items = [{ id: "a" }];
+	}
+
+	public replaceItems(ids: string[]): void {
+		this.items = ids.map((id: string) => ({ id: id }));
+		this.$c().sync();
+	}
+
+}
+
+function mountOnStage(component: Component): StageImpl {
+	const stage: StageImpl = new StageImpl("#app", { "cydran.startup.synchronous": true });
+	stage.start();
+	stage.setComponent(component);
+
+	return stage;
+}
+
+describe("EachBehavior rendered event", () => {
+	let stage: StageImpl = null;
+
+	let count: number = 0;
+
+	const countEvent: () => void = () => {
+		count++;
+	};
+
+	beforeEach(() => {
+		document.body.innerHTML = "<div id='app'></div>";
+		count = 0;
+		document.addEventListener(BEHAVIOR_EACH_RENDERED, countEvent);
+	});
+
+	afterEach(() => {
+		document.removeEventListener(BEHAVIOR_EACH_RENDERED, countEvent);
+		stage.$release();
+	});
+
+	test("is sent to the host element after mount and after each change", () => {
+		const component: ListComponent = new ListComponent(
+			`<ul c-each="m().items" c-each-mode="expression" c-each-expression="v().id"><template c-type="item"><li>{{v().id}}</li></template></ul>`
+		);
+		const targets: string[] = [];
+		const recordTarget: (event: Event) => void = (event: Event) => targets.push((event.target as HTMLElement).tagName);
+		document.addEventListener(BEHAVIOR_EACH_RENDERED, recordTarget);
+		stage = mountOnStage(component);
+
+		expect(count).toEqual(1);
+
+		component.replaceItems(["b", "c"]);
+		document.removeEventListener(BEHAVIOR_EACH_RENDERED, recordTarget);
+
+		expect(count).toEqual(2);
+		expect(targets).toEqual(["UL", "UL"]);
 	});
 });

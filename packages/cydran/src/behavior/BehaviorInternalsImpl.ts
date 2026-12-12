@@ -16,7 +16,8 @@ import Machine from "machine/Machine";
 import MachineState from "machine/MachineState";
 import Behavior from "behavior/Behavior";
 import stateMachineBuilder from "machine/StateMachineBuilder";
-import { DOM_KEY, INTERNAL_CHANNEL_NAME, DigestionActions, OBJECT_ID, To } from "CydranConstants";
+import { DOM_KEY, INTERNAL_CHANNEL_NAME, DigestionActions, OBJECT_ID, ToComponents, ToContexts } from "CydranConstants";
+import { isComponentContainer } from "component/ComponentContainer";
 import { requireNotNull, isDefined, requireValid, elementAsString, hasContents, defaulted, concat } from "util/Utils";
 import SimpleMap from "interface/SimpleMap";
 import Attributes from "component/Attributes";
@@ -38,7 +39,8 @@ import { Context, Nestable } from "context/Context";
 import GlobalContextHolder from "context/GlobalContextHolder";
 import AttributeParserConfig from "validator/AttributeParserConfig";
 import AttributeParserConfigImpl from "validator/AttributeParserConfigImpl";
-import getLogger from "log/getLogger";
+import ContextLoggerImpl from "log/ContextLoggerImpl";
+import ComponentInternals from "component/ComponentInternals";
 import DigestableSource from "behavior/DigestableSource";
 import { MessagePayload, InstanceArgument, ModelValue } from "CydranTypes";
 
@@ -48,6 +50,8 @@ const MSG_NAME: string = "messageName";
 class BehaviorInternalsImpl<M, E extends HTMLElement | Text, P> implements BehaviorInternals<M, E, P> {
 
 	private logger: Logger;
+
+	private loggerLabel: string;
 
 	private machineState: MachineState<BehaviorInternals<M, E, P>>;
 
@@ -89,10 +93,27 @@ class BehaviorInternalsImpl<M, E extends HTMLElement | Text, P> implements Behav
 		this.tagText = "";
 		this.defaultExpression = null;
 		this.context = null;
+		this.loggerLabel = null;
 	}
 
-	public send(propagation: To, channelName: string, messageName: string, payload?: MessagePayload, startFrom?: string): void {
+	public send(
+		propagation: ToContexts,
+		channelName: string,
+		messageName: string,
+		payload?: MessagePayload,
+		startFrom?: string
+	): void {
 		this.getMessagingContext().send(propagation, channelName, messageName, payload, startFrom);
+	}
+
+	public sendToComponents(
+		propagation: ToComponents,
+		channelName: string,
+		messageName: string,
+		payload?: MessagePayload,
+		startFrom?: string
+	): void {
+		this.dependencies.parent.sendToComponents(propagation, channelName, messageName, payload, startFrom);
 	}
 
 	public getLogger(): Logger {
@@ -123,6 +144,12 @@ class BehaviorInternalsImpl<M, E extends HTMLElement | Text, P> implements Behav
 				this.parent.requestDigestionSources(payload as DigestableSource[]);
 				break;
 
+			case DigestionActions.REQUEST_CHILD_COMPONENTS:
+				if (isComponentContainer(this.parent)) {
+					this.parent.requestChildComponents(payload as Nestable[]);
+				}
+				break;
+
 			// TODO - Replace with constant
 			case "setContext":
 				this.context = payload as Context;
@@ -135,8 +162,9 @@ class BehaviorInternalsImpl<M, E extends HTMLElement | Text, P> implements Behav
 
 	public initialize(dependencies: BehaviorDependencies): void {
 		this.dependencies = requireNotNull(dependencies, "dependencies");
-		this.setLoggerName(`behavior-${dependencies.behaviorPrefix}`);
 		this.initFields();
+		this.loggerLabel = defaulted(this.loggerLabel, `Behavior[${dependencies.behaviorPrefix}] ${this.id}`);
+		this.createLogger();
 		this.initParams();
 
 		if (hasContents(this.dependencies.expression)) {
@@ -376,7 +404,21 @@ class BehaviorInternalsImpl<M, E extends HTMLElement | Text, P> implements Behav
 
 	public setLoggerName(name: string): void {
 		requireNotNull(name, "name");
-		this.logger = getLogger(`behavior-${this.id}`, name);
+		this.loggerLabel = name;
+
+		if (isDefined(this.id)) {
+			this.createLogger();
+		}
+	}
+
+	private createLogger(): void {
+		this.logger = new ContextLoggerImpl(() => this.getLoggerContext(), `behavior-${this.id}`, this.loggerLabel);
+	}
+
+	private getLoggerContext(): Context {
+		const parent: ComponentInternals = this.dependencies.parent;
+
+		return isDefined(parent) ? parent.getContext() : null;
 	}
 
 	public setReducerFn(reducerFn: (input: ModelValue) => M): void {

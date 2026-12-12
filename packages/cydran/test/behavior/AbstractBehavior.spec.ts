@@ -14,10 +14,11 @@ import Mediator from "mediator/Mediator";
 import BehaviorDependencies from "behavior/BehaviorDependencies";
 import Behavior from "behavior/Behavior";
 import BehaviorTransitions from "behavior/BehaviorTransitions";
-import { JSType, To } from "CydranConstants";
+import { JSType, ToContexts } from "CydranConstants";
 import { describe, expect, test } from "@jest/globals";
 import GlobalContextImpl from "context/GlobalContextImpl";
 import { Context } from "context/Context";
+import Logger from "log/Logger";
 
 class TestDigestionCandidateConsumer implements DigestionCandidateConsumer {
 
@@ -39,6 +40,14 @@ class TestBehavior extends AbstractBehavior<any, any, any> {
 
 	public syncProxy(): any {
 		this.sync();
+	}
+
+	public loggerProxy(): Logger {
+		return this.getLogger();
+	}
+
+	public setLoggerNameProxy(name: string): void {
+		this.setLoggerName(name);
 	}
 
 	protected wire(): void {
@@ -101,12 +110,12 @@ describe("AbstractBehavior", () => {
 
 	test("message - context() - null channelName", () => {
 		assertNullGuarded(CHANNEL_NAME, () =>
-			createBehavior().send(MESSAGE_NAME, PAYLOAD).onChannel(null).withPropagation(To.CONTEXT));
+			createBehavior().send(MESSAGE_NAME, PAYLOAD).onChannel(null).toContexts(ToContexts.CONTEXT));
 	});
 
 	test("message - context() - null messageName", () => {
 		assertNullGuarded(MESSAGE_NAME, () =>
-			createBehavior().send(null, PAYLOAD).onChannel(CHANNEL_NAME).withPropagation(To.CONTEXT));
+			createBehavior().send(null, PAYLOAD).onChannel(CHANNEL_NAME).toContexts(ToContexts.CONTEXT));
 	});
 
 	test("getId()", () => {
@@ -146,5 +155,42 @@ describe("AbstractBehavior", () => {
 
 	test("sync() - null args", () => {
 		// TODO - Implement
+	});
+
+	describe("logger", () => {
+		test("is keyed behavior-<id> with the behavior's own id", () => {
+			const specimen: TestBehavior = createBehavior();
+
+			expect(specimen.loggerProxy().getKey()).toEqual("behavior-" + specimen.getId());
+			expect(specimen.loggerProxy().getKey()).not.toContain("undefined");
+		});
+
+		test("gives two behaviors different keys", () => {
+			expect(createBehavior().loggerProxy().getKey()).not.toEqual(createBehavior().loggerProxy().getKey());
+		});
+
+		test("is labeled with the behavior attribute and id", () => {
+			const specimen: TestBehavior = createBehavior();
+
+			expect(specimen.loggerProxy().getLabel()).toEqual("Behavior[behaviorPrefix] " + specimen.getId());
+		});
+
+		test("setLoggerName replaces the label and keeps the key", () => {
+			const specimen: TestBehavior = createBehavior();
+			const key: string = specimen.loggerProxy().getKey();
+			specimen.setLoggerNameProxy("Custom");
+
+			expect(specimen.loggerProxy().getKey()).toEqual(key);
+			expect(specimen.loggerProxy().getLabel()).toEqual("Custom");
+		});
+
+		test("setLoggerName before initialization is kept as the label", () => {
+			const specimen: TestBehavior = new TestBehavior();
+			specimen.setLoggerNameProxy("Early");
+			specimen.tell(BehaviorTransitions.INIT, dependencies);
+
+			expect(specimen.loggerProxy().getLabel()).toEqual("Early");
+			expect(specimen.loggerProxy().getKey()).toEqual("behavior-" + specimen.getId());
+		});
 	});
 });

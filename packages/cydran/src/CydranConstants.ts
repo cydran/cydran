@@ -15,7 +15,7 @@ enum Ids {
 
 }
 
-enum To {
+enum ToContexts {
 
 	/**
 	 * Sends a message globally to all contexts.
@@ -34,10 +34,6 @@ enum To {
 	 */
 	IMMEDIATE_CHILDREN = "IMMEDIATE_CHILDREN",
 	/**
-	 * Sends a message to all immediate child components of the current component.
-	 */
-	IMMEDIATE_CHILD_COMPONENTS = "IMMEDIATE_CHILD_COMPONENTS",
-	/**
 	 * Sends a message to the parent of the current context.
 	 */
 	PARENT = "PARENT",
@@ -49,6 +45,40 @@ enum To {
 	 * Sends a message to the root object.
 	 */
 	ROOT = "ROOT"
+
+}
+
+/**
+ * Scopes for sending a message over the component hierarchy: the components held in regions, series and c-each,
+ * relative to the sending component.
+ */
+enum ToComponents {
+
+	/**
+	 * Sends a message to the parent component, if there is one.
+	 */
+	PARENT = "PARENT",
+	/**
+	 * Sends a message to every ancestor component, from the parent up to and including the topmost one.
+	 */
+	PARENTS = "PARENTS",
+	/**
+	 * Sends a message to the child components: those in the component's regions, series and c-each (items, and the
+	 * first, last and empty components).
+	 */
+	IMMEDIATE_CHILDREN = "IMMEDIATE_CHILDREN",
+	/**
+	 * Sends a message to every descendant component, at any depth.
+	 */
+	DESCENDANTS = "DESCENDANTS",
+	/**
+	 * Sends a message to the topmost ancestor component, which is the sender when it has no parent component.
+	 */
+	ROOT = "ROOT",
+	/**
+	 * Sends a message to the topmost ancestor component and all its descendants, the sender included.
+	 */
+	GLOBALLY = "GLOBALLY"
 
 }
 
@@ -75,7 +105,8 @@ enum CydranMode {
 enum DigestionActions {
 
 	REQUEST_DIGESTION_SOURCES = "REQUEST_DIGESTION_SOURCES",
-	REQUEST_DIGESTION_CANDIDATES = "REQUEST_DIGESTION_CANDIDATES"
+	REQUEST_DIGESTION_CANDIDATES = "REQUEST_DIGESTION_CANDIDATES",
+	REQUEST_CHILD_COMPONENTS = "REQUEST_CHILD_COMPONENTS"
 
 }
 
@@ -127,6 +158,7 @@ const ATTRIBUTE_DELIMITER: string = "-" as const;
 const BEHAVIOR_KEY: string = "behavior" as const;
 const CYDRAN_KEY: string = "cydran" as const;
 const BEHAVIOR_FORM_RESET: string = `${CYDRAN_KEY}:${BEHAVIOR_KEY}:form:reset` as const;
+const BEHAVIOR_EACH_RENDERED: string = `${CYDRAN_KEY}:${BEHAVIOR_KEY}:each:rendered` as const;
 const CHANGE_KEY: string = "change" as const;
 const CYDRAN_RELEASE_FN_NAME = "$release" as const;
 const CYDRAN_PUBLIC_CHANNEL: string = "Cydran$$Public$$Channel" as const;
@@ -197,8 +229,8 @@ enum PropertyKeys {
 	CYDRAN_LOG_LABEL_VISIBLE = "cydran.logging.label.visible",
 	CYDRAN_LOG_LEVEL = "cydran.logging.level",
 	CYDRAN_LOG_APPENDERS = "cydran.logging.appenders",
-	CYDRAN_LOG_ALLOW_SUPRESS_DEFAULT_APPENDER = "cydran.logging.allowSupressDefaultAppender",
-	CYDRAN_LOG_PREAMBLE_ORDER = "cydran.logging.pramble.order",
+	CYDRAN_LOG_ALLOW_SUPPRESS_DEFAULT_APPENDER = "cydran.logging.allow-suppress-default-appender",
+	CYDRAN_LOG_PREAMBLE_ORDER = "cydran.logging.preamble.order",
 	CYDRAN_LOG_STRATEGY = "cydran.logging.strategy",
 	CYDRAN_OVERRIDE_WINDOW = "cydran.override.window",
 	CYDRAN_STARTUP_SYNCHRONOUS = "cydran.startup.synchronous",
@@ -217,7 +249,7 @@ const DEFAULT_PROPERTIES_VALUES = {
 	[`${PropertyKeys.CYDRAN_LOG_STRATEGY}`]: "default",
 	[`${PropertyKeys.CYDRAN_LOG_LEVEL}`]: "debug",
 	[`${PropertyKeys.CYDRAN_LOG_APPENDERS}`]: "consoleAppender",
-	[`${PropertyKeys.CYDRAN_LOG_ALLOW_SUPRESS_DEFAULT_APPENDER}`]: false,
+	[`${PropertyKeys.CYDRAN_LOG_ALLOW_SUPPRESS_DEFAULT_APPENDER}`]: false,
 	[`${PropertyKeys.CYDRAN_LOG_LABEL}`]: "",
 	[`${PropertyKeys.CYDRAN_LOG_LABEL_VISIBLE}`]: false,
 	[`${PropertyKeys.CYDRAN_LOG_COLOR_PREFIX}.trace`]: "#ffd478",
@@ -245,6 +277,7 @@ export {
 	Attrs,
 	BEHAVIOR_KEY,
 	BEHAVIOR_FORM_RESET,
+	BEHAVIOR_EACH_RENDERED,
 	CHANGE_KEY,
 	CYDRAN_RELEASE_FN_NAME,
 	CYDRAN_KEY,
@@ -265,7 +298,8 @@ export {
 	INTERNAL_CHANNEL_NAME,
 	Ids,
 	StageComponentSeries,
-	To,
+	ToComponents,
+	ToContexts,
 	JSType,
 	PropertyKeys,
 	RESET_KEY,

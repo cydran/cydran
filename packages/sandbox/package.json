@@ -12,21 +12,15 @@
 		"start": "vite --open",
 		"build": "tsc && vite build",
 		"preview": "vite preview --port 8085",
-		"start.new": "npx @cydran/build start",
-		"build.new": "npx @cydran/build build",
 		"clean": "npx @cydran/build clean",
 		"test.e2e": "npx playwright test",
 		"test.e2e.ui": "npx playwright test --ui",
 		"test.e2e.install": "npx playwright install chromium && npx playwright install firefox && npx playwright install webkit",
-		"eject": "npx @cydran/build eject",
 		"help": "npx @cydran/build help"
 	},
 	"author": "",
 	"license": "MIT",
 	"cydran-build": {
-		"start": {
-			"port": 8085
-		},
 		"source-headers": {
 			"active": true,
 			"include": [
@@ -43,7 +37,7 @@
 		}
 	},
 	"devDependencies": {
-		"@cydran/build": "file:../build",
+		"@cydran/build": "0.4.0",
 		"@playwright/test": "1.60.0",
 		"animate.css": "4.1.1",
 		"rimraf": "6.0.1",

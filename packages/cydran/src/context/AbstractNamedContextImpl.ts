@@ -14,14 +14,13 @@ import Initializers from "context/Initializers";
 import InitializersImpl from "context/InitializersImpl";
 import AbstractContextImpl from "context/AbstractContextImpl";
 import { Context, InternalContext, Registry } from "context/Context";
-import { Ids, OBJECT_ID, CONTEXT_NAME, To } from "CydranConstants";
+import { Ids, OBJECT_ID, CONTEXT_NAME, ToContexts } from "CydranConstants";
 import { MutableProperties } from "properties/Property";
 import Scope from "scope/Scope";
 import StageInternalsImpl from "stage/StageInternalsImpl";
 import argumentsBuilder from "function/argumentsBuilder";
 import GlobalContextHolder from "context/GlobalContextHolder";
 import StageComponent from "stage/StageComponent";
-import getLogger from "log/getLogger";
 import { CallBackThisObject, MessagePayload } from "CydranTypes";
 
 abstract class AbstractNamedContextImpl<C extends Context> extends AbstractContextImpl<Context> implements Context {
@@ -104,7 +103,7 @@ abstract class AbstractNamedContextImpl<C extends Context> extends AbstractConte
 
 	public getLogger(): Logger {
 		if (!isDefined(this.logger)) {
-			this.logger = getLogger(this.getName());
+			this.logger = this.getObject("logger", "context", `Context[${this.getFullName()}]`);
 		}
 
 		return this.logger;
@@ -142,7 +141,7 @@ abstract class AbstractNamedContextImpl<C extends Context> extends AbstractConte
 
 		forEachField(this.children, (key: string, child: Context) => {
 			child.message(channelName, messageName, payload);
-			child.send(To.DESCENDANTS, channelName, messageName, payload);
+			child.send(ToContexts.DESCENDANTS, channelName, messageName, payload);
 		});
 	}
 

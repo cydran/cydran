@@ -45,7 +45,7 @@ import Behavior from "behavior/Behavior";
 import SegmentDigesterImpl from "digest/SegmentDigesterImpl";
 import DigestionStateImpl from "digest/DigestionStateImpl";
 import DigesterImpl from "digest/DigesterImpl";
-import { CONTEXT_NAME, OBJECT_ID, To } from "CydranConstants";
+import { CONTEXT_NAME, OBJECT_ID, ToContexts } from "CydranConstants";
 import { CallBackThisObject, MessagePayload } from "CydranTypes";
 
 class GlobalContextImpl extends AbstractContextImpl<Context> implements GlobalContext {
@@ -98,7 +98,7 @@ class GlobalContextImpl extends AbstractContextImpl<Context> implements GlobalCo
 	public sendToDescendants(channelName: string, messageName: string, payload?: MessagePayload): void {
 		this.children.forEach((child: Context) => {
 			child.message(channelName, messageName, payload);
-			child.send(To.DESCENDANTS, channelName, messageName, payload);
+			child.send(ToContexts.DESCENDANTS, channelName, messageName, payload);
 		});
 	}
 
@@ -202,7 +202,7 @@ class GlobalContextImpl extends AbstractContextImpl<Context> implements GlobalCo
 		this.registerSingleton(
 			"cydranSegmentDigester",
 			SegmentDigesterImpl,
-			argumentsBuilder().withLogger("cydranSegmentDigester").build()
+			argumentsBuilder().withLogger("segment-digester", "SegmentDigester").build()
 		);
 		this.registerPrototype(
 			"cydranDigestionState",
@@ -213,7 +213,7 @@ class GlobalContextImpl extends AbstractContextImpl<Context> implements GlobalCo
 			"cydranDigester",
 			DigesterImpl,
 			argumentsBuilder()
-				.withLogger("cydranDigester")
+				.withLogger("digester", "Digester")
 				.withProvider("cydranDigestionState")
 				.withArgument(0)
 				.withArgument(1)
