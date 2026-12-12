@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Cydran guide
+    url: https://github.com/cydran/cydran/blob/master/CYDRAN_GUIDE.md
+    about: How to use Cydran. Your question may already be answered there.
+  - name: Contributing
+    url: https://github.com/cydran/cydran/blob/master/CONTRIBUTING.md
+    about: How to propose a change, from the issue to a merged pull request.
