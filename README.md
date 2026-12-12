@@ -59,6 +59,7 @@ A DOM environment with `WeakRef` (browsers from 2021 or later).
 
 - [Quick start](QUICK_START.md)
 - [Cydran guide](CYDRAN_GUIDE.md)
+- [Developer guide](DEVELOPER_GUIDE.md)
 - [Changelog](CHANGELOG.md)
 - [License](LICENSE) (MIT)
 - [Code of conduct](CODE_OF_CONDUCT.md)

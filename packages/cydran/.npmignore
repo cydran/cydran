@@ -13,7 +13,6 @@ cydran-*.tgz
 examples/**
 
 conf/**
-DEVELOPER.md
 
 md_docs/**
 test.log
