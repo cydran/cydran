@@ -4,8 +4,8 @@ An unobtrusive JavaScript presentation framework.
 
 ## What Cydran is
 
-Cydran is an MVVM framework for building user interfaces. It is unobtrusive: where possible, it stays out of your way,
-and the DOM works as you already know it.
+Cydran is an MVVM framework for building component based user interfaces. It is unobtrusive: where possible, it stays
+out of your way, and the DOM works as you already know it.
 
 An example with `<div id="app"></div>` in the page:
 
@@ -35,7 +35,7 @@ create("#app", {})
 ```
 
 See the [quick start](https://github.com/cydran/cydran/blob/master/QUICK_START.md) for a step-by-step walkthrough,
-and the [guide](https://github.com/cydran/cydran/blob/master/CYDRAN_GUIDE.md) for more detail.
+and the [guide](https://github.com/cydran/cydran/blob/master/USER_GUIDE.md) for more detail.
 
 ## Installation
 
@@ -44,7 +44,7 @@ npm install @cydran/cydran
 ```
 
 The package provides an ES module and a UMD build, both with TypeScript type definitions. See the
-[guide](https://github.com/cydran/cydran/blob/master/CYDRAN_GUIDE.md) for how to use them.
+[guide](https://github.com/cydran/cydran/blob/master/USER_GUIDE.md) for how to use them.
 
 ## Requirements
 
@@ -53,7 +53,7 @@ A DOM environment with `WeakRef` (browsers from 2021 or later).
 ## Resources
 
 - [Quick start](https://github.com/cydran/cydran/blob/master/QUICK_START.md)
-- [Cydran guide](https://github.com/cydran/cydran/blob/master/CYDRAN_GUIDE.md)
+- [User guide](https://github.com/cydran/cydran/blob/master/USER_GUIDE.md)
 - [Changelog](https://github.com/cydran/cydran/blob/master/CHANGELOG.md)
 - [Contributing](https://github.com/cydran/cydran/blob/master/CONTRIBUTING.md)
 - [Repository](https://github.com/cydran/cydran)

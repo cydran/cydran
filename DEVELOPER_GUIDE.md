@@ -2,7 +2,7 @@
 
 This guide is for people working on Cydran itself: the packages in this repository, how to build and test them, and
 the tooling around them. To use Cydran in an application, start with the [quick start](QUICK_START.md) and the
-[guide](CYDRAN_GUIDE.md).
+[guide](USER_GUIDE.md).
 
 ## The packages
 

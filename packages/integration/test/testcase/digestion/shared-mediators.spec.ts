@@ -93,6 +93,19 @@ describe("Digestion / shared mediators / evaluation counts", () => {
 		expect(once).toBeGreaterThan(0);
 		expect(both).toEqual(once);
 	});
+
+	test("a [[ ]] interpolation isn't read again when the model changes", () => {
+		const immutable: number = callsForOneChange("<div><p>[[m().name]]</p></div>", changeName);
+
+		expect(immutable).toEqual(0);
+	});
+
+	test("[[ ]] beside {{ }} on the same expression is read as often as {{ }} alone", () => {
+		const once: number = callsForOneChange("<div><p>{{m().name}}</p></div>", changeName);
+		const both: number = callsForOneChange("<div><p>{{m().name}}</p><p>[[m().name]]</p></div>", changeName);
+
+		expect(both).toEqual(once);
+	});
 });
 
 class Repeats extends Component {

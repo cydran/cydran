@@ -93,9 +93,10 @@ The template's `index.html` already has `<div id="app"></div>` and loads `src/ma
 
 ```ts
 import { Component, create } from "@cydran/cydran";
+import type { Stage } from "@cydran/cydran";
 
 class App extends Component {
-  name: string;
+  public name: string;
 
   constructor() {
     super(`
@@ -108,7 +109,7 @@ class App extends Component {
 }
 
 create("#app", {})
-  .addInitializer({}, (stage) => stage.setComponent(new App()))
+  .addInitializer({}, (stage: Stage) => stage.setComponent(new App()))
   .start();
 ```
 
@@ -128,12 +129,12 @@ TypeScript needs each field declared with its type (`name: string;`); the constr
   then sets the component's fields. A template is a string of HTML with exactly one top-level element.
 - **The component is the model.** In the template, `m()` returns the component itself, so `{{ m().name }}` shows its
   `name` field. Text in `{{ }}` is updated whenever the value changes.
-- **`create("#app", {})`** creates the app in the element that matches `#app`. The second argument is the app's
-  configuration properties; `{}` uses the defaults.
-- **`addInitializer`** registers a function that runs once the app has started and the page is ready. It is where the
-  app sets the component to show, with `setComponent`; setting it before `start()` fails. The first argument is the
-  object used as `this` for the function; this one doesn't use `this`, so `{}` will do.
-- **`start()`** starts the app.
+- **The `create("#app", {})` function** creates the app in the element that matches `#app`. The second argument is the
+  app's configuration properties; `{}` uses the defaults.
+- **The `addInitializer()` method** registers a function that runs once the app has started and the page is ready. It is
+  where the app sets the component to show, with `setComponent`; setting it before `start()` fails. The first argument
+  is the object used as `this` for the function; this one doesn't use `this`, so `{}` will do.
+- **The `start()` method** starts the app.
 
 ## Add a click handler
 
@@ -164,8 +165,8 @@ TypeScript, in `src/main.ts`:
 
 ```ts
 class App extends Component {
-  name: string;
-  count: number;
+  public name: string;
+  public count: number;
 
   constructor() {
     super(`
@@ -178,7 +179,7 @@ class App extends Component {
     this.count = 0;
   }
 
-  increment() {
+  public increment(): void {
     this.count++;
   }
 }
@@ -219,8 +220,8 @@ TypeScript, in `src/main.ts`:
 
 ```ts
 class App extends Component {
-  name: string;
-  count: number;
+  public name: string;
+  public count: number;
 
   constructor() {
     super(`
@@ -236,7 +237,7 @@ class App extends Component {
     this.count = 0;
   }
 
-  increment() {
+  public increment(): void {
     this.count++;
   }
 }
@@ -249,6 +250,6 @@ This is the finished component.
 
 ## What to read next
 
-- [CYDRAN_GUIDE.md](CYDRAN_GUIDE.md) covers components, regions, dependency injection, messaging and the other
-  concepts, and has more advanced examples.
+- The [user guide](USER_GUIDE.md) covers every part of Cydran in more depth: components, templates and behaviors,
+  lists, regions, messaging, dependency injection, testing and the rest, with examples in JavaScript and TypeScript.
 - [README.md](README.md) describes the project and its packages.
