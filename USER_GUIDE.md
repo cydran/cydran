@@ -2830,11 +2830,8 @@ function toText(input: ModelValue): string {
   return input === null || input === undefined ? "" : String(input);
 }
 
-function positiveWholeNumber(value: unknown): string {
-  // In 0.7.0 a check is typed to return a string, so "no problem" needs a cast (#941)
-  return Number.isInteger(value) && (value as number) > 0
-    ? (null as unknown as string)
-    : "must be a positive whole number";
+function positiveWholeNumber(value: unknown): string | null {
+  return Number.isInteger(value) && (value as number) > 0 ? null : "must be a positive whole number";
 }
 
 class TruncateBehavior extends AbstractValueBehavior<string, HTMLElement, TruncateParams> {
@@ -2964,26 +2961,23 @@ interface ScoreParams {
   style: string;
 }
 
-// In 0.7.0 a check is typed to return a string, so "no problem" needs a cast (#941)
-const VALID: string = null as unknown as string;
-
 function toNumber(input: ModelValue): number {
   const value: number = Number(input);
 
   return Number.isFinite(value) ? value : 0;
 }
 
-function isNumber(value: unknown): string {
-  return Number.isFinite(value) ? VALID : "must be a number";
+function isNumber(value: unknown): string | null {
+  return Number.isFinite(value) ? null : "must be a number";
 }
 
-function above(otherName: "min" | "max"): (value: unknown, params: unknown) => string {
+function above(otherName: "min" | "max"): (value: unknown, params: unknown) => string | null {
   return (value: unknown, params: unknown) =>
-    (value as number) > (params as ScoreParams)[otherName] ? VALID : `must be greater than ${otherName}`;
+    (value as number) > (params as ScoreParams)[otherName] ? null : `must be greater than ${otherName}`;
 }
 
-function oneOf(...options: string[]): (value: unknown) => string {
-  return (value: unknown) => (options.includes(value as string) ? VALID : `must be one of ${options.join(", ")}`);
+function oneOf(...options: string[]): (value: unknown) => string | null {
+  return (value: unknown) => (options.includes(value as string) ? null : `must be one of ${options.join(", ")}`);
 }
 
 class ScoreBehavior extends AbstractValueBehavior<number, HTMLElement, ScoreParams> {

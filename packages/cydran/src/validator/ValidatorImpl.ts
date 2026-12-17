@@ -30,10 +30,10 @@ class ValidatorImpl<T, S> implements Validator<T, S> {
 	}
 
 	private validateValue(prefix: string, key: string, value: unknown, instance: unknown, state: S, errors: string[]): void {
-		const validations: ((field: unknown, instance: unknown, state: S) => string)[] = this.validations[key];
+		const validations: ((field: unknown, instance: unknown, state: S) => string | null)[] = this.validations[key];
 
 		for (const validation of validations) {
-			const message: string = validation(value, instance, state);
+			const message: string | null = validation(value, instance, state);
 
 			if (isDefined(message)) {
 				const error: string = `${prefix}${key} ${message}`;

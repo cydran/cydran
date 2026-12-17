@@ -8,7 +8,7 @@
 
 // Type-checked by types.spec.ts as a consumer of @cydran/cydran, not run.
 
-import { Component, create, Stage } from "@cydran/cydran";
+import { AbstractBehavior, Component, create, Stage } from "@cydran/cydran";
 
 class App extends Component {
 
@@ -30,6 +30,16 @@ class App extends Component {
 
 }
 
+// Under strict null checks this compiles only because a parameter check may return null when the value is fine.
+class SizeBehavior extends AbstractBehavior<unknown, HTMLElement, { size: number }> {
+
+	constructor() {
+		super();
+		this.setValidations({ size: [(value: unknown) => (Number.isInteger(value) ? null : "must be a whole number")] });
+	}
+
+}
+
 const stage: Stage = create("body", {});
 
 stage.setComponent(new App());
@@ -37,4 +47,4 @@ stage.setComponent(new App());
 // Under strict null checks this compiles only because setComponent accepts null, which empties the stage.
 stage.setComponent(null);
 
-export { stage };
+export { SizeBehavior, stage };
