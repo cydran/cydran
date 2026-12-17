@@ -8,7 +8,7 @@
 
 // Type-checked by types.spec.ts as a consumer of @cydran/cydran, not run.
 
-import { AbstractBehavior, Component, create, Stage } from "@cydran/cydran";
+import { AbstractBehavior, argumentsBuilder, Component, Context, create, Stage } from "@cydran/cydran";
 
 class App extends Component {
 
@@ -40,6 +40,17 @@ class SizeBehavior extends AbstractBehavior<unknown, HTMLElement, { size: number
 
 }
 
+// Under strict TypeScript these compile only because a factory is typed as receiving its argument values as one array.
+function registerFactories(context: Context): void {
+	context.registerPrototypeWithFactory(
+		"first",
+		(args: unknown[]) => ({ first: args[0] }),
+		argumentsBuilder().withConstant("x").build()
+	);
+	context.registerSingletonWithFactory("label", (args) => String(args[0]), argumentsBuilder().withConstant(1).build());
+	context.registerPrototypeWithFactory("plain", () => ({ plain: true }));
+}
+
 const stage: Stage = create("body", {});
 
 stage.setComponent(new App());
@@ -47,4 +58,4 @@ stage.setComponent(new App());
 // Under strict null checks this compiles only because setComponent accepts null, which empties the stage.
 stage.setComponent(null);
 
-export { SizeBehavior, stage };
+export { registerFactories, SizeBehavior, stage };
