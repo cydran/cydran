@@ -59,14 +59,14 @@ import { Harness } from "@cydran/testsupport";
 import { describe, test } from "@jest/globals";
 
 class Counter extends Component {
-  count: number;
+  public count: number;
 
   constructor() {
     super(`<button data-testid="counter" c-onclick="m().increment()">Clicked {{ m().count }} times</button>`);
     this.count = 0;
   }
 
-  increment() {
+  public increment(): void {
     this.count++;
   }
 }
@@ -82,12 +82,12 @@ describe("Counter", () => {
 });
 ```
 
-Run it with `npx jest`. `new Harness(...)` takes a function that creates the component, and `start()` starts it.
-`forTestId(...)`, `forText(...)`, `forRole(...)` and the other `for...` methods find elements as Testing Library does;
-`get()` returns the element and `expect()` checks its content. `getComponent()` returns the component, and
-`expectBody()` checks the whole page.
+Run it with `npx jest`. The `Harness` constructor takes a function that creates the component, and its `start()` method
+starts it. The `forTestId(...)`, `forText(...)`, `forRole(...)` and other `for...` methods find elements as Testing
+Library does; `get()` returns the element and `expect()` checks its content. The `getComponent()` method returns the
+component, and `expectBody()` checks the whole page.
 
 ## More
 
 - [Cydran repository](https://github.com/cydran/cydran)
-- [Cydran guide](https://github.com/cydran/cydran/blob/master/CYDRAN_GUIDE.md)
+- [User guide](https://github.com/cydran/cydran/blob/master/USER_GUIDE.md)
