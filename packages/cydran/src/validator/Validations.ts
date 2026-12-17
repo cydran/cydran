@@ -11,40 +11,40 @@ import { isDefined } from "util/Utils";
 import { Predicate } from "interface/Predicate";
 import { asString } from "util/AsFunctions";
 
-const validateAllValuesAllowed: (value: unknown, instance: unknown, state: unknown) => string =
+const validateAllValuesAllowed: (value: unknown, instance: unknown, state: unknown) => string | null =
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	(value: unknown, instance: unknown, state: unknown) => null as unknown as string;
+	(value: unknown, instance: unknown, state: unknown) => null;
 
-const validateDefined: (value: unknown, instance: unknown, state: unknown) => string =
+const validateDefined: (value: unknown, instance: unknown, state: unknown) => string | null =
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	(value: unknown, instance: unknown, state: unknown) => (isDefined(value) ? null : "must be defined");
 
-const validateValidRegionName: (value: unknown, instance: unknown, state: unknown) => string =
+const validateValidRegionName: (value: unknown, instance: unknown, state: unknown) => string | null =
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	(value: string, instance: unknown, state: unknown) =>
 		!isDefined(value) || REGION_NAME.test(value) ? null : "must be valid region name";
 
-const validateValidSeriesName: (value: unknown, instance: unknown, state: unknown) => string =
+const validateValidSeriesName: (value: unknown, instance: unknown, state: unknown) => string | null =
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	(value: string, instance: unknown, state: unknown) =>
 		!isDefined(value) || SERIES_NAME.test(value) ? null : "must be valid series name";
 
-const validateValidObjectId: (value: unknown, instance: unknown, state: unknown) => string =
+const validateValidObjectId: (value: unknown, instance: unknown, state: unknown) => string | null =
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	(value: string, instance: unknown, state: unknown) =>
 		!isDefined(value) || OBJECT_ID.test(value) ? null : "must be valid object id";
 
-const validateValidContextName: (value: unknown, instance: unknown, state: unknown) => string =
+const validateValidContextName: (value: unknown, instance: unknown, state: unknown) => string | null =
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	(value: string, instance: unknown, state: unknown) =>
 		!isDefined(value) || CONTEXT_NAME.test(value) ? null : "must be valid context name";
 
-const validateRequestableObjectPath: (value: string, instance: unknown, state: unknown) => string =
+const validateRequestableObjectPath: (value: string, instance: unknown, state: unknown) => string | null =
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	(value: string, instance: unknown, state: unknown) =>
 		!isDefined(value) || REQUESTABLE_OBJECT_PATH.test(value) ? null : "must be valid object path";
 
-const validateNotEmptyString: (value: unknown, instance: unknown, state: unknown) => string =
+const validateNotEmptyString: (value: unknown, instance: unknown, state: unknown) => string | null =
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	(value: unknown, instance: unknown, state: unknown) =>
 		isDefined(value) && asString(value).trim() === "" ? "must not be empty" : null;
@@ -52,9 +52,9 @@ const validateNotEmptyString: (value: unknown, instance: unknown, state: unknown
 function validateNotNullIfFieldEquals(
 	fieldName: string,
 	expectedValue: string
-): (value: unknown, instance: unknown, state: unknown) => string {
+): (value: unknown, instance: unknown, state: unknown) => string | null {
 	/* eslint-disable @typescript-eslint/no-unused-vars */
-	const fn: (value: unknown, instance: unknown, state: unknown) => string = (
+	const fn: (value: unknown, instance: unknown, state: unknown) => string | null = (
 		value: unknown,
 		instance: unknown,
 		state: unknown
@@ -71,9 +71,9 @@ function validateNotNullIfFieldEquals(
 function validateNullUnlessFieldEquals(
 	fieldName: string,
 	expectedValue: string
-): (value: unknown, instance: unknown, state: unknown) => string {
+): (value: unknown, instance: unknown, state: unknown) => string | null {
 	/* eslint-disable @typescript-eslint/no-unused-vars */
-	const fn: (value: unknown, instance: unknown, state: unknown) => string = (
+	const fn: (value: unknown, instance: unknown, state: unknown) => string | null = (
 		value: unknown,
 		instance: unknown,
 		state: unknown
@@ -87,11 +87,11 @@ function validateNullUnlessFieldEquals(
 	return fn;
 }
 
-function validateOneOf(...options: unknown[]): (value: unknown, instance: unknown, state: unknown) => string {
+function validateOneOf(...options: unknown[]): (value: unknown, instance: unknown, state: unknown) => string | null {
 	const actualOptions: unknown[] = options || [];
 
 	/* eslint-disable @typescript-eslint/no-unused-vars */
-	const fn: (value: unknown, instance: unknown, state: unknown) => string = (
+	const fn: (value: unknown, instance: unknown, state: unknown) => string | null = (
 		value: unknown,
 		instance: unknown,
 		state: unknown
@@ -106,8 +106,8 @@ function validateOneOf(...options: unknown[]): (value: unknown, instance: unknow
 function validateDefinedIf(
 	predicate: Predicate<unknown>,
 	expectation: string
-): (value: unknown, instance: unknown, state: unknown) => string {
-	const fn: (value: unknown, instance: unknown, state: unknown) => string = (
+): (value: unknown, instance: unknown, state: unknown) => string | null {
+	const fn: (value: unknown, instance: unknown, state: unknown) => string | null = (
 		value: unknown,
 		instance: unknown,
 		state: unknown
@@ -121,8 +121,8 @@ function validateDefinedIf(
 function validateNotDefinedIf(
 	predicate: Predicate<unknown>,
 	expectation: string
-): (value: unknown, instance: unknown, state: unknown) => string {
-	const fn: (value: unknown, instance: unknown, state: unknown) => string = (
+): (value: unknown, instance: unknown, state: unknown) => string | null {
+	const fn: (value: unknown, instance: unknown, state: unknown) => string | null = (
 		value: unknown,
 		instance: unknown,
 		state: unknown
