@@ -31,7 +31,7 @@ import { CONTEXT_NAME, REQUESTABLE_OBJECT_PATH, ToContexts } from "CydranConstan
 import ContextPathResolver from "context/ContextPathResolver";
 import ContextPathResolverImpl from "context/ContextPathResolverImpl";
 import ConsoleAppender from "log/appender/ConsoleAppender";
-import { CallBackThisObject, MessagePayload, InstanceArgument } from "CydranTypes";
+import { CallBackThisObject, ConstructorArgument, MessagePayload, InstanceArgument } from "CydranTypes";
 
 abstract class AbstractContextImpl<C extends Context> implements InternalContext {
 
@@ -232,7 +232,7 @@ abstract class AbstractContextImpl<C extends Context> implements InternalContext
 
 	public registerPrototypeWithFactory<T>(
 		id: string,
-		factoryFn: () => T,
+		factoryFn: (argumentValues: ConstructorArgument[]) => T,
 		resolvers?: ArgumentsResolvers,
 		localResolution?: boolean
 	): Context {
@@ -254,7 +254,7 @@ abstract class AbstractContextImpl<C extends Context> implements InternalContext
 
 	public registerSingletonWithFactory<T>(
 		id: string,
-		factoryFn: () => T,
+		factoryFn: (argumentValues: ConstructorArgument[]) => T,
 		resolvers?: ArgumentsResolvers,
 		localResolution?: boolean
 	): Context {
