@@ -27,6 +27,32 @@ const resolvemsgBase = (primaryMsgFn: () => string, logLabel: string, appender: 
 	}
 };
 
+// Turns a logged value into the text that replaces its placeholder. It never throws: an object that JSON can't
+// handle (a cycle, a BigInt, a throwing toJSON or getter) falls back to String(), then to Object.prototype.toString().
+const toLogText = (value: LogArgument): string => {
+	let text: string | undefined = undefined;
+
+	if (typeof value == JSType.OBJ) {
+		try {
+			text = JSON.stringify(value);
+		} catch {
+			text = undefined;
+		}
+	} else {
+		text = String(value);
+	}
+
+	if (typeof text != JSType.STR) {
+		try {
+			text = String(value);
+		} catch {
+			text = Object.prototype.toString.call(value);
+		}
+	}
+
+	return text as string;
+};
+
 type LogParts = { e2send: Error | null; msg2Log: string; wkArgs: LogArgument[] };
 
 export abstract class AbstractLevelStrategy implements LevelStrategy {
@@ -145,8 +171,7 @@ export abstract class AbstractLevelStrategy implements LevelStrategy {
 		const vals: string[] = [];
 
 		for (const v of wkargs) {
-			const wkv: string = typeof v == JSType.OBJ ? JSON.stringify(v) : v.toString();
-			vals.push(wkv);
+			vals.push(toLogText(v));
 		}
 
 		const result = {
