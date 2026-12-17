@@ -3369,8 +3369,7 @@ of what it returns run that query on the harness's page:
 
 Each method takes an optional `options` argument, passed on to Testing Library, so
 `forRole("button").get({ name: "Save" })` finds the button labelled "Save". A failed `get()` throws a
-`TestingLibraryElementError` that describes the page. In 0.7.0 the `find()` and `findAll()` methods are typed as
-returning the elements rather than promises, so always `await` them (#942).
+`TestingLibraryElementError` that describes the page.
 
 ### Acting on elements
 
@@ -3385,11 +3384,10 @@ The same objects change form controls the way a user would, firing the event Cyd
 | `selectIndexes(indexes)` | Selects these options of a multiple select and no others, then fires `change` |
 | `setCheckedState(checked)` | Checks or unchecks a checkbox, then fires `input` |
 
-Each also takes the `options` argument last. In 0.7.0 the `setCheckedState()` method is declared with only the
-`options` argument, though it takes the state first (#942). Anything else works on the element itself, such as
-`get().click()`. An event a test creates must come from the harness's window, as in
-`new (harness.getWindow() as any).Event("input", { bubbles: true })`; one made with the test's own `Event` is
-rejected. Cydran updates the page before each action returns.
+Each also takes the `options` argument last. Anything else works on the element itself, such as `get().click()`. An
+event a test creates must come from the harness's window, as in
+`new (harness.getWindow() as any).Event("input", { bubbles: true })`; one made with the test's own `Event` is rejected.
+Cydran updates the page before each action returns.
 
 ### Checking results
 
