@@ -13,6 +13,8 @@ class MemoryAppender implements Appender {
 
 	public lines: string[] = [];
 
+	public errors: { error: Error | null | undefined; moreArgs: LogArgument[] | undefined }[] = [];
+
 	public getId(): string {
 		return "memoryAppender";
 	}
@@ -39,8 +41,9 @@ class MemoryAppender implements Appender {
 		);
 	}
 
-	public error(label: string, message: string): void {
+	public error(label: string, message: string, error?: Error, moreArgs?: LogArgument[]): void {
 		this.lines.push(`ERROR ${label} ${message}`);
+		this.errors.push({ error, moreArgs });
 	}
 
 	public fatal(label: string, message: string): void {
@@ -60,6 +63,10 @@ class Service {
 	public run(): void {
 		this.logger.debug("debug message");
 		this.logger.warn("warn message", { id: 7 });
+	}
+
+	public fail(error: Error): void {
+		this.logger.error("payment failed", error);
 	}
 
 }
@@ -134,5 +141,18 @@ describe("Logging to an app's own appender", () => {
 		appender.lines = [];
 		page.run();
 		expect(appender.lines.filter((line: string) => line.endsWith("from the page")).length).toBe(1);
+	});
+
+	test("an Error given as the last value reaches the appender as its error argument", () => {
+		start({
+			"cydran.logging.level": "warn",
+			"cydran.logging.appenders": "memoryAppender"
+		});
+		const err: Error = new Error("card declined");
+		stage.getContext().getObject<Service>("service").fail(err);
+		expect(appender.lines).toEqual(["ERROR Service payment failed"]);
+		expect(appender.errors.length).toBe(1);
+		expect(appender.errors[0].error).toBe(err);
+		expect(appender.errors[0].moreArgs).toEqual([]);
 	});
 });

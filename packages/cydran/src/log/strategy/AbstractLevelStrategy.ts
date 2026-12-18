@@ -12,9 +12,10 @@ import { LevelStrategy } from "log/strategy/LevelStrategy";
 import { compositeArray, isDefined } from "util/Utils";
 import { LogArgument } from "CydranTypes";
 
-const withStack = (...moreArgs: LogArgument[]): Error | undefined => {
-	const wkps: LogArgument[] = moreArgs.length > 0 ? [...moreArgs] : [];
-	const forStackOut: Error | null = wkps.length > 0 && wkps[wkps.length] instanceof Error ? (wkps[wkps.length] as Error) : null;
+// Returns the last value when it is an Error, so it can be passed to the appenders as their error argument; null otherwise.
+const withStack = (values: LogArgument[]): Error | null => {
+	const last: LogArgument = values.length > 0 ? values[values.length - 1] : null;
+	const forStackOut: Error | null = last instanceof Error ? last : null;
 	return forStackOut;
 };
 
