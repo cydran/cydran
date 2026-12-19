@@ -1,0 +1,28 @@
+name: Task
+description: Propose work that is neither a bug fix nor a new feature, such as documentation, tests or cleanup.
+type: Task
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Fill in what you can; every field is optional. The [contributing guide](https://github.com/cydran/cydran/blob/master/CONTRIBUTING.md) describes how issues and pull requests are handled.
+  - type: textarea
+    id: what
+    attributes:
+      label: What should be done?
+      description: Describe the change, whether that's something to add, remove, update or clean up.
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it needed?
+      description: What problem it solves, or what it makes easier.
+  - type: textarea
+    id: done
+    attributes:
+      label: How will we know it's done?
+      description: What to check once it's finished, such as a passing build, a page that renders or a command that works.
+  - type: input
+    id: related
+    attributes:
+      label: Related issues or pull requests
+      placeholder: "#123"

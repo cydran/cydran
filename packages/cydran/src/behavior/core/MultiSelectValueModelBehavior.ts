@@ -7,7 +7,7 @@
  */
 
 import AbstractBehavior from "behavior/AbstractBehavior";
-import { Attrs, INPUT_KEY, DOM_KEY, BEHAVIOR_FORM_RESET, CHANGE_KEY } from "CydranConstants";
+import { Attrs, INPUT_KEY, DOM_KEY, BEHAVIOR_EACH_RENDERED, BEHAVIOR_FORM_RESET, CHANGE_KEY } from "CydranConstants";
 
 class MultiSelectValueModel extends AbstractBehavior<string | string[], HTMLSelectElement, unknown> {
 
@@ -18,6 +18,8 @@ class MultiSelectValueModel extends AbstractBehavior<string | string[], HTMLSele
 		this.on(CHANGE_KEY).forChannel(DOM_KEY).invoke("onInput");
 		this.bridge(BEHAVIOR_FORM_RESET);
 		this.on(BEHAVIOR_FORM_RESET).forChannel(DOM_KEY).invoke("onReset");
+		this.bridge(BEHAVIOR_EACH_RENDERED);
+		this.on(BEHAVIOR_EACH_RENDERED).forChannel(DOM_KEY).invoke("onOptionsRendered");
 	}
 
 	public onMount(): void {
@@ -55,6 +57,14 @@ class MultiSelectValueModel extends AbstractBehavior<string | string[], HTMLSele
 		} else {
 			this.getEl().value = current as string;
 		}
+	}
+
+	/**
+	 * Applies the model's value again after c-each has rendered the options, without writing to the model.
+	 */
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
+	protected onOptionsRendered(event?: Event): void {
+		this.onChange(null as unknown as string | string[], this.getMediator().get());
 	}
 
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars

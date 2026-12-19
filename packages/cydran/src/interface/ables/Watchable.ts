@@ -7,6 +7,7 @@
  */
 
 import { CallBackThisObject, ModelValue } from "CydranTypes";
+import { Context } from "context/Context";
 
 interface Watchable {
 
@@ -24,6 +25,11 @@ interface Watchable {
 	evaluate<T>(expression: string): T;
 
 	getWatchScope(): unknown;
+
+	/**
+	 * The context whose properties apply, or null while there is none; the loggers of watchers and filters follow it.
+	 */
+	getContext(): Context;
 
 }
 

@@ -6,7 +6,7 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { create, Context, Stage, To, MessageCallback } from "@cydran/cydran";
+import { create, Context, Stage, ToContexts, MessageCallback } from "@cydran/cydran";
 import { expect, describe, beforeEach, test } from "@jest/globals";
 
 interface Message {
@@ -144,7 +144,7 @@ describe("Context Messaging", () => {
 	}
 
 	test("Context Messaging - Global broadcast", () => {
-		context.send(To.GLOBALLY, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
+		context.send(ToContexts.GLOBALLY, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
 		expectMessages(contextMessages);
 		expectMessages(context0Messages);
 		expectMessages(context0child0Messages);
@@ -163,7 +163,7 @@ describe("Context Messaging", () => {
 	});
 
 	test("Context Messaging - Send to context - Root", () => {
-		context.send(To.CONTEXT, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
+		context.send(ToContexts.CONTEXT, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
 		expectMessages(contextMessages);
 		expectNoMessages(context0Messages);
 		expectNoMessages(context0child0Messages);
@@ -182,7 +182,7 @@ describe("Context Messaging", () => {
 	});
 
 	test("Context Messaging - Send to context - Not Root", () => {
-		context1.send(To.CONTEXT, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
+		context1.send(ToContexts.CONTEXT, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
 		expectNoMessages(contextMessages);
 		expectNoMessages(context0Messages);
 		expectNoMessages(context0child0Messages);
@@ -201,7 +201,7 @@ describe("Context Messaging", () => {
 	});
 
 	test("Context Messaging - Send to context - Leaf", () => {
-		context1child1child1.send(To.CONTEXT, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
+		context1child1child1.send(ToContexts.CONTEXT, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
 		expectNoMessages(contextMessages);
 		expectNoMessages(context0Messages);
 		expectNoMessages(context0child0Messages);
@@ -220,7 +220,7 @@ describe("Context Messaging", () => {
 	});
 
 	test("Context Messaging - Send to Descendants - Root", () => {
-		context.send(To.DESCENDANTS, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
+		context.send(ToContexts.DESCENDANTS, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
 		expectNoMessages(contextMessages);
 		expectMessages(context0Messages);
 		expectMessages(context0child0Messages);
@@ -239,7 +239,7 @@ describe("Context Messaging", () => {
 	});
 
 	test("Context Messaging - Send to Descendants - Not Root", () => {
-		context1.send(To.DESCENDANTS, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
+		context1.send(ToContexts.DESCENDANTS, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
 		expectNoMessages(contextMessages);
 		expectNoMessages(context0Messages);
 		expectNoMessages(context0child0Messages);
@@ -258,7 +258,7 @@ describe("Context Messaging", () => {
 	});
 
 	test("Context Messaging - Send to Descendants - Leaf", () => {
-		context1child1child1.send(To.DESCENDANTS, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
+		context1child1child1.send(ToContexts.DESCENDANTS, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
 		expectNoMessages(contextMessages);
 		expectNoMessages(context0Messages);
 		expectNoMessages(context0child0Messages);
@@ -277,7 +277,7 @@ describe("Context Messaging", () => {
 	});
 
 	test("Context Messaging - Send to sendToImmediateChildren - Root", () => {
-		context.send(To.IMMEDIATE_CHILDREN, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
+		context.send(ToContexts.IMMEDIATE_CHILDREN, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
 		expectNoMessages(contextMessages);
 		expectMessages(context0Messages);
 		expectNoMessages(context0child0Messages);
@@ -296,7 +296,7 @@ describe("Context Messaging", () => {
 	});
 
 	test("Context Messaging - Send to sendToImmediateChildren - Not Root", () => {
-		context1.send(To.IMMEDIATE_CHILDREN, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
+		context1.send(ToContexts.IMMEDIATE_CHILDREN, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
 		expectNoMessages(contextMessages);
 		expectNoMessages(context0Messages);
 		expectNoMessages(context0child0Messages);
@@ -315,7 +315,7 @@ describe("Context Messaging", () => {
 	});
 
 	test("Context Messaging - Send to sendToImmediateChildren - Leaf", () => {
-		context1child1child1.send(To.IMMEDIATE_CHILDREN, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
+		context1child1child1.send(ToContexts.IMMEDIATE_CHILDREN, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
 		expectNoMessages(contextMessages);
 		expectNoMessages(context0Messages);
 		expectNoMessages(context0child0Messages);
@@ -334,7 +334,7 @@ describe("Context Messaging", () => {
 	});
 
 	test("Context Messaging - Send to sendToParent - Root", () => {
-		context.send(To.PARENT, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
+		context.send(ToContexts.PARENT, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
 		expectMessages(contextMessages);
 		expectNoMessages(context0Messages);
 		expectNoMessages(context0child0Messages);
@@ -353,7 +353,7 @@ describe("Context Messaging", () => {
 	});
 
 	test("Context Messaging - Send to sendToParent - Not Root", () => {
-		context1.send(To.PARENT, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
+		context1.send(ToContexts.PARENT, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
 		expectMessages(contextMessages);
 		expectNoMessages(context0Messages);
 		expectNoMessages(context0child0Messages);
@@ -372,7 +372,7 @@ describe("Context Messaging", () => {
 	});
 
 	test("Context Messaging - Send to sendToParent - Leaf", () => {
-		context1child1child1.send(To.PARENT, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
+		context1child1child1.send(ToContexts.PARENT, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
 		expectNoMessages(contextMessages);
 		expectNoMessages(context0Messages);
 		expectNoMessages(context0child0Messages);
@@ -391,7 +391,7 @@ describe("Context Messaging", () => {
 	});
 
 	test("Context Messaging - Send to sendToParents - Root", () => {
-		context.send(To.PARENTS, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
+		context.send(ToContexts.PARENTS, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
 		expectMessages(contextMessages);
 		expectNoMessages(context0Messages);
 		expectNoMessages(context0child0Messages);
@@ -410,7 +410,7 @@ describe("Context Messaging", () => {
 	});
 
 	test("Context Messaging - Send to sendToParents - Not Root", () => {
-		context1child1.send(To.PARENTS, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
+		context1child1.send(ToContexts.PARENTS, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
 		expectMessages(contextMessages);
 		expectNoMessages(context0Messages);
 		expectNoMessages(context0child0Messages);
@@ -429,7 +429,7 @@ describe("Context Messaging", () => {
 	});
 
 	test("Context Messaging - Send to sendToParents - Leaf", () => {
-		context1child1child1.send(To.PARENTS, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
+		context1child1child1.send(ToContexts.PARENTS, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
 		expectMessages(contextMessages);
 		expectNoMessages(context0Messages);
 		expectNoMessages(context0child0Messages);
@@ -448,7 +448,7 @@ describe("Context Messaging", () => {
 	});
 
 	test("Context Messaging - Send to Root", () => {
-		context.send(To.ROOT, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
+		context.send(ToContexts.ROOT, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD);
 		expectMessages(contextMessages);
 		expectNoMessages(context0Messages);
 		expectNoMessages(context0child0Messages);
@@ -467,7 +467,7 @@ describe("Context Messaging", () => {
 	});
 
 	test("Context Messaging - Send to immediate children with path", () => {
-		context1child1child1.send(To.IMMEDIATE_CHILDREN, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD, "../..");
+		context1child1child1.send(ToContexts.IMMEDIATE_CHILDREN, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD, "../..");
 		expectNoMessages(contextMessages);
 		expectNoMessages(context0Messages);
 		expectNoMessages(context0child0Messages);
@@ -486,7 +486,7 @@ describe("Context Messaging", () => {
 	});
 
 	test("Context Messaging - Send to immediate children with shallow path", () => {
-		context1child1child1.send(To.IMMEDIATE_CHILDREN, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD, "..");
+		context1child1child1.send(ToContexts.IMMEDIATE_CHILDREN, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD, "..");
 		expectNoMessages(contextMessages);
 		expectNoMessages(context0Messages);
 		expectNoMessages(context0child0Messages);
@@ -505,7 +505,7 @@ describe("Context Messaging", () => {
 	});
 
 	test("Context Messaging - Send to immediate children with literal path", () => {
-		context1child1child1.send(To.IMMEDIATE_CHILDREN, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD, "/context0/context0child0");
+		context1child1child1.send(ToContexts.IMMEDIATE_CHILDREN, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD, "/context0/context0child0");
 		expectNoMessages(contextMessages);
 		expectNoMessages(context0Messages);
 		expectNoMessages(context0child0Messages);
@@ -524,7 +524,7 @@ describe("Context Messaging", () => {
 	});
 
 	test("Context Messaging - Send to immediate children with relative path with dot", () => {
-		context.send(To.IMMEDIATE_CHILDREN, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD, "context0/./context0child0");
+		context.send(ToContexts.IMMEDIATE_CHILDREN, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD, "context0/./context0child0");
 		expectNoMessages(contextMessages);
 		expectNoMessages(context0Messages);
 		expectNoMessages(context0child0Messages);
@@ -543,7 +543,7 @@ describe("Context Messaging", () => {
 	});
 
 	test("Context Messaging - Send to immediate children with relative path with parent dot dot", () => {
-		context.send(To.IMMEDIATE_CHILDREN, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD, "context0/../context0/context0child0");
+		context.send(ToContexts.IMMEDIATE_CHILDREN, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD, "context0/../context0/context0child0");
 		expectNoMessages(contextMessages);
 		expectNoMessages(context0Messages);
 		expectNoMessages(context0child0Messages);
@@ -562,7 +562,7 @@ describe("Context Messaging", () => {
 	});
 
 	test("Context Messaging - Send to immediate children with literal path with dot", () => {
-		context.send(To.IMMEDIATE_CHILDREN, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD, "/context0/./context0child0");
+		context.send(ToContexts.IMMEDIATE_CHILDREN, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD, "/context0/./context0child0");
 		expectNoMessages(contextMessages);
 		expectNoMessages(context0Messages);
 		expectNoMessages(context0child0Messages);
@@ -581,7 +581,7 @@ describe("Context Messaging", () => {
 	});
 
 	test("Context Messaging - Send to immediate children with literal path with parent dot dot", () => {
-		context.send(To.IMMEDIATE_CHILDREN, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD, "/context0/../context0/context0child0");
+		context.send(ToContexts.IMMEDIATE_CHILDREN, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD, "/context0/../context0/context0child0");
 		expectNoMessages(contextMessages);
 		expectNoMessages(context0Messages);
 		expectNoMessages(context0child0Messages);
@@ -600,7 +600,7 @@ describe("Context Messaging", () => {
 	});
 
 	test("Context Messaging - Send to immediate children with path relative to current context with parent dot dot", () => {
-		context.send(To.IMMEDIATE_CHILDREN, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD, "./context0/../context0/context0child0");
+		context.send(ToContexts.IMMEDIATE_CHILDREN, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD, "./context0/../context0/context0child0");
 		expectNoMessages(contextMessages);
 		expectNoMessages(context0Messages);
 		expectNoMessages(context0child0Messages);

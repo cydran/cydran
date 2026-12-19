@@ -21,7 +21,8 @@ import MachineState from "machine/MachineState";
 import GarbageCollectablePairedSet from "pattern/GarbageCollectablePairedSet";
 import GarbageCollectablePairedSetImpl from "pattern/GarbageCollectablePairedSetImpl";
 import { IdGenerator } from "util/IdGenerator";
-import getLogger from "log/getLogger";
+import ContextLoggerImpl from "log/ContextLoggerImpl";
+import { Context } from "context/Context";
 import { CallBackThisObject, MessagePayload, ModelValue } from "CydranTypes";
 
 type Callback<T> = (previous: T, current: T) => void;
@@ -65,18 +66,26 @@ class MediatorImpl<T> implements Mediator<T> {
 		scope: ScopeImpl,
 		reducerFn: (input: ModelValue) => T,
 		cloneFn: (input: T) => T,
-		equalsFn: (first: ModelValue, second: ModelValue) => boolean
+		equalsFn: (first: ModelValue, second: ModelValue) => boolean,
+		contextFn: () => Context
 	) {
+		requireNotNull(contextFn, "contextFn");
 		this.reducerFn = isDefined(reducerFn) ? reducerFn : (asIdentity as (input: ModelValue) => T);
 		this.expression = requireNotNull(expression, "expression");
 		this.scope = requireNotNull(scope, "scope");
 		this.id = IdGenerator.generate();
-		this.logger = getLogger(`mediator-${this.id}`, `Mediator: ${expression}`);
+		this.logger = new ContextLoggerImpl(contextFn, `mediator-${this.id}`, `Mediator: ${expression}`);
 		this.previous = null;
 		this.digestActive = false;
 		this.callbacks = new GarbageCollectablePairedSetImpl<CallBackThisObject, Callback<T>, CallBackThisObject>();
-		this.getter = new Getter(expression, getLogger(`mediator-getter-${this.id}`, `Getter: ${expression}`));
-		this.setter = new Setter(expression, getLogger(`mediator-setter-${this.id}`, `Setter: ${expression}`));
+		this.getter = new Getter(
+			expression,
+			new ContextLoggerImpl(contextFn, `mediator-getter-${this.id}`, `Getter: ${expression}`)
+		);
+		this.setter = new Setter(
+			expression,
+			new ContextLoggerImpl(contextFn, `mediator-setter-${this.id}`, `Setter: ${expression}`)
+		);
 		this.cloneFn = requireNotNull(cloneFn, "cloneFn");
 		this.equalsFn = requireNotNull(equalsFn, "equalsFn");
 		this.machineState = MEDIATOR_MACHINE.create(this) as MachineState<MediatorImpl<T>>;

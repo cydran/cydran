@@ -1,0 +1,42 @@
+<div>
+
+	<h1 class="title is-2">Select Each Order</h1>
+
+	<p class="subtitle is-6">
+		<code>c-model</code> on a <code>&lt;select&gt;</code> whose options come from <code>c-each</code>, with the
+		attributes in either order. Both selects show the model's option at load and after the items are replaced.
+	</p>
+
+	<div class="box">
+
+		<div class="field">
+			<label class="label">c-model before c-each</label>
+			<div class="select">
+				<select data-testid="model-first" c-model="m().choice" c-each="m().items" c-each-mode="expression" c-each-expression="v().id">
+					<template c-type="item">
+						<option value="{{v().id}}">{{v().title}}</option>
+					</template>
+				</select>
+			</div>
+		</div>
+
+		<div class="field">
+			<label class="label">c-each before c-model</label>
+			<div class="select">
+				<select data-testid="each-first" c-each="m().items" c-each-mode="expression" c-each-expression="v().id" c-model="m().choice">
+					<template c-type="item">
+						<option value="{{v().id}}">{{v().title}}</option>
+					</template>
+				</select>
+			</div>
+		</div>
+
+		<p>Model value: "<span data-testid="model-output">{{m().choice}}</span>"</p>
+
+		<div class="buttons">
+			<button type="button" class="button is-primary" data-testid="replace-items" c-onclick="m().replaceItems()">Replace the items and choose "e"</button>
+		</div>
+
+	</div>
+
+</div>

@@ -163,6 +163,10 @@ class SpecimensHome extends Component {
 						title: "Input Model Behavior (select single)"
 					},
 					{
+						id: "selectEachOrder",
+						title: "Select Each Order"
+					},
+					{
 						id: "cssClassBehavior",
 						title: "CSS Class Behavior"
 					},
@@ -820,7 +824,7 @@ class SpecimensHome extends Component {
 					},
 					{
 						id: "notyetimplemented",
-						title: "Msg: send IMMEDIATE_CHILD_COMPONENTS"
+						title: "Msg: send ToComponents"
 					},
 					{
 						id: "notyetimplemented",

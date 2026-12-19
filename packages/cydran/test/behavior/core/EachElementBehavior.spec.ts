@@ -11,6 +11,9 @@ import BehaviorTransitions from "behavior/BehaviorTransitions";
 import EachAttributes from "behavior/core/each/EachAttributes";
 import EachElementBehavior from "behavior/core/EachElementBehavior";
 import GlobalContextImpl from "context/GlobalContextImpl";
+import Component from "component/Component";
+import StageImpl from "stage/StageImpl";
+import { BEHAVIOR_EACH_RENDERED } from "CydranConstants";
 import { beforeAll, describe, expect, test } from "@jest/globals";
 
 class ProbeBehavior extends EachElementBehavior {
@@ -77,5 +80,44 @@ describe("EachElementBehavior", () => {
 
 		expect(parent.querySelector("c-each")).toBeNull();
 		expect(nodes).toEqual(["<li>before</li>", "<!--ES-->", "<!--EE-->", "<li>after</li>"]);
+	});
+});
+
+class ListComponent extends Component {
+
+	public items: { id: string }[];
+
+	constructor() {
+		super(
+			`<ul><c-each items="m().items" mode="expression" expression="v().id"><template c-type="item"><li>{{v().id}}</li></template></c-each></ul>`
+		);
+		this.items = [{ id: "a" }];
+	}
+
+	public replaceItems(ids: string[]): void {
+		this.items = ids.map((id: string) => ({ id: id }));
+		this.$c().sync();
+	}
+
+}
+
+describe("EachElementBehavior rendered event", () => {
+	test("is not sent, after mount or after a change", () => {
+		let count: number = 0;
+		const countEvent: () => void = () => {
+			count++;
+		};
+		document.body.innerHTML = "<div id='app'></div>";
+		document.addEventListener(BEHAVIOR_EACH_RENDERED, countEvent);
+		const component: ListComponent = new ListComponent();
+		const stage: StageImpl = new StageImpl("#app", { "cydran.startup.synchronous": true });
+		stage.start();
+		stage.setComponent(component);
+		component.replaceItems(["b", "c"]);
+		document.removeEventListener(BEHAVIOR_EACH_RENDERED, countEvent);
+
+		expect(component.$c().getEl().querySelectorAll("li").length).toEqual(2);
+		expect(count).toEqual(0);
+		stage.$release();
 	});
 });

@@ -6,7 +6,7 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { Component, To } from "@cydran/cydran";
+import { Component, ToContexts } from "@cydran/cydran";
 import TEMPLATE from "./Home.html?raw";
 
 class Home extends Component {
@@ -16,7 +16,7 @@ class Home extends Component {
 	}
 
 	public handleClick(name: string): void {
-		this.$c().send("navigate", name).onChannel("navigation").withPropagation(To.CONTEXT);
+		this.$c().send("navigate", name).onChannel("navigation").toContexts(ToContexts.CONTEXT);
 	}
 
 }

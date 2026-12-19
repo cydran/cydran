@@ -6,7 +6,7 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { To } from "CydranConstants";
+import { ToContexts } from "CydranConstants";
 import { MessagePayload } from "CydranTypes";
 
 /**
@@ -22,7 +22,7 @@ interface Sendable {
 	 * @param payload The optional payload to include with the message
 	 * @param startFrom The optional path to the context start the traversal from
 	 */
-	send(propagation: To, channelName: string, messageName: string, payload?: MessagePayload, startFrom?: string): void;
+	send(propagation: ToContexts, channelName: string, messageName: string, payload?: MessagePayload, startFrom?: string): void;
 
 }
 

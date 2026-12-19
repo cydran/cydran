@@ -1,0 +1,29 @@
+name: Feature request
+description: Suggest something Cydran could do.
+type: Feature
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the suggestion. Fill in what you can; every field is optional. The [contributing guide](https://github.com/cydran/cydran/blob/master/CONTRIBUTING.md) describes how issues and pull requests are handled.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: What you're building, and where Cydran gets in the way.
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like Cydran to do?
+      description: The API or template markup you have in mind, if any.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What have you tried or considered?
+      description: Workarounds or other approaches.
+  - type: textarea
+    id: other
+    attributes:
+      label: Anything else?

@@ -21,7 +21,7 @@ import {
 	PropertyValue,
 	ScopeItem,
 	Stage,
-	To,
+	ToContexts,
 	argumentsBuilder,
 	create
 } from "@cydran/cydran";
@@ -42,7 +42,7 @@ class Receiver extends Component {
 	}
 
 	public publish(payload: MessagePayload): void {
-		this.$c().send(MESSAGE_NAME, payload).onChannel(CHANNEL_NAME).withPropagation(To.GLOBALLY);
+		this.$c().send(MESSAGE_NAME, payload).onChannel(CHANNEL_NAME).toContexts(ToContexts.GLOBALLY);
 	}
 
 	public getReceived(): MessagePayload[] {

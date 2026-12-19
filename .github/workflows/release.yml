@@ -1,44 +1,69 @@
 name: Release
-run-name: Release cut of ${{ github.event.inputs.release_version }}"
+run-name: Release cut of ${{ github.event.inputs.release_version }}
 permissions:
   contents: read
 on:
   workflow_dispatch:
     inputs:
       release_version:
-        description: 'Release Version'
+        description: 'Release version (e.g. 0.7.0)'
         required: true
       next_version:
-        description: 'Next Version'
+        description: 'Next version, without -snapshot (e.g. 0.8.0)'
         required: true
 jobs:
   cut-release:
     if: startsWith(github.ref, 'refs/heads/master')
     runs-on: ubuntu-latest
     steps:
-    - name: Validate semantic version input
+    - name: Validate version inputs
+      env:
+        RELEASE_VERSION: ${{ github.event.inputs.release_version }}
+        NEXT_VERSION: ${{ github.event.inputs.next_version }}
+        LC_ALL: C
       run: |
-        RELEASE_VERSION="${{ github.event.inputs.release_version }}"
-        NEXT_VERSION="${{ github.event.inputs.next_version }}"
-        SEMVER_REGEX="^([0-9]+)\.([0-9]+)\.([0-9]+)(-[a-zA-Z0-9.-]+)?(\+[a-zA-Z0-9.-]+)?$"
+        VERSION_REGEX='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+        FAILED=0
 
-        if [[ ! "$RELEASE_VERSION" =~ $SEMVER_REGEX ]]; then
-          echo "Error: Release version '$RELEASE_VERSION' is not a valid semantic version (e.g. 1.2.3)"
-          exit 1
+        if [[ "$RELEASE_VERSION" =~ $VERSION_REGEX ]]; then
+          echo "release_version: $RELEASE_VERSION"
         else
-          echo "Valid semantic version: $RELEASE_VERSION"
+          echo "Error: release_version '$RELEASE_VERSION' must be a plain x.y.z version, e.g. 0.7.0"
+          FAILED=1
         fi
 
-        if [[ ! "$NEXT_VERSION" =~ $SEMVER_REGEX ]]; then
-          echo "Error: Next version '$NEXT_VERSION' is not a valid semantic version (e.g. 1.2.3)"
-          exit 1
+        if [[ "$NEXT_VERSION" =~ $VERSION_REGEX ]]; then
+          echo "next_version: $NEXT_VERSION"
         else
-          echo "Valid semantic version: $NEXT_VERSION"
+          echo "Error: next_version '$NEXT_VERSION' must be a plain x.y.z version, e.g. 0.8.0; -snapshot is added automatically"
+          FAILED=1
         fi
+
+        if [ $FAILED -eq 0 ]; then
+          HIGHER="$(printf '%s\n%s\n' "$RELEASE_VERSION" "$NEXT_VERSION" | sort -V | tail -n 1)"
+          if [ "$RELEASE_VERSION" = "$NEXT_VERSION" ] || [ "$HIGHER" != "$NEXT_VERSION" ]; then
+            echo "Error: next_version '$NEXT_VERSION' must be higher than release_version '$RELEASE_VERSION'"
+            FAILED=1
+          fi
+        fi
+
+        exit $FAILED
     - name: Checkout repo
       uses: actions/checkout@v4
       with:
           token: ${{ secrets.ACTION_AUTOMATION_TOKEN }}
+    - name: Check the release version against master
+      env:
+        RELEASE_VERSION: ${{ github.event.inputs.release_version }}
+      run: |
+        CURRENT_VERSION="$(jq -r .version lerna.json)"
+
+        if [ "$CURRENT_VERSION" = "$RELEASE_VERSION-snapshot" ]; then
+          echo "lerna.json: $CURRENT_VERSION"
+        else
+          echo "Error: release_version '$RELEASE_VERSION' does not match the version on master ('$CURRENT_VERSION'); it must be that version without -snapshot"
+          exit 1
+        fi
     - name: Use Node.js
       uses: actions/setup-node@v4
       with:

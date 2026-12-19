@@ -6,7 +6,8 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { test, expect, beforeAll, afterAll, beforeEach, afterEach, describe } from "@jest/globals";
+import { test, expect, beforeAll, afterAll, beforeEach, afterEach, describe, jest } from "@jest/globals";
+import Logger from "log/Logger";
 import ScopeImpl from "scope/ScopeImpl";
 import PROPS from "../log/loggerTestProps.json";
 import PropertiesImpl from "properties/PropertiesImpl";
@@ -72,5 +73,31 @@ describe("IndexedEvaluator", () => {
 		expect(specimen.test(modelInstance, 0, [() => "Alpha"])).toEqual("foo0AlphaGamma");
 		modelInstance.value = "bar";
 		expect(specimen.test(modelInstance, 1, [() => "Beta"])).toEqual("bar1BetaGamma");
+	});
+});
+
+describe("IndexedEvaluator compilation", () => {
+	function createLogger(): Logger & { ifError: jest.Mock } {
+		return { ifError: jest.fn() } as unknown as Logger & { ifError: jest.Mock };
+	}
+
+	test("the expression is compiled once across calls", () => {
+		const compile = jest.spyOn(globalThis, "Function");
+		const specimen: IndexedEvaluator<unknown> = new IndexedEvaluator("v().n > p(0)", new ScopeImpl(), null, createLogger());
+		const results: unknown[] = [1, 5, 9].map((n: number, index: number) => specimen.test({ n: n }, index, [() => 4]));
+		const calls: number = compile.mock.calls.length;
+		compile.mockRestore();
+
+		expect(results).toEqual([false, true, true]);
+		expect(calls).toBe(1);
+	});
+
+	test("a syntax error is logged on each call and not thrown", () => {
+		const logger = createLogger();
+		const specimen: IndexedEvaluator<string> = new IndexedEvaluator("v(", new ScopeImpl(), asString, logger);
+
+		expect(specimen.test({}, 0, [])).toEqual(asString(null));
+		expect(specimen.test({}, 1, [])).toEqual(asString(null));
+		expect(logger.ifError).toHaveBeenCalledTimes(2);
 	});
 });

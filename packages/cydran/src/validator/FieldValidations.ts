@@ -8,6 +8,6 @@
 
 import SimpleMap from "interface/SimpleMap";
 
-type FieldValidations<S> = SimpleMap<((field: unknown, instance: unknown, state: S) => string)[]>;
+type FieldValidations<S> = SimpleMap<((field: unknown, instance: unknown, state: S) => string | null)[]>;
 
 export default FieldValidations;
