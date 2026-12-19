@@ -2246,8 +2246,9 @@ the list unless `cydran.logging.allow-suppress-default-appender` is `true`.
 
 In this example the app keeps its last 50 log messages in memory, for example to attach them to a bug report. The
 appender is registered as a constant in the root context, so the loggers of every context find it, and its id is added
-to `cydran.logging.appenders`. The console appender stays in the list, so messages still reach the console too. In 0.7.0
-the error argument is always `null`: an `Error` passed to a logger arrives among the further values.
+to `cydran.logging.appenders`. The console appender stays in the list, so messages still reach the console too. When the
+last value passed to a logger is an `Error`, the appender gets it as the error argument, not among the further values;
+otherwise the error argument is `null`.
 
 <details>
 <summary>JavaScript</summary>

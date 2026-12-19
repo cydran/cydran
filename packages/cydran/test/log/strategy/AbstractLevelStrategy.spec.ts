@@ -17,6 +17,8 @@ interface Entry {
 
 	message: string;
 
+	error: Error | null | undefined;
+
 	moreArgs: LogArgument[];
 
 }
@@ -34,31 +36,31 @@ class RecordingAppender implements Appender {
 	}
 
 	public trace(label: string, message: string, error?: Error, moreArgs?: LogArgument[]): void {
-		this.record("trace", message, moreArgs);
+		this.record("trace", message, error, moreArgs);
 	}
 
 	public debug(label: string, message: string, error?: Error, moreArgs?: LogArgument[]): void {
-		this.record("debug", message, moreArgs);
+		this.record("debug", message, error, moreArgs);
 	}
 
 	public info(label: string, message: string, error?: Error, moreArgs?: LogArgument[]): void {
-		this.record("info", message, moreArgs);
+		this.record("info", message, error, moreArgs);
 	}
 
 	public warn(label: string, message: string, error?: Error, moreArgs?: LogArgument[]): void {
-		this.record("warn", message, moreArgs);
+		this.record("warn", message, error, moreArgs);
 	}
 
 	public error(label: string, message: string, error?: Error, moreArgs?: LogArgument[]): void {
-		this.record("error", message, moreArgs);
+		this.record("error", message, error, moreArgs);
 	}
 
 	public fatal(label: string, message: string, error?: Error, moreArgs?: LogArgument[]): void {
-		this.record("fatal", message, moreArgs);
+		this.record("fatal", message, error, moreArgs);
 	}
 
-	private record(level: string, message: string, moreArgs?: LogArgument[]): void {
-		this.entries.push({ level, message, moreArgs: moreArgs ?? [] });
+	private record(level: string, message: string, error: Error | undefined, moreArgs?: LogArgument[]): void {
+		this.entries.push({ level, message, error, moreArgs: moreArgs ?? [] });
 	}
 
 }
@@ -89,7 +91,7 @@ describe("AbstractLevelStrategy", () => {
 	describe("undefined among the values", () => {
 		test.each(DIRECT)("%s logs it as undefined", (method: Direct) => {
 			expect(() => specimen[method]("label", [appender], "total {0}", [undefined])).not.toThrow();
-			expect(appender.entries).toEqual([{ level: method, message: "total undefined", moreArgs: [undefined] }]);
+			expect(appender.entries).toEqual([{ level: method, message: "total undefined", error: null, moreArgs: [undefined] }]);
 		});
 
 		test.each(LAZY)("%s logs it as undefined", (method: Lazy) => {
@@ -177,6 +179,75 @@ describe("AbstractLevelStrategy", () => {
 			expect(appender.entries[0].moreArgs[0]).toBe(original);
 			expect(appender.entries[0].moreArgs[1]).toBeUndefined();
 			expect(appender.entries[0].moreArgs.length).toEqual(2);
+		});
+	});
+
+	describe("an Error as the last value", () => {
+		test.each(DIRECT)("%s passes it as the error argument and not among the further values", (method: Direct) => {
+			const err: Error = new Error("card declined");
+			specimen[method]("label", [appender], "payment failed", [err]);
+
+			expect(appender.entries).toEqual([{ level: method, message: "payment failed", error: err, moreArgs: [] }]);
+			expect(appender.entries[0].error).toBe(err);
+		});
+
+		test.each(LAZY)("%s passes it as the error argument and not among the further values", (method: Lazy) => {
+			const err: Error = new Error("card declined");
+			specimen[method]("label", [appender], () => "payment failed", [err]);
+
+			expect(appender.entries.length).toEqual(1);
+			expect(appender.entries[0].error).toBe(err);
+			expect(appender.entries[0].moreArgs).toEqual([]);
+		});
+
+		test("the values before it stay among the further values", () => {
+			const err: Error = new Error("card declined");
+			const order: object = { id: 7 };
+			specimen.warn("label", [appender], "order {0}", [order, err]);
+
+			expect(appender.entries[0].error).toBe(err);
+			expect(appender.entries[0].moreArgs.length).toEqual(1);
+			expect(appender.entries[0].moreArgs[0]).toBe(order);
+		});
+
+		test("a subclass of Error counts", () => {
+			const err: TypeError = new TypeError("not a number");
+			specimen.error("label", [appender], "bad input", [err]);
+
+			expect(appender.entries[0].error).toBe(err);
+			expect(appender.entries[0].moreArgs).toEqual([]);
+		});
+
+		test("the placeholders are still filled from every value", () => {
+			specimen.error("label", [appender], "{0} then {1}", [7, new Error("card declined")]);
+
+			expect(appender.entries[0].message).toEqual("7 then {}");
+		});
+	});
+
+	describe("no Error as the last value", () => {
+		test("an Error that isn't last stays among the further values", () => {
+			const err: Error = new Error("card declined");
+			specimen.warn("label", [appender], "{0} {1}", [err, 7]);
+
+			expect(appender.entries[0].error).toBeNull();
+			expect(appender.entries[0].moreArgs.length).toEqual(2);
+			expect(appender.entries[0].moreArgs[0]).toBe(err);
+			expect(appender.entries[0].moreArgs[1]).toEqual(7);
+		});
+
+		test("values without an Error give a null error argument and all the values", () => {
+			specimen.info("label", [appender], "{0} {1}", [1, "two"]);
+
+			expect(appender.entries[0].error).toBeNull();
+			expect(appender.entries[0].moreArgs).toEqual([1, "two"]);
+		});
+
+		test("no values give a null error argument and no further values", () => {
+			specimen.info("label", [appender], "plain", []);
+
+			expect(appender.entries[0].error).toBeNull();
+			expect(appender.entries[0].moreArgs).toEqual([]);
 		});
 	});
 });
