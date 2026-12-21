@@ -1641,8 +1641,8 @@ The builder's methods, one for each argument:
 
 | Method | The argument |
 |---|---|
-| `with(id, ...args)` | The object registered as `id` |
-| `withProvider(id)` | A function that looks up `id` each time it is called |
+| `with(path, ...args)` | The object at `path`, an id or an [object path](#paths) |
+| `withProvider(path)` | A function that looks up `path` each time it is called |
 | `withLogger(key, label?)` | A [logger](#logging) |
 | `withTransmitter()` | A `Transmitter` ([Messaging](#services-and-other-non-cydran-objects)) |
 | `withReceiver()` | A `Receiver`; planned, not implemented yet ([Messaging](#services-and-other-non-cydran-objects)) |
@@ -1808,9 +1808,10 @@ another. These are its parts:
 | `/` between parts | Separates the parts |
 
 An object path ends with an object's id. The `getObject()` method of a context and of `$c()` takes one wherever it takes
-an id, and so does a region's `path` attribute. The parts before the id lead to a context, and the id is then looked up
-there and in its parents, as usual. From the context `admin.users`, in an app with the contexts `admin`, `admin.users`
-and `billing`:
+an id, and so do a region's `path` attribute and the builder's `with()` and `withProvider()` methods. The builder counts
+a path from the context the object is created in, the one `withContext()` gives. The parts before the id lead to a
+context, and the id is then looked up there and in its parents, as usual. From the context `admin.users`, in an app with
+the contexts `admin`, `admin.users` and `billing`:
 
 | Path | Looks the id up starting at |
 |---|---|
@@ -1821,7 +1822,7 @@ and `billing`:
 | `/theme` | The root context |
 
 An id that isn't found gives `null`. A path through a context that doesn't exist, such as `nosuch/x`, throws a
-`PathError`. The builder's `with()` and `withProvider()` methods take only an id.
+`PathError`.
 
 A context path leads to a context. The `send()` method of a context, and of a
 [transmitter](#services-and-other-non-cydran-objects), takes one as its last argument, `startFrom`, and sends the
