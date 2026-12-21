@@ -14,15 +14,15 @@ interface ArgumentsResolversBuilder extends Builder<ArgumentsResolvers> {
 
 	/**
 	 * Intent to resolve a registered object in the Cydran service discovery functionality
-	 * @param id unique string key of the registered object
+	 * @param path id of the registered object, or an object path to it, resolved from the context the object is created in
 	 */
-	with(id: string, ...instanceArguments: InstanceArgument[]): ArgumentsResolversBuilder;
+	with(path: string, ...instanceArguments: InstanceArgument[]): ArgumentsResolversBuilder;
 
 	/**
 	 * Intent to resolve function that will return a registered object in the Cydran service discovery functionality when invoked
-	 * @param id unique string key of the registered object
+	 * @param path id of the registered object, or an object path to it, resolved from the context the object is created in
 	 */
-	withProvider(id: string): ArgumentsResolversBuilder;
+	withProvider(path: string): ArgumentsResolversBuilder;
 
 	/**
 	 * Intent to resolve a Cydran {Transmitter} instance

@@ -11,6 +11,7 @@ import { Context } from "context/Context";
 import ObjectArgumentResolver from "argument/resolver/ObjectArgumentResolver";
 import GlobalContextImpl from "context/GlobalContextImpl";
 import SimpleMap from "interface/SimpleMap";
+import { PathError, ValidationError } from "error/Errors";
 
 const idKey: string = "cydranProps";
 let props: SimpleMap<unknown>;
@@ -58,5 +59,57 @@ describe("ObjectArgumentResolver", () => {
 	test("resolve unknown item", () => {
 		specimen = new ObjectArgumentResolver("bubba", []);
 		expect(specimen.resolve(wkContext)).toBe(null);
+	});
+
+	describe("with an object path", () => {
+		let root: Context;
+		let admin: Context;
+		let users: Context;
+
+		beforeEach(() => {
+			root = new GlobalContextImpl().createChild();
+			admin = root.addChild("admin");
+			users = admin.addChild("users");
+			root.registerConstant("theme", "dark");
+			admin.registerConstant("menu", "admin menu");
+			users.registerConstant("repository", "users repository");
+		});
+
+		test("resolves a relative path into a child context", () => {
+			specimen = new ObjectArgumentResolver("admin/users/repository", []);
+			expect(specimen.resolve(root)).toBe("users repository");
+		});
+
+		test("resolves a path with a parent segment", () => {
+			specimen = new ObjectArgumentResolver("../menu", []);
+			expect(specimen.resolve(users)).toBe("admin menu");
+		});
+
+		test("resolves a path from the root context", () => {
+			specimen = new ObjectArgumentResolver("/admin/users/repository", []);
+			expect(specimen.resolve(admin)).toBe("users repository");
+			specimen = new ObjectArgumentResolver("/theme", []);
+			expect(specimen.resolve(users)).toBe("dark");
+		});
+
+		test("resolves an id from the context and its parents", () => {
+			specimen = new ObjectArgumentResolver("menu", []);
+			expect(specimen.resolve(users)).toBe("admin menu");
+		});
+
+		test("gives null for an unknown id at the end of a path", () => {
+			specimen = new ObjectArgumentResolver("admin/nosuch", []);
+			expect(specimen.resolve(root)).toBeNull();
+		});
+
+		test("throws a PathError for a path through a missing context", () => {
+			specimen = new ObjectArgumentResolver("nosuch/x", []);
+			expect(() => specimen.resolve(root)).toThrow(PathError);
+			expect(() => specimen.resolve(root)).toThrow("Unknown path: nosuch/x");
+		});
+
+		test.each(["admin//x", "/", "admin/", "1admin/x"])("rejects the malformed value %s", (value: string) => {
+			expect(() => new ObjectArgumentResolver(value, [])).toThrow(ValidationError);
+		});
 	});
 });

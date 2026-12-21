@@ -9,20 +9,20 @@
 import { Context } from "context/Context";
 import { concat, requireValid } from "util/Utils";
 import ArgumentResolver from "argument/ArgumentResolver";
-import { OBJECT_ID } from "CydranConstants";
+import { REQUESTABLE_OBJECT_PATH } from "CydranConstants";
 import { PropertyProvider } from "CydranTypes";
 
 class ProviderArgumentResolver implements ArgumentResolver<PropertyProvider<unknown>> {
 
-	private id: string;
+	private path: string;
 
-	constructor(id: string) {
-		this.id = requireValid(id, "id", OBJECT_ID);
+	constructor(path: string) {
+		this.path = requireValid(path, "path", REQUESTABLE_OBJECT_PATH);
 	}
 
 	public resolve(context: Context): PropertyProvider<unknown> {
 		return (...passedArguments: unknown[]) => {
-			const argsToPass: unknown[] = concat([this.id], passedArguments);
+			const argsToPass: unknown[] = concat([this.path], passedArguments);
 
 			// eslint-disable-next-line prefer-spread
 			return context.getObject.apply(context, argsToPass);
