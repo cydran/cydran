@@ -8,7 +8,7 @@
 
 import ObjectPathResolver from "context/ObjectPathResolver";
 import { Context } from "./Context";
-import { requireNotNull } from "util/Utils";
+import { isDefined, requireNotNull } from "util/Utils";
 import { PathError } from "error/Errors";
 import { LITERAL_OBJECT_PATH, OBJECT_ID, RELATIVE_OBJECT_PATH } from "CydranConstants";
 import { InternalContext } from "context/Context";
@@ -25,7 +25,7 @@ class ObjectPathResolverImpl implements ObjectPathResolver {
 		if (OBJECT_ID.test(path)) {
 			return this.resolveLocal<T>(context, path, instanceArguments);
 		} else if (RELATIVE_OBJECT_PATH.test(path)) {
-			return this.resolveRelativePath<T>(context, path, instanceArguments);
+			return this.resolveRelativePath<T>(context, path, path, instanceArguments);
 		} else if (LITERAL_OBJECT_PATH.test(path)) {
 			return this.resolveLiteralPath<T>(context, path, instanceArguments);
 		} else {
@@ -37,7 +37,7 @@ class ObjectPathResolverImpl implements ObjectPathResolver {
 		return (context as unknown as InternalContext).getRegistry().getObject(path, instanceArguments, context);
 	}
 
-	private resolveRelativePath<T>(context: Context, path: string, instanceArguments?: InstanceArgument[]): T {
+	private resolveRelativePath<T>(context: Context, path: string, fullPath: string, instanceArguments?: InstanceArgument[]): T {
 		const segments: string[] = path.split("/");
 
 		let current: Context = context;
@@ -52,6 +52,10 @@ class ObjectPathResolverImpl implements ObjectPathResolver {
 			} else {
 				current = current.getChild(segment);
 			}
+
+			if (!isDefined(current)) {
+				throw new PathError("Unknown path: " + fullPath);
+			}
 		}
 
 		const id: string = segments[0];
@@ -62,7 +66,7 @@ class ObjectPathResolverImpl implements ObjectPathResolver {
 	private resolveLiteralPath<T>(context: Context, path: string, instanceArguments?: InstanceArgument[]): T {
 		const relativePath: string = path.substring(1);
 
-		return this.resolveRelativePath(context.getRoot(), relativePath, instanceArguments);
+		return this.resolveRelativePath(context.getRoot(), relativePath, path, instanceArguments);
 	}
 
 }

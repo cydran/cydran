@@ -1820,9 +1820,8 @@ and `billing`:
 | `/billing/invoices` | `billing`, counted from the root context |
 | `/theme` | The root context |
 
-An id that isn't found gives `null`. In 0.7.0 a path through a context that doesn't exist, such as `nosuch/x`, throws a
-`TypeError`, so check with `hasChild()` first when a context may be missing. The builder's `with()` and
-`withProvider()` methods take only an id.
+An id that isn't found gives `null`. A path through a context that doesn't exist, such as `nosuch/x`, throws a
+`PathError`. The builder's `with()` and `withProvider()` methods take only an id.
 
 A context path leads to a context. The `send()` method of a context, and of a
 [transmitter](#services-and-other-non-cydran-objects), takes one as its last argument, `startFrom`, and sends the
@@ -3131,6 +3130,7 @@ exported, so check `error.name` rather than using `instanceof`. The ones an app 
 | `MalformedOnEventError` | A `c-on<event>` attribute's event name isn't letters only |
 | `EvaluationError` | A template expression throws; the error includes the expression |
 | `UnknownComponentError` | A region's `path` names no registered object |
+| `PathError` | A [path](#paths) is malformed, or names a context that doesn't exist |
 | `NamingConflictError` | `addChild()` uses a name the context already has |
 | `RegistrationError`, `UnsupportedOperationError` | `promote()` can't be done ([Resolving across contexts](#resolving-across-contexts)) |
 | `RecursionError` | A value is too deep to compare or copy ([Limits](#limits)) |
