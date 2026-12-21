@@ -620,4 +620,72 @@ describe("Context Messaging", () => {
 
 	// "context0/./child0"
 	// "context0/../context0/child0"
+	describe("a path from the root context", () => {
+		function allMessages(): Message[][] {
+			return [
+				contextMessages,
+				context0Messages,
+				context0child0Messages,
+				context0child0child0Messages,
+				context0child0child1Messages,
+				context0child1Messages,
+				context0child1child0Messages,
+				context0child1child1Messages,
+				context1Messages,
+				context1child0Messages,
+				context1child0child0Messages,
+				context1child0child1Messages,
+				context1child1Messages,
+				context1child1child0Messages,
+				context1child1child1Messages
+			];
+		}
+
+		function expectOnly(received: Message[]): void {
+			for (const messages of allMessages()) {
+				if (messages === received) {
+					expectMessages(messages);
+				} else {
+					expectNoMessages(messages);
+				}
+			}
+		}
+
+		test("with one name starts at that child of the root context", () => {
+			context1child1child1.send(ToContexts.CONTEXT, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD, "/context0");
+			expectOnly(context0Messages);
+		});
+
+		test("with two names starts at that grandchild of the root context", () => {
+			context1child1child1.send(ToContexts.CONTEXT, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD, "/context0/context0child1");
+			expectOnly(context0child1Messages);
+		});
+
+		test("with three names starts at that great-grandchild of the root context", () => {
+			context1child1child1.send(
+				ToContexts.CONTEXT,
+				CHANNEL_NAME,
+				MESSAGE_NAME,
+				PAYLOAD,
+				"/context0/context0child0/context0child0child1"
+			);
+			expectOnly(context0child0child1Messages);
+		});
+
+		test("with no name starts at the root context", () => {
+			context1child1child1.send(ToContexts.CONTEXT, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD, "/");
+			expectOnly(contextMessages);
+		});
+
+		test("with one name reaches that child's children", () => {
+			context1child1child1.send(ToContexts.IMMEDIATE_CHILDREN, CHANNEL_NAME, MESSAGE_NAME, PAYLOAD, "/context0");
+			for (const messages of allMessages()) {
+				if (messages === context0child0Messages || messages === context0child1Messages) {
+					expectMessages(messages);
+				} else {
+					expectNoMessages(messages);
+				}
+			}
+		});
+	});
 });

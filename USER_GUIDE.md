@@ -1828,10 +1828,9 @@ A context path leads to a context. The `send()` method of a context, and of a
 [transmitter](#services-and-other-non-cydran-objects), takes one as its last argument, `startFrom`, and sends the
 message as if from that context. From `admin.users`,
 `context.send(ToContexts.CONTEXT, "app", "refresh", null, "../../billing")` sends to `billing`. A context path is `.`,
-`..`, a child's name, a relative path such as `admin/users` or `../billing`, or a path from the root context with two or
-more names, such as `/admin/users`. In 0.7.0 a path from the root context with one name, such as `/admin`, throws a
-`PathError`, and so does a path to a context that doesn't exist. A component's `send()` always starts from the
-component.
+`..`, a child's name, a relative path such as `admin/users` or `../billing`, `/` for the root context, or a path from the
+root context, such as `/admin` or `/admin/users`. A path to a context that doesn't exist throws a `PathError`. A
+component's `send()` always starts from the component.
 
 In this example the `userPanel` component is registered in `admin.users` and the `summary` component in `billing`, and
 the app's component places both with region paths. The panel uses an object path to reach the `invoices` service in

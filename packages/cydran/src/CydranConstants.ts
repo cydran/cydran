@@ -192,7 +192,9 @@ const PARENT_PATH: RegExp = /\.\./;
 const SLASH: RegExp = /\//;
 const PATH_SEGMENT: RegExp = new RegExp(`(${CURRENT_PATH.source}|${PARENT_PATH.source}|${CONTEXT_NAME_PARTIAL.source})`);
 const RELATIVE_CONTEXT_PATH_PARTIAL: RegExp = new RegExp(`${PATH_SEGMENT.source}(${SLASH.source}${PATH_SEGMENT.source})+`);
-const LITERAL_CONTEXT_PATH_PARTIAL: RegExp = new RegExp(`${SLASH.source}${RELATIVE_CONTEXT_PATH_PARTIAL.source}`);
+const LITERAL_CONTEXT_PATH_PARTIAL: RegExp = new RegExp(
+	`${SLASH.source}(${PATH_SEGMENT.source}(${SLASH.source}${PATH_SEGMENT.source})*)?`
+);
 const LITERAL_OBJECT_PATH_PARTIAL: RegExp = new RegExp(
 	`(${SLASH.source}${PATH_SEGMENT.source})*${SLASH.source}${OBJECT_ID_PARTIAL.source}`
 );
