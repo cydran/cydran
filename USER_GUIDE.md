@@ -780,10 +780,13 @@ The method isn't called when the watch is set up, only on a later change.
 
 ### Limits
 
-A digest repeats while watchers keep changing the model, up to `cydran.digest.maxEvaluations` passes (10000 by
-default). If it hasn't settled by then it stops without an error, leaving the page partly updated. Deep comparison and
-copying are limited to `cydran.equals.maxEvaluations` and `cydran.clone.maxEvaluations` levels; beyond them Cydran
-throws a `RecursionError`.
+A digest repeats while watchers keep changing the model, up to `cydran.digest.maxEvaluations` passes (10000 by default).
+If the last pass still finds changes, Cydran updates the page for them and then throws a `DigestLoopError` that names
+the component. The usual cause is a watch that changes the value it watches. Where the error goes depends on what
+started the digest. For a `c-on*` handler, Cydran catches and logs it. A call to `$c().sync()`, or the sender of a
+message, receives it. An interval, or input through `c-model` or `c-checked`, leaves it uncaught in the browser console.
+Deep comparison and copying are limited to `cydran.equals.maxEvaluations` and `cydran.clone.maxEvaluations` levels;
+beyond them Cydran throws a `RecursionError`.
 
 ## Callbacks and memory
 
@@ -3135,6 +3138,7 @@ exported, so check `error.name` rather than using `instanceof`. The ones an app 
 | `NamingConflictError` | `addChild()` uses a name the context already has |
 | `RegistrationError`, `UnsupportedOperationError` | `promote()` can't be done ([Resolving across contexts](#resolving-across-contexts)) |
 | `RecursionError` | A value is too deep to compare or copy ([Limits](#limits)) |
+| `DigestLoopError` | A digest still finds changes after `cydran.digest.maxEvaluations` passes ([Limits](#limits)) |
 | `ValidationError` | In strict mode, a behavior's settings are invalid, such as `c-each-mode="expression"` without `c-each-expression` |
 
 When `setByObjectId` fails to create a component, Cydran logs the error instead of throwing it, and the region stays
@@ -3559,6 +3563,9 @@ From 0.6.x:
   `cydran.logging.allowSupressDefaultAppender` is now `cydran.logging.allow-suppress-default-appender`, and
   `PropertyKeys.CYDRAN_LOG_ALLOW_SUPRESS_DEFAULT_APPENDER` is `CYDRAN_LOG_ALLOW_SUPPRESS_DEFAULT_APPENDER`.
 - A `select`'s `c-model` now follows its `c-each` options, whatever the attribute order.
+- A digest that still finds changes after `cydran.digest.maxEvaluations` passes now throws a `DigestLoopError`, where it
+  used to stop without an error. If an app now gets this error, look for a watch that keeps changing the model
+  ([Limits](#limits)).
 
 From earlier versions:
 
