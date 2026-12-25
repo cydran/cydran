@@ -12,6 +12,7 @@ import Renderer from "component/Renderer";
 import InternalComponentOptions from "component/InternalComponentOptions";
 import { ActionContinuation, Context, Nestable } from "context/Context";
 import ComponentInternalsImpl from "component/ComponentInternalsImpl";
+import { markDefaultHook } from "component/DefaultHooks";
 
 class ElementComponent extends HTMLElement implements Nestable {
 
@@ -66,5 +67,7 @@ class ElementComponent extends HTMLElement implements Nestable {
 	}
 
 }
+
+markDefaultHook(ElementComponent.prototype.onMount);
 
 export default ElementComponent;

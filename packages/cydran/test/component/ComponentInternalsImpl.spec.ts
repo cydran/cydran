@@ -599,3 +599,96 @@ describe("ComponentInternalsImpl component messaging", () => {
 		expect(received).toEqual([]);
 	});
 });
+
+class MountingComponent extends Component {
+
+	public state: string = "constructed";
+
+	constructor() {
+		super("<p>{{m().state}}</p>");
+	}
+
+	public onMount(): void {
+		this.state = "mounted";
+	}
+
+}
+
+class InheritingMountingComponent extends MountingComponent {}
+
+class DefaultMountComponent extends Component {
+
+	constructor() {
+		super("<p>default</p>");
+	}
+
+}
+
+describe("ComponentInternalsImpl mount digest", () => {
+	let stage: StageImpl = null;
+
+	beforeEach(() => {
+		document.body.innerHTML = "<div id='app'></div>";
+		stage = new StageImpl("#app", { "cydran.startup.synchronous": true });
+		stage.start();
+	});
+
+	afterEach(() => {
+		stage.$release();
+	});
+
+	function internalsOf(component: Component): ComponentInternalsImpl {
+		return (component as unknown as { ____internal$$cydran____: ComponentInternalsImpl }).____internal$$cydran____;
+	}
+
+	/** Records the order of the component's hook, its digests and the enabling of its intervals. */
+	function recordMount(component: Component): string[] {
+		const order: string[] = [];
+		const internals: ComponentInternalsImpl = internalsOf(component);
+		const intervals: { enable: () => void } = (internals as unknown as { intervals: { enable: () => void } }).intervals;
+		const hook: () => void = component.onMount;
+		jest.spyOn(component, "onMount").mockImplementation(() => {
+			order.push("onMount");
+			hook.call(component);
+		});
+		jest.spyOn(internals, "digest").mockImplementation(() => {
+			order.push("digest");
+		});
+		jest.spyOn(intervals, "enable").mockImplementation(() => {
+			order.push("intervals");
+		});
+
+		return order;
+	}
+
+	test("a component with its own onMount() is digested after it and before its intervals are enabled", () => {
+		const component: MountingComponent = new MountingComponent();
+		const order: string[] = recordMount(component);
+		stage.setComponent(component);
+
+		expect(order).toEqual(["onMount", "digest", "intervals"]);
+	});
+
+	test("an inherited onMount() counts as the component's own", () => {
+		const component: InheritingMountingComponent = new InheritingMountingComponent();
+		jest.spyOn(internalsOf(component), "digest");
+		stage.setComponent(component);
+
+		expect(internalsOf(component).digest).toHaveBeenCalledTimes(1);
+	});
+
+	test("a component with the default onMount() isn't digested at mount", () => {
+		const component: DefaultMountComponent = new DefaultMountComponent();
+		jest.spyOn(internalsOf(component), "digest");
+		stage.setComponent(component);
+
+		expect(internalsOf(component).digest).not.toHaveBeenCalled();
+	});
+
+	test("the mount digest shows what onMount() set", () => {
+		const component: MountingComponent = new MountingComponent();
+		stage.setComponent(component);
+
+		expect(document.querySelector("#app p").textContent).toEqual("mounted");
+	});
+});

@@ -7,6 +7,7 @@
  */
 
 import ComponentInternalsImpl from "component/ComponentInternalsImpl";
+import { markDefaultHook } from "component/DefaultHooks";
 import ComponentOptions from "component/ComponentOptions";
 import InternalComponentOptions from "component/InternalComponentOptions";
 import Renderer from "component/Renderer";
@@ -62,5 +63,7 @@ class Component implements Nestable {
 	}
 
 }
+
+markDefaultHook(Component.prototype.onMount);
 
 export default Component;
