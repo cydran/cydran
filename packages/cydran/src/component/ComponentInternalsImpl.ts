@@ -10,6 +10,7 @@ import AdvancedMap from "pattern/AdvancedMap";
 import AdvancedMapImpl from "pattern/AdvancedMapImpl";
 import Attributes from "component/Attributes";
 import AttributesImpl from "component/AttributesImpl";
+import { isDefaultHook } from "component/DefaultHooks";
 import Behavior from "behavior/Behavior";
 import DigestableSource from "behavior/DigestableSource";
 import Behaviors from "behavior/Behaviors";
@@ -354,6 +355,11 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		this.mediatorsMounted = true;
 		this.ready = true;
 		this.component.onMount();
+
+		if (this.definesOnMount()) {
+			this.digest();
+		}
+
 		this.intervals.enable();
 	}
 
@@ -677,6 +683,11 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 
 	public getModel(): unknown {
 		return this.component;
+	}
+
+	/** Whether the component's onMount() is its own, not the default that does nothing (#929). */
+	private definesOnMount(): boolean {
+		return !isDefaultHook(this.component.onMount);
 	}
 
 	private validateEl(): void {

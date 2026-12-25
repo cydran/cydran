@@ -663,8 +663,8 @@ A digest runs on its own:
 - when `c-model` or `c-checked` writes a value;
 - after a [message](#messaging) handler or an [interval](#intervals) method runs.
 
-For any other change, such as one made in `onMount()`, when a request made with the browser's `fetch()` completes, or in
-a `setTimeout`, call `$c().sync()`:
+For any other change, such as one made in a `setTimeout` or when a request sent with the browser's `fetch()` completes,
+call `$c().sync()`:
 
 <details>
 <summary>JavaScript</summary>
@@ -1358,9 +1358,11 @@ The `$c()` methods `regions()`, `forSeries()`, `forElement()`, `forForm()`, `for
 once the component has been mounted for the first time; before that they throw a `ComponentReadinessError`. Call them
 from `onMount()` or later. The other `$c()` methods also work in the constructor.
 
-In 0.7.0 the template's bindings read the model just before `onMount()` runs, and no digest follows it, so a change
-`onMount()` makes to what the template shows appears only at the next digest. End such an `onMount()` with
-`$c().sync()`, as the example does.
+A digest runs after `onMount()` and after `onRemount()`, so a change either one makes to what the template shows
+appears as soon as it returns. The digest after `onMount()` runs only for a component that defines the method, and
+then even when it changes nothing. When items are added to a list already on the page, each new item's digest also
+checks the component holding the list and the items added before it, so adding hundreds of items whose component
+defines `onMount()` at once takes noticeably longer than adding items without it.
 
 <details>
 <summary>JavaScript</summary>
@@ -1376,7 +1378,6 @@ class Clock extends Component {
 
   onMount() {
     this.state = "mounted";
-    this.$c().sync();
   }
 
   onUnmount() {
@@ -1406,7 +1407,6 @@ class Clock extends Component {
 
   public onMount(): void {
     this.state = "mounted";
-    this.$c().sync();
   }
 
   public onUnmount(): void {
@@ -2111,7 +2111,6 @@ class Title extends Component {
     const properties = this.$c().properties();
     this.title = properties.get("app.title");
     properties.addPropertyObserver("app.title", this, "onTitle");
-    this.$c().sync();
   }
 
   onTitle(value) {
@@ -2141,7 +2140,6 @@ class Title extends Component {
     const properties = this.$c().properties();
     this.title = properties.get<string>("app.title");
     properties.addPropertyObserver("app.title", this, "onTitle");
-    this.$c().sync();
   }
 
   public onTitle(value: PropertyValue): void {
@@ -3566,6 +3564,9 @@ From 0.6.x:
 - A digest that still finds changes after `cydran.digest.maxEvaluations` passes now throws a `DigestLoopError`, where it
   used to stop without an error. If an app now gets this error, look for a watch that keeps changing the model
   ([Limits](#limits)).
+- A digest now runs after `onMount()`, so a change it makes shows at once. An `onMount()` no longer needs to end with
+  `$c().sync()`, and one that still does works as before. A watch whose value `onMount()` changes is now called at
+  mount instead of at the next digest.
 
 From earlier versions:
 
