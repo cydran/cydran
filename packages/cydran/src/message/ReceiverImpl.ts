@@ -15,19 +15,52 @@ import OnContinuation from "continuation/OnContinuation";
 import SimpleMap from "interface/SimpleMap";
 import { CallBackThisObject, MessagePayload } from "CydranTypes";
 
+interface PendingSubscription {
+
+	channelName: string;
+
+	messageName: string;
+
+	name: string;
+
+	before?: () => void;
+
+	after?: () => void;
+
+}
+
 class ReceiverImpl implements Receiver {
 
 	private listeners: SimpleMap<Listener>;
 
 	private thisObject: CallBackThisObject;
 
+	private pending: PendingSubscription[];
+
 	constructor(thisObject: CallBackThisObject) {
-		this.setTarget(thisObject);
 		this.listeners = {};
+		this.pending = [];
+		this.setTarget(thisObject);
 	}
 
 	public setTarget(thisObject: CallBackThisObject): void {
 		this.thisObject = thisObject;
+
+		if (isDefined(thisObject)) {
+			// Subscriptions made before there was a target, such as in a service's constructor, are resolved now
+			const held: PendingSubscription[] = this.pending;
+			this.pending = [];
+
+			for (const subscription of held) {
+				this.subscribe(
+					subscription.channelName,
+					subscription.messageName,
+					subscription.name,
+					subscription.before,
+					subscription.after
+				);
+			}
+		}
 	}
 
 	public message(channelName: string, messageName: string, payload?: MessagePayload): void {
@@ -44,6 +77,7 @@ class ReceiverImpl implements Receiver {
 
 	public $release(): void {
 		this.listeners = {};
+		this.pending = [];
 	}
 
 	public on(messageName: string): OnContinuation {
@@ -58,20 +92,26 @@ class ReceiverImpl implements Receiver {
 
 				return {
 					invoke: (name: string, before?: () => void, after?: () => void) => {
-						const callback: (payload: MessagePayload) => void = resolveNamedMethod(mine.thisObject, name) as (
-							payload: MessagePayload
-						) => void;
-						mine.listenTo(channelName, messageName, callback, before, after);
+						mine.subscribe(channelName, messageName, name, before, after);
 					}
 				};
 			},
 			invoke: (name: string, before?: () => void, after?: () => void) => {
-				const callback: (payload: MessagePayload) => void = resolveNamedMethod(mine.thisObject, name) as (
-					payload: MessagePayload
-				) => void;
-				mine.listenTo(INTERNAL_CHANNEL_NAME, messageName, callback, before, after);
+				mine.subscribe(INTERNAL_CHANNEL_NAME, messageName, name, before, after);
 			}
 		};
+	}
+
+	private subscribe(channelName: string, messageName: string, name: string, before?: () => void, after?: () => void): void {
+		if (isDefined(this.thisObject)) {
+			const callback: (payload: MessagePayload) => void = resolveNamedMethod(this.thisObject, name) as (
+				payload: MessagePayload
+			) => void;
+			this.listenTo(channelName, messageName, callback, before, after);
+		} else {
+			requireNotNull(name, "name");
+			this.pending.push({ channelName, messageName, name, before, after });
+		}
 	}
 
 	public listenTo(
