@@ -157,11 +157,16 @@ const ANONYMOUS_REGION_PREFIX: string = "CydranAnonymousRegion000000" as const;
 const ATTRIBUTE_DELIMITER: string = "-" as const;
 const BEHAVIOR_KEY: string = "behavior" as const;
 const CYDRAN_KEY: string = "cydran" as const;
+
+/**
+ * The channel Cydran sends its own messages on: the component events in {@link Events} and the stage's disposal
+ * message. Subscribe with `forChannel(CYDRAN_CHANNEL)` to receive them. Apps shouldn't send their own messages on it.
+ */
+const CYDRAN_CHANNEL: string = CYDRAN_KEY;
 const BEHAVIOR_FORM_RESET: string = `${CYDRAN_KEY}:${BEHAVIOR_KEY}:form:reset` as const;
 const BEHAVIOR_EACH_RENDERED: string = `${CYDRAN_KEY}:${BEHAVIOR_KEY}:each:rendered` as const;
 const CHANGE_KEY: string = "change" as const;
 const CYDRAN_RELEASE_FN_NAME = "$release" as const;
-const CYDRAN_PUBLIC_CHANNEL: string = "Cydran$$Public$$Channel" as const;
 const CYDRAN_SCRIPT_PREFIX: string = `${CYDRAN_KEY}/` as const;
 const DEFAULT_CLONE_DEPTH: number = 50 as const;
 const DEFAULT_CONTEXT_KEY: string = "DEFAULT" as const;
@@ -283,7 +288,7 @@ export {
 	CHANGE_KEY,
 	CYDRAN_RELEASE_FN_NAME,
 	CYDRAN_KEY,
-	CYDRAN_PUBLIC_CHANNEL,
+	CYDRAN_CHANNEL,
 	CYDRAN_SCRIPT_PREFIX,
 	CydranMode,
 	DEFAULT_CLONE_DEPTH,

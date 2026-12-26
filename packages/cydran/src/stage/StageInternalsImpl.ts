@@ -19,7 +19,7 @@ import {
 	PropertyKeys,
 	Ids,
 	STAGE_BODY_REGION_NAME,
-	CYDRAN_PUBLIC_CHANNEL,
+	CYDRAN_CHANNEL,
 	Events,
 	ToContexts,
 	StageComponentSeries
@@ -188,7 +188,7 @@ class StageInternalsImpl implements StageInternals {
 	}
 
 	public onDisposing(): void {
-		this.getContext().getRoot().send(ToContexts.GLOBALLY, CYDRAN_PUBLIC_CHANNEL, Events.CYDRAN_PREAPP_DISPOSAL);
+		this.getContext().getRoot().send(ToContexts.GLOBALLY, CYDRAN_CHANNEL, Events.CYDRAN_PREAPP_DISPOSAL);
 		this.root.$c().tell(ComponentTransitions.UNMOUNT);
 	}
 

@@ -6,7 +6,7 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { Component, Events } from "@cydran/cydran";
+import { CYDRAN_CHANNEL, Component, Events } from "@cydran/cydran";
 import TEMPLATE from "./App.html?raw";
 
 class App extends Component {
@@ -20,7 +20,7 @@ class App extends Component {
 			styles: "font-size: 20px;"
 		});
 		this.$c().onMessage("navigate").forChannel("navigation").invoke("navigate");
-		this.$c().onMessage(Events.AFTER_CHILD_CHANGED).invoke("onRegionChange");
+		this.$c().onMessage(Events.AFTER_CHILD_CHANGED).forChannel(CYDRAN_CHANNEL).invoke("onRegionChange");
 		this.value = {
 			first: "A parent value"
 		};
