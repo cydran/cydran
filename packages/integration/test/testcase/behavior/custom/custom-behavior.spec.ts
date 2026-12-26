@@ -6,7 +6,7 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { AbstractValueBehavior, Component, Context, Events, ModelValue, Stage, create } from "@cydran/cydran";
+import { AbstractValueBehavior, CYDRAN_CHANNEL, Component, Context, Events, ModelValue, Stage, create } from "@cydran/cydran";
 import { afterEach, beforeEach, describe, expect, test } from "@jest/globals";
 
 const QUIET = { "cydran.logging.level": "WARN" };
@@ -56,7 +56,7 @@ class Page extends Component {
 
 	constructor() {
 		super('<div><p c-shout="m().word" c-shout-suffix="!"></p><c-region name="slot"></c-region></div>');
-		this.$c().onMessage(Events.AFTER_CHILD_ADDED).invoke("onChildAdded");
+		this.$c().onMessage(Events.AFTER_CHILD_ADDED).forChannel(CYDRAN_CHANNEL).invoke("onChildAdded");
 		this.$c().onMessage("ping").forChannel("app").invoke("onPing");
 	}
 

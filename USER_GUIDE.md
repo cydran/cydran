@@ -2394,7 +2394,8 @@ the message goes:
 
 A component receives with `$c().onMessage(name).forChannel(channel).invoke("methodName")`. The method gets the payload.
 After it runs, Cydran [updates](#change-detection) the receiving component's view. Without `onChannel`/`forChannel`,
-both sides use Cydran's default channel, which also carries the [component events](#component-events).
+both sides use a default channel. Cydran's own messages, the [component events](#component-events), go on a channel of
+their own.
 
 <details>
 <summary>JavaScript</summary>
@@ -2658,19 +2659,19 @@ and its subscriptions with it.
 
 ### Component events
 
-Cydran sends these messages to a component on the default channel when components are placed or removed around it.
-Subscribe without a channel:
+Cydran sends these messages to a component when components are placed or removed around it. They go on the channel
+`"cydran"`, which the `CYDRAN_CHANNEL` constant names, so subscribe with `forChannel(CYDRAN_CHANNEL)`:
 
 <details>
 <summary>JavaScript</summary>
 
 ```javascript
-import { Component, Events } from "@cydran/cydran";
+import { CYDRAN_CHANNEL, Component, Events } from "@cydran/cydran";
 
 class Shell extends Component {
   constructor() {
     super('<div><c-region name="body"></c-region></div>');
-    this.$c().onMessage(Events.AFTER_CHILD_ADDED).invoke("onChildAdded");
+    this.$c().onMessage(Events.AFTER_CHILD_ADDED).forChannel(CYDRAN_CHANNEL).invoke("onChildAdded");
   }
 
   onChildAdded(payload) {
@@ -2684,12 +2685,12 @@ class Shell extends Component {
 <summary>TypeScript</summary>
 
 ```typescript
-import { Component, Events } from "@cydran/cydran";
+import { CYDRAN_CHANNEL, Component, Events } from "@cydran/cydran";
 
 class Shell extends Component {
   constructor() {
     super('<div><c-region name="body"></c-region></div>');
-    this.$c().onMessage(Events.AFTER_CHILD_ADDED).invoke("onChildAdded");
+    this.$c().onMessage(Events.AFTER_CHILD_ADDED).forChannel(CYDRAN_CHANNEL).invoke("onChildAdded");
   }
 
   public onChildAdded(payload: { name: string }): void {
@@ -2703,6 +2704,9 @@ class Shell extends Component {
 The events are `BEFORE_`/`AFTER_` with `CHILD_ADDED`, `CHILD_CHANGED` and `CHILD_REMOVED` (for the component's
 regions; the payload's `name` is the region's name) and with `PARENT_ADDED`, `PARENT_CHANGED` and `PARENT_REMOVED` (for
 the component itself), plus `COMPONENT_NESTING_CHANGED`.
+
+A subscription without a channel doesn't receive them. The channel belongs to Cydran: an app that sends its own messages
+on it makes them look like Cydran's, so give app messages their own channels.
 
 ## Custom behaviors
 
@@ -3637,6 +3641,9 @@ From 0.6.x:
 - A digest now runs after `onMount()`, so a change it makes shows at once. An `onMount()` no longer needs to end with
   `$c().sync()`, and one that still does works as before. A watch whose value `onMount()` changes is now called at
   mount instead of at the next digest.
+- Cydran's messages (`Events`) now go on their own channel, `"cydran"`, named by the new `CYDRAN_CHANNEL` export. A
+  subscription without a channel no longer receives them; add the channel, as in
+  `$c().onMessage(Events.AFTER_CHILD_ADDED).forChannel(CYDRAN_CHANNEL).invoke("onChildAdded")`.
 
 From earlier versions:
 
@@ -3658,7 +3665,7 @@ The [changelog](CHANGELOG.md) lists every change.
 | Components | `Component` |
 | Behaviors | `AbstractBehavior`, `AbstractValueBehavior`, `BehaviorFlags` |
 | Dependency injection | `argumentsBuilder`, `ArgumentType` |
-| Messaging | `ToContexts`, `ToComponents`, `Events` |
+| Messaging | `ToContexts`, `ToComponents`, `Events`, `CYDRAN_CHANNEL` |
 | Configuration and logging | `PropertyKeys`, `getLogger` |
 | State machines | `stateMachineBuilder` |
 | Utilities | `isDefined`, `requireNotNull`, `requireValid`, `merge`, `overlay`, `padLeft`, `padRight`, `enumKeys`, `uuidV4`, `setStrictTypeChecksEnabled`, `JSType` |
@@ -3729,9 +3736,9 @@ Where a message sent to components goes, relative to the sending component ([Com
 
 #### `Events`
 
-The names of the messages Cydran sends to a component ([Component events](#component-events)). The `CHILD` events
-concern the component's regions, carry the region's name as `name` in the payload, and are sent only when a region
-changes, not a series or a `c-each` list. The `PARENT` events concern the component itself.
+The names of the messages Cydran sends on the `CYDRAN_CHANNEL` channel ([Component events](#component-events)). The
+`CHILD` events concern the component's regions, carry the region's name as `name` in the payload, and are sent only
+when a region changes, not a series or a `c-each` list. The `PARENT` events concern the component itself.
 
 | Value | Sent when |
 |---|---|
@@ -3748,7 +3755,7 @@ changes, not a series or a `c-each` list. The `PARENT` events concern the compon
 | `BEFORE_PARENT_CHANGED` | The component's container is about to be set, including an add or a removal |
 | `AFTER_PARENT_CHANGED` | The component's container has been set |
 | `COMPONENT_NESTING_CHANGED` | After one of the component's regions has been set; sent to the component's behaviors and to the components in its regions and series |
-| `CYDRAN_PREAPP_DISPOSAL` | The stage is being released; sent to every context on an internal channel whose name isn't exported in 0.7.0 (#940) |
+| `CYDRAN_PREAPP_DISPOSAL` | The stage is being released; sent to every context |
 
 #### `BehaviorFlags`
 

@@ -46,6 +46,7 @@ import {
 	TagNames,
 	DigestionActions,
 	JSType,
+	CYDRAN_CHANNEL,
 	INTERNAL_CHANNEL_NAME,
 	DEFAULT_CLONE_DEPTH,
 	DEFAULT_EQUALS_DEPTH,
@@ -402,14 +403,14 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		const hasComponent: boolean = this.getRegion(name).hasComponent();
 		const childAdded: boolean = !!(component !== null && !hasComponent);
 		const childRemoved: boolean = !!(component === null && hasComponent);
-		this.messageInternalIf(childAdded, Events.BEFORE_CHILD_ADDED, { name: name });
-		this.messageInternalIf(childRemoved, Events.BEFORE_CHILD_REMOVED, { name: name });
-		this.message(INTERNAL_CHANNEL_NAME, Events.BEFORE_CHILD_CHANGED, { name: name });
+		this.messageEventIf(childAdded, Events.BEFORE_CHILD_ADDED, { name: name });
+		this.messageEventIf(childRemoved, Events.BEFORE_CHILD_REMOVED, { name: name });
+		this.message(CYDRAN_CHANNEL, Events.BEFORE_CHILD_CHANGED, { name: name });
 		this.getRegion(name).setComponent(component);
-		this.message(INTERNAL_CHANNEL_NAME, Events.AFTER_CHILD_CHANGED, { name: name });
-		this.messageInternalIf(childAdded, Events.AFTER_CHILD_ADDED, { name: name });
-		this.messageInternalIf(childRemoved, Events.AFTER_CHILD_REMOVED, { name: name });
-		this.messageSubordinates(INTERNAL_CHANNEL_NAME, Events.COMPONENT_NESTING_CHANGED);
+		this.message(CYDRAN_CHANNEL, Events.AFTER_CHILD_CHANGED, { name: name });
+		this.messageEventIf(childAdded, Events.AFTER_CHILD_ADDED, { name: name });
+		this.messageEventIf(childRemoved, Events.AFTER_CHILD_REMOVED, { name: name });
+		this.messageSubordinates(CYDRAN_CHANNEL, Events.COMPONENT_NESTING_CHANGED);
 	}
 
 	public setByObjectId(name: string, componentId: string, defaultComponentName?: string): void {
@@ -860,9 +861,9 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		}
 	}
 
-	private messageInternalIf(condition: boolean, messageName: string, payload?: MessagePayload): void {
+	private messageEventIf(condition: boolean, messageName: string, payload?: MessagePayload): void {
 		if (condition) {
-			this.message(INTERNAL_CHANNEL_NAME, messageName, payload);
+			this.message(CYDRAN_CHANNEL, messageName, payload);
 		}
 	}
 
@@ -1004,9 +1005,9 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		const changed: boolean = bothPresentButDifferentResult || exactlyOneDefinedResult;
 		const parentAdded: boolean = !!(parent !== null && this.parent === null);
 		const parentRemoved: boolean = !!(parent === null && this.parent !== null);
-		this.messageInternalIf(parentAdded, Events.BEFORE_PARENT_ADDED, {});
-		this.messageInternalIf(parentRemoved, Events.BEFORE_PARENT_REMOVED, {});
-		this.message(INTERNAL_CHANNEL_NAME, Events.BEFORE_PARENT_CHANGED, {});
+		this.messageEventIf(parentAdded, Events.BEFORE_PARENT_ADDED, {});
+		this.messageEventIf(parentRemoved, Events.BEFORE_PARENT_REMOVED, {});
+		this.message(CYDRAN_CHANNEL, Events.BEFORE_PARENT_CHANGED, {});
 		this.parent = parent;
 
 		if (parentAdded && parent.$c().isMounted()) {
@@ -1021,9 +1022,9 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 			}
 		}
 
-		this.message(INTERNAL_CHANNEL_NAME, Events.AFTER_PARENT_CHANGED, {});
-		this.messageInternalIf(parentAdded, Events.AFTER_PARENT_ADDED, {});
-		this.messageInternalIf(parentRemoved, Events.AFTER_PARENT_REMOVED, {});
+		this.message(CYDRAN_CHANNEL, Events.AFTER_PARENT_CHANGED, {});
+		this.messageEventIf(parentAdded, Events.AFTER_PARENT_ADDED, {});
+		this.messageEventIf(parentRemoved, Events.AFTER_PARENT_REMOVED, {});
 	}
 
 }
