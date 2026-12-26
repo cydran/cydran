@@ -15,7 +15,8 @@ import WatcherImpl from "digest/WatcherImpl";
 import ScopeImpl from "scope/ScopeImpl";
 import { requireNotNull } from "util/Utils";
 import { asBoolean } from "util/AsFunctions";
-import getLogger from "log/getLogger";
+import ContextLoggerImpl from "log/ContextLoggerImpl";
+import { IdGenerator } from "util/IdGenerator";
 import { ListItem } from "CydranTypes";
 
 class PredicatePhaseImpl extends AbstractPhaseImpl {
@@ -25,25 +26,27 @@ class PredicatePhaseImpl extends AbstractPhaseImpl {
 	private valueFunctions: (() => unknown)[];
 
 	constructor(previous: Phase, expression: string, watchable: Watchable, parameterExpressions: string[]) {
-		super(`Predicate - ${expression}`, previous);
+		super("predicate", `Predicate: ${expression}`, previous, watchable);
 		requireNotNull(expression, "expression");
-		const loggerName: string = `IndexedEvaluator: ${expression}`;
 		this.evaluator = new IndexedEvaluator(
 			expression,
 			watchable.getWatchScope() as ScopeImpl,
 			asBoolean,
-			getLogger("predicatePhase", loggerName)
+			new ContextLoggerImpl(
+				() => watchable.getContext(),
+				`indexed-evaluator-${IdGenerator.generate()}`,
+				`IndexedEvaluator: ${expression}`
+			)
 		);
 		this.valueFunctions = [];
 
 		// eslint-disable-next-line:prefer-for-of
 		for (let i = 0; i < parameterExpressions.length; i++) {
 			const parameterExpression: string = parameterExpressions[i];
-			const watcher: Provider<unknown> = new WatcherImpl<unknown>(
-				watchable,
-				parameterExpression,
-				getLogger("watcher", `Watcher: ${parameterExpression}`)
-			).addCallback(this, this.onChange);
+			const watcher: Provider<unknown> = new WatcherImpl<unknown>(watchable, parameterExpression).addCallback(
+				this,
+				this.onChange
+			);
 			this.valueFunctions.push(() => watcher.get());
 		}
 	}

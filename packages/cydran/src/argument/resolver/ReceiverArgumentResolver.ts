@@ -10,16 +10,24 @@ import ReceiverImpl from "message/ReceiverImpl";
 import ArgumentResolver from "argument/ArgumentResolver";
 import { Context } from "context/Context";
 import Receiver from "message/Receiver";
+import { CallBackThisObject } from "CydranTypes";
+import { requireNotNull } from "util/Utils";
 
 class ReceiverArgumentResolver implements ArgumentResolver<Receiver> {
 
-	public resolve(context: Context): Receiver {
-		return new ReceiverImpl(context);
+	public resolve(): Receiver {
+		// The target is the object being created, which exists only once postProcess() runs
+		return new ReceiverImpl(null);
 	}
 
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	public postProcess(context: Context, targetObject: unknown, param: unknown): void {
-		// Intentionally do nothing
+		requireNotNull(context, "context");
+		requireNotNull(targetObject, "targetObject");
+		requireNotNull(param, "param");
+
+		const receiver: ReceiverImpl = param as ReceiverImpl;
+		receiver.setTarget(targetObject as CallBackThisObject);
+		context.addListener(receiver, receiver.message);
 	}
 
 }

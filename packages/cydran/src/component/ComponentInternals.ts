@@ -24,6 +24,7 @@ import { ActionContinuation, Context, Nestable, SeriesOperations } from "context
 import Receivable from "interface/ables/Receivable";
 import Series from "component/Series";
 import { CallBackThisObject, MessagePayload, InstanceArgument, ModelValue } from "CydranTypes";
+import { ToComponents } from "CydranConstants";
 
 interface ComponentInternals
 	extends Digestable, Tellable, DigestableSource, Actionable<ActionContinuation>, Sendable, Receivable, Watchable {
@@ -115,6 +116,18 @@ interface ComponentInternals
 	message(channelName: string, messageName: string, payload: MessagePayload): void;
 
 	on(name: string, messageName: string, channel?: string): void;
+
+	/**
+	 * Sends a message over the component hierarchy, relative to this component (a behavior's: its component).
+	 * @throws IllegalArgumentError if startFrom is given: component scopes have no path to start from
+	 */
+	sendToComponents(
+		propagation: ToComponents,
+		channelName: string,
+		messageName: string,
+		payload?: MessagePayload,
+		startFrom?: string
+	): void;
 
 	setChild(name: string, component: Nestable | null): void;
 

@@ -61,13 +61,13 @@ interface Operations {
 
 	query(options?: unknown): HTMLElement;
 
-	find(options?: unknown): HTMLElement;
+	find<E extends HTMLElement>(options?: unknown): Promise<E>;
 
 	getAll(options?: unknown): HTMLElement[];
 
 	queryAll(options?: unknown): HTMLElement[];
 
-	findAll(options?: unknown): HTMLElement[];
+	findAll(options?: unknown): Promise<HTMLElement[]>;
 
 	expect(options?: unknown): ExpectionActions;
 
@@ -79,7 +79,7 @@ interface Operations {
 
 	selectIndexes(indexes: number[], options?: unknown): void;
 
-	setCheckedState(options?: unknown): void;
+	setCheckedState(checked: boolean, options?: unknown): void;
 
 }
 
@@ -134,7 +134,7 @@ class OperationsImpl implements Operations {
 		return this.execute("query", options);
 	}
 
-	public find(options?: unknown): HTMLElement {
+	public find<E extends HTMLElement>(options?: unknown): Promise<E> {
 		return this.execute("find", options);
 	}
 
@@ -146,7 +146,7 @@ class OperationsImpl implements Operations {
 		return this.execute("queryAll", options);
 	}
 
-	public findAll(options?: unknown): HTMLElement[] {
+	public findAll(options?: unknown): Promise<HTMLElement[]> {
 		return this.execute("findAll", options);
 	}
 
@@ -191,9 +191,9 @@ class OperationsImpl implements Operations {
 		fireEvent.change(element);
 	}
 
-	public setCheckedState(value: boolean, options?: unknown): void {
+	public setCheckedState(checked: boolean, options?: unknown): void {
 		const element: HTMLInputElement = this.get(options) as HTMLInputElement;
-		element.checked = value;
+		element.checked = checked;
 		fireEvent.input(element);
 	}
 

@@ -29,8 +29,6 @@ class RadioModelBehavior extends AbstractInputModelBehavior {
 		if (this.getEl().value === current) {
 			this.getEl().checked = true;
 		}
-
-		this.notify("modelChanged", current);
 	}
 
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars

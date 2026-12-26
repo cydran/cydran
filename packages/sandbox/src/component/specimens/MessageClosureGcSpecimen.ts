@@ -6,7 +6,7 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { Component, To } from "@cydran/cydran";
+import { Component, ToContexts } from "@cydran/cydran";
 import TEMPLATE from "./MessageClosureGcSpecimen.html?raw";
 
 /**
@@ -35,7 +35,7 @@ class MessageClosureGcSpecimen extends Component {
 
 	public sendPing(): void {
 		this.n++;
-		this.$c().send("ping", this.n).onChannel("gcTest").withPropagation(To.CONTEXT);
+		this.$c().send("ping", this.n).onChannel("gcTest").toContexts(ToContexts.CONTEXT);
 	}
 
 }

@@ -45,8 +45,8 @@ resulting DOM behavior and state, as well as test other areas of the framework.
    ```
 
 2. Build the framework the sandbox imports (from the monorepo root). The dev server serves the
-   sandbox's own source on the fly, but loads `@cydran/cydran`'s built `dist/cydran.mjs` (and
-   `@cydran/build` must be built before it — `npm run build` handles the ordering):
+   sandbox's own source on the fly, but loads `@cydran/cydran`'s built `dist/cydran.mjs`
+   (`@cydran/build`, which builds it, comes from npm and needs no build step):
 
    ```shell
    npm run build

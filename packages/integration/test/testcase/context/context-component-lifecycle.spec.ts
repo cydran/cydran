@@ -6,7 +6,7 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { create, Context, Stage, Component, MessageCallback, To } from "@cydran/cydran";
+import { create, Context, Stage, Component, MessageCallback, ToContexts } from "@cydran/cydran";
 import { expect, describe, beforeEach, test } from "@jest/globals";
 
 class TestComponent extends Component {
@@ -178,7 +178,7 @@ describe.skip("Context Component Lifecycle", () => {
 		assertThrown(
 			"Context is not available for messaging.",
 			() => {
-				component.$c().send(MESSAGE_NAME, PAYLOAD).onChannel(CHANNEL_NAME).withPropagation(To.GLOBALLY);
+				component.$c().send(MESSAGE_NAME, PAYLOAD).onChannel(CHANNEL_NAME).toContexts(ToContexts.GLOBALLY);
 			},
 			"ContextUnavailableError"
 		);
@@ -187,7 +187,7 @@ describe.skip("Context Component Lifecycle", () => {
 	test("Component instantiated manually, placed on a stage, and messages are broadcasted", () => {
 		const component: TestComponent = new TestComponent();
 		stage.setComponent(component);
-		component.$c().send(MESSAGE_NAME, PAYLOAD).onChannel(CHANNEL_NAME).withPropagation(To.DESCENDANTS);
+		component.$c().send(MESSAGE_NAME, PAYLOAD).onChannel(CHANNEL_NAME).toContexts(ToContexts.DESCENDANTS);
 
 		// Verify messages are broadcasted starting at the root context
 		expectNoMessages(contextMessages);
@@ -211,7 +211,7 @@ describe.skip("Context Component Lifecycle", () => {
 		const component: TestComponent = new TestComponent();
 		component.setContext(context0);
 		stage.setComponent(component);
-		component.$c().send(MESSAGE_NAME, PAYLOAD).onChannel(CHANNEL_NAME).withPropagation(To.DESCENDANTS);
+		component.$c().send(MESSAGE_NAME, PAYLOAD).onChannel(CHANNEL_NAME).toContexts(ToContexts.DESCENDANTS);
 
 		// Verify messages are broadcasted starting at the set context
 		expectNoMessages(contextMessages);
@@ -238,7 +238,7 @@ describe.skip("Context Component Lifecycle", () => {
 		const component: TestComponent = new TestComponent();
 		component.setContext(context0);
 		stage.setComponent(component);
-		component.$c().send(MESSAGE_NAME, PAYLOAD).onChannel(CHANNEL_NAME).withPropagation(To.DESCENDANTS);
+		component.$c().send(MESSAGE_NAME, PAYLOAD).onChannel(CHANNEL_NAME).toContexts(ToContexts.DESCENDANTS);
 
 		// Verify messages are broadcasted starting at the set context
 		expectNoMessages(contextMessages);
@@ -259,7 +259,7 @@ describe.skip("Context Component Lifecycle", () => {
 
 		clearAllMessages();
 		stage.setComponent(null);
-		component.$c().send(MESSAGE_NAME, PAYLOAD).onChannel(CHANNEL_NAME).withPropagation(To.DESCENDANTS);
+		component.$c().send(MESSAGE_NAME, PAYLOAD).onChannel(CHANNEL_NAME).toContexts(ToContexts.DESCENDANTS);
 
 		// Verify messages are broadcasted starting at the set context
 		expectNoMessages(contextMessages);
@@ -283,7 +283,7 @@ describe.skip("Context Component Lifecycle", () => {
 		context0.registerSingleton("test-component", TestComponent);
 		const component: TestComponent = context0.getObject("test-component");
 
-		component.$c().send(MESSAGE_NAME, PAYLOAD).onChannel(CHANNEL_NAME).withPropagation(To.DESCENDANTS);
+		component.$c().send(MESSAGE_NAME, PAYLOAD).onChannel(CHANNEL_NAME).toContexts(ToContexts.DESCENDANTS);
 
 		// Verify messages are broadcasted starting at the injected context
 		expectNoMessages(contextMessages);
@@ -308,7 +308,7 @@ describe.skip("Context Component Lifecycle", () => {
 		const component: TestComponent = context0.getObject("test-component");
 		stage.setComponent(component);
 
-		component.$c().send(MESSAGE_NAME, PAYLOAD).onChannel(CHANNEL_NAME).withPropagation(To.DESCENDANTS);
+		component.$c().send(MESSAGE_NAME, PAYLOAD).onChannel(CHANNEL_NAME).toContexts(ToContexts.DESCENDANTS);
 
 		// Verify messages are broadcasted starting at the injected context
 		expectNoMessages(contextMessages);
@@ -331,7 +331,7 @@ describe.skip("Context Component Lifecycle", () => {
 	test("Component instantiated from registry has a context set messages are broadcast placed on a stage messages are broadcasted removed from a stage and messages are broadcasted", () => {
 		context0.registerSingleton("test-component", TestComponent);
 		const component: TestComponent = context0.getObject("test-component");
-		component.$c().send(MESSAGE_NAME, PAYLOAD).onChannel(CHANNEL_NAME).withPropagation(To.DESCENDANTS);
+		component.$c().send(MESSAGE_NAME, PAYLOAD).onChannel(CHANNEL_NAME).toContexts(ToContexts.DESCENDANTS);
 
 		// Verify messages are broadcasted starting at the injected context during all broadcast operations
 		expectNoMessages(contextMessages);
@@ -352,7 +352,7 @@ describe.skip("Context Component Lifecycle", () => {
 		clearAllMessages();
 
 		stage.setComponent(component);
-		component.$c().send(MESSAGE_NAME, PAYLOAD).onChannel(CHANNEL_NAME).withPropagation(To.DESCENDANTS);
+		component.$c().send(MESSAGE_NAME, PAYLOAD).onChannel(CHANNEL_NAME).toContexts(ToContexts.DESCENDANTS);
 
 		// Verify messages are broadcasted starting at the injected context during all broadcast operations
 		expectNoMessages(contextMessages);
@@ -374,7 +374,7 @@ describe.skip("Context Component Lifecycle", () => {
 
 		stage.setComponent(null);
 
-		component.$c().send(MESSAGE_NAME, PAYLOAD).onChannel(CHANNEL_NAME).withPropagation(To.DESCENDANTS);
+		component.$c().send(MESSAGE_NAME, PAYLOAD).onChannel(CHANNEL_NAME).toContexts(ToContexts.DESCENDANTS);
 
 		// Verify messages are broadcasted starting at the injected context during all broadcast operations
 		expectNoMessages(contextMessages);

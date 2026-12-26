@@ -10,6 +10,7 @@ import AdvancedMap from "pattern/AdvancedMap";
 import AdvancedMapImpl from "pattern/AdvancedMapImpl";
 import Attributes from "component/Attributes";
 import AttributesImpl from "component/AttributesImpl";
+import { isDefaultHook } from "component/DefaultHooks";
 import Behavior from "behavior/Behavior";
 import DigestableSource from "behavior/DigestableSource";
 import Behaviors from "behavior/Behaviors";
@@ -35,6 +36,7 @@ import Renderer from "component/Renderer";
 import Scope from "scope/Scope";
 import ScopeImpl from "scope/ScopeImpl";
 import SimpleMap from "interface/SimpleMap";
+import { asIdentity } from "util/AsFunctions";
 import StringRendererImpl from "component/renderer/StringRendererImpl";
 import Tellable from "interface/ables/Tellable";
 import stateMachineBuilder from "machine/StateMachineBuilder";
@@ -44,6 +46,7 @@ import {
 	TagNames,
 	DigestionActions,
 	JSType,
+	CYDRAN_CHANNEL,
 	INTERNAL_CHANNEL_NAME,
 	DEFAULT_CLONE_DEPTH,
 	DEFAULT_EQUALS_DEPTH,
@@ -51,7 +54,8 @@ import {
 	PropertyKeys,
 	FORM_KEY,
 	REGION_NAME,
-	To,
+	ToComponents,
+	ToContexts,
 	SERIES_NAME
 } from "CydranConstants";
 import emptyObject from "function/emptyObject";
@@ -61,8 +65,10 @@ import {
 	UnknownElementError,
 	SetComponentError,
 	ValidationError,
-	ContextUnavailableError
+	ContextUnavailableError,
+	IllegalArgumentError
 } from "error/Errors";
+import AnonymousParentNestable from "stage/AnonymousParentNestable";
 import {
 	isDefined,
 	requireNotNull,
@@ -93,13 +99,22 @@ import { IdGenerator } from "util/IdGenerator";
 import { ActionContinuation, Context, Nestable, SeriesOperations } from "context/Context";
 import DomWalker from "component/DomWalker";
 import GlobalContextHolder from "context/GlobalContextHolder";
-import getLogger from "log/getLogger";
+import ContextLoggerImpl from "log/ContextLoggerImpl";
 import Series from "component/Series";
 import SeriesOperationsImpl from "component/SeriesOperationsImpl";
 import { bothPresentButDifferent } from "util/NestableUtils";
 import { CallBackThisObject, MessagePayload, InstanceArgument, ModelValue } from "CydranTypes";
 
 const VALID_PREFIX_REGEX: RegExp = /^([a-z]+-)*[a-z]+$/;
+
+/** A mediator of a component and the reducer it was created for. */
+interface SharedMediator {
+
+	reducerFn: (input: ModelValue) => unknown;
+
+	mediator: MediatorImpl<unknown>;
+
+}
 
 class ComponentInternalsImpl implements ComponentInternals, Tellable {
 
@@ -126,6 +141,12 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 	private behaviors: Behaviors;
 
 	private mediators: MediatorImpl<unknown>[];
+
+	/** The mediators by trimmed expression, each with the reducer it was created for, so a repeat shares one. */
+	private mediatorsByExpression: AdvancedMap<SharedMediator[]>;
+
+	/** Whether the mediators have been told MOUNT and not yet UNMOUNT, so a new one must be mounted at once. */
+	private mediatorsMounted: boolean;
 
 	private propagatingBehaviors: Behavior<unknown, HTMLElement | Text, unknown>[];
 
@@ -191,11 +212,35 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		this.getMessagingContext().message(channelName, messageName, payload);
 	}
 
-	public send(propagation: To, channelName: string, messageName: string, payload?: MessagePayload, startFrom?: string): void {
-		if (propagation === To.IMMEDIATE_CHILD_COMPONENTS) {
-			this.messageChildren(channelName, messageName, payload);
-		} else {
-			this.getMessagingContext().send(propagation, channelName, messageName, payload, startFrom);
+	public send(
+		propagation: ToContexts,
+		channelName: string,
+		messageName: string,
+		payload?: MessagePayload,
+		startFrom?: string
+	): void {
+		this.getMessagingContext().send(propagation, channelName, messageName, payload, startFrom);
+	}
+
+	public sendToComponents(
+		propagation: ToComponents,
+		channelName: string,
+		messageName: string,
+		payload?: MessagePayload,
+		startFrom?: string
+	): void {
+		requireNotNull(propagation, "propagation");
+		requireNotNull(channelName, "channelName");
+		requireNotNull(messageName, "messageName");
+
+		if (isDefined(startFrom)) {
+			throw new IllegalArgumentError(`startFrom is not supported with ToComponents.${propagation}`);
+		}
+
+		const targets: Nestable[] = this.findComponents(propagation);
+
+		for (const target of targets) {
+			target.$c().send(messageName, payload).onChannel(channelName).toSelf();
 		}
 	}
 
@@ -220,13 +265,18 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		}
 
 		this.id = IdGenerator.generate();
-		this.logger = getLogger(`component-${this.id}`, `Component[${this.getName()}] ${this.id}`);
+		this.logger = new ContextLoggerImpl(
+			() => this.getContext(),
+			`component-${this.id}`,
+			`Component[${this.getName()}] ${this.id}`
+		);
 
 		if (!isDefined(this.options.name) || this.options.name.trim().length === 0) {
 			this.options.name = extractClassName(this.component);
 		}
 
 		this.initFields();
+		this.initScopeFunctions();
 		this.initRenderer();
 		this.render();
 		this.validateEl();
@@ -243,13 +293,10 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		this.maxEvaluations = this.getContext().getProperties().get(PropertyKeys.CYDRAN_DIGEST_MAX_EVALUATIONS);
 		this.cloneDepth = isDefined(configuredCloneDepth) ? configuredCloneDepth : DEFAULT_CLONE_DEPTH;
 		this.equalsDepth = isDefined(configuredEqualsDepth) ? configuredEqualsDepth : DEFAULT_EQUALS_DEPTH;
-		const localModelFn: () => unknown = () => this.component;
-		this.modelFn = isDefined(this.options.parentModelFn) ? this.options.parentModelFn : localModelFn;
 		const parentScope: ScopeImpl = new ScopeImpl();
 		parentScope.setParent(this.getContext().getScope() as ScopeImpl);
 		this.scope.setParent(parentScope);
-		this.scope.setMFn(this.modelFn);
-		this.scope.setVFn(this.itemFn);
+		this.initScopeFunctions();
 		this.invoker = new Invoker(this.scope);
 		this.getContext().addListener(this.receiver, this.receiver.message);
 		this.digester = this.getContext().getObject(
@@ -306,8 +353,14 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		this.behaviors.setContext(this.getContext());
 		this.tellBehaviors(ComponentTransitions.MOUNT);
 		this.tellMediators(MediatorTransitions.MOUNT);
+		this.mediatorsMounted = true;
 		this.ready = true;
 		this.component.onMount();
+
+		if (this.definesOnMount()) {
+			this.digest();
+		}
+
 		this.intervals.enable();
 	}
 
@@ -316,6 +369,7 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		this.component.onUnmount();
 		this.tellBehaviors(ComponentTransitions.UNMOUNT);
 		this.tellMediators(MediatorTransitions.UNMOUNT);
+		this.mediatorsMounted = false;
 		this.intervals.disable();
 	}
 
@@ -323,6 +377,7 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		this.behaviors.setContext(this.getContext());
 		this.tellBehaviors(ComponentTransitions.MOUNT);
 		this.tellMediators(MediatorTransitions.MOUNT);
+		this.mediatorsMounted = true;
 		this.component.onRemount();
 		this.digest();
 		this.intervals.enable();
@@ -348,14 +403,14 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		const hasComponent: boolean = this.getRegion(name).hasComponent();
 		const childAdded: boolean = !!(component !== null && !hasComponent);
 		const childRemoved: boolean = !!(component === null && hasComponent);
-		this.messageInternalIf(childAdded, Events.BEFORE_CHILD_ADDED, { name: name });
-		this.messageInternalIf(childRemoved, Events.BEFORE_CHILD_REMOVED, { name: name });
-		this.message(INTERNAL_CHANNEL_NAME, Events.BEFORE_CHILD_CHANGED, { name: name });
+		this.messageEventIf(childAdded, Events.BEFORE_CHILD_ADDED, { name: name });
+		this.messageEventIf(childRemoved, Events.BEFORE_CHILD_REMOVED, { name: name });
+		this.message(CYDRAN_CHANNEL, Events.BEFORE_CHILD_CHANGED, { name: name });
 		this.getRegion(name).setComponent(component);
-		this.message(INTERNAL_CHANNEL_NAME, Events.AFTER_CHILD_CHANGED, { name: name });
-		this.messageInternalIf(childAdded, Events.AFTER_CHILD_ADDED, { name: name });
-		this.messageInternalIf(childRemoved, Events.AFTER_CHILD_REMOVED, { name: name });
-		this.messageSubordinates(INTERNAL_CHANNEL_NAME, Events.COMPONENT_NESTING_CHANGED);
+		this.message(CYDRAN_CHANNEL, Events.AFTER_CHILD_CHANGED, { name: name });
+		this.messageEventIf(childAdded, Events.AFTER_CHILD_ADDED, { name: name });
+		this.messageEventIf(childRemoved, Events.AFTER_CHILD_REMOVED, { name: name });
+		this.messageSubordinates(CYDRAN_CHANNEL, Events.COMPONENT_NESTING_CHANGED);
 	}
 
 	public setByObjectId(name: string, componentId: string, defaultComponentName?: string): void {
@@ -404,6 +459,10 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 
 			case DigestionActions.REQUEST_DIGESTION_SOURCES:
 				this.requestDigestionSources(payload as DigestableSource[]);
+				break;
+
+			case DigestionActions.REQUEST_CHILD_COMPONENTS:
+				this.requestChildComponents(payload as Nestable[]);
 				break;
 
 			case DigestionActions.REQUEST_DIGESTION_CANDIDATES:
@@ -559,18 +618,40 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		}
 	}
 
+	/**
+	 * Returns the component's mediator for the expression and reducer, creating it on first use. Uses of the same
+	 * expression (ignoring surrounding whitespace) with the same reducer function share one mediator, so the expression
+	 * is evaluated once per digest pass. No reducer counts as asIdentity, which the mediator applies then.
+	 */
 	public mediate<T>(expression: string, reducerFn?: (input: ModelValue) => T): Mediator<T> {
-		const mediator: Mediator<T> = new MediatorImpl<T>(
-			expression,
-			this.scope,
-			reducerFn,
-			(value: T) => clone(this.cloneDepth, value),
-			(first: unknown, second: unknown) => equals(this.equalsDepth, first, second)
-		);
+		requireNotNull(expression, "expression");
 
-		this.mediators.push(mediator as MediatorImpl<unknown>);
+		const key: string = expression.trim();
+		const reducer: (input: ModelValue) => unknown = isDefined(reducerFn) ? reducerFn : asIdentity;
+		const shared: SharedMediator[] = this.mediatorsByExpression.computeIfAbsent(key, () => []);
+		const existing: SharedMediator = shared.find((candidate: SharedMediator) => candidate.reducerFn === reducer);
+		let mediator: Mediator<T> = null;
 
-		mediator.tell(MediatorTransitions.INIT);
+		if (isDefined(existing)) {
+			mediator = existing.mediator as Mediator<T>;
+		} else {
+			mediator = new MediatorImpl<T>(
+				expression,
+				this.scope,
+				reducerFn,
+				(value: T) => clone(this.cloneDepth, value),
+				(first: unknown, second: unknown) => equals(this.equalsDepth, first, second),
+				() => this.getContext()
+			);
+
+			shared.push({ reducerFn: reducer, mediator: mediator as MediatorImpl<unknown> });
+			this.mediators.push(mediator as MediatorImpl<unknown>);
+			mediator.tell(MediatorTransitions.INIT);
+
+			if (this.mediatorsMounted) {
+				mediator.tell(MediatorTransitions.MOUNT);
+			}
+		}
 
 		return mediator;
 	}
@@ -603,6 +684,11 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 
 	public getModel(): unknown {
 		return this.component;
+	}
+
+	/** Whether the component's onMount() is its own, not the default that does nothing (#929). */
+	private definesOnMount(): boolean {
+		return !isDefaultHook(this.component.onMount);
 	}
 
 	private validateEl(): void {
@@ -662,11 +748,7 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 
 	public withFilter(expression: string): FilterBuilder {
 		requireNotNull(expression, "expression");
-		const watcher: Watcher<unknown[]> = new WatcherImpl<unknown[]>(
-			this,
-			expression,
-			getLogger(`watcher-${this.id}`, `Watcher: ${expression}`)
-		);
+		const watcher: Watcher<unknown[]> = new WatcherImpl<unknown[]>(this, expression);
 		return new FilterBuilderImpl(this, watcher);
 	}
 
@@ -729,6 +811,14 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		return defaulted(this.getContext(), GlobalContextHolder.getContext());
 	}
 
+	/** Gives the scope its m() and v(), so expressions evaluated before initialization (in the constructor) read the component. */
+	private initScopeFunctions(): void {
+		const localModelFn: () => unknown = () => this.component;
+		this.modelFn = isDefined(this.options.parentModelFn) ? this.options.parentModelFn : localModelFn;
+		this.scope.setMFn(this.modelFn);
+		this.scope.setVFn(this.itemFn);
+	}
+
 	private initFields(): void {
 		this.regionMap = new AdvancedMapImpl<Region>();
 		this.seriesMap = new AdvancedMapImpl<Series>();
@@ -739,6 +829,8 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		this.namedElements = {};
 		this.forms = [];
 		this.mediators = [];
+		this.mediatorsByExpression = new AdvancedMapImpl<SharedMediator[]>();
+		this.mediatorsMounted = false;
 		this.parent = null;
 		this.itemLookupFn = emptyObject;
 		this.externalItemLookup = false;
@@ -769,9 +861,9 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		}
 	}
 
-	private messageInternalIf(condition: boolean, messageName: string, payload?: MessagePayload): void {
+	private messageEventIf(condition: boolean, messageName: string, payload?: MessagePayload): void {
 		if (condition) {
-			this.message(INTERNAL_CHANNEL_NAME, messageName, payload);
+			this.message(CYDRAN_CHANNEL, messageName, payload);
 		}
 	}
 
@@ -788,6 +880,102 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 	private messageChildren(channelName: string, messageName: string, payload?: MessagePayload): void {
 		this.regionMap.each((region) => region.messageComponent(channelName, messageName, payload));
 		this.seriesMap.each((series) => series.messageComponents(channelName, messageName, payload));
+	}
+
+	private findComponents(propagation: ToComponents): Nestable[] {
+		let targets: Nestable[];
+
+		switch (propagation) {
+			case ToComponents.PARENT:
+				targets = this.findAncestors().slice(0, 1);
+				break;
+
+			case ToComponents.PARENTS:
+				targets = this.findAncestors();
+				break;
+
+			case ToComponents.IMMEDIATE_CHILDREN:
+				targets = this.findChildren(this.component);
+				break;
+
+			case ToComponents.DESCENDANTS:
+				targets = this.findDescendants(this.component);
+				break;
+
+			case ToComponents.ROOT:
+				targets = [this.findRoot()];
+				break;
+
+			case ToComponents.GLOBALLY:
+				targets = [this.findRoot()].concat(this.findDescendants(this.findRoot()));
+				break;
+
+			default:
+				throw new IllegalArgumentError(`Unsupported propagation: ${propagation}`);
+		}
+
+		return targets;
+	}
+
+	private findAncestors(): Nestable[] {
+		const ancestors: Nestable[] = [];
+		let current: Nestable = this.parent;
+
+		while (this.isNestedComponent(current)) {
+			ancestors.push(current);
+			current = current.$c().getParent();
+		}
+
+		return ancestors;
+	}
+
+	/**
+	 * Whether the nestable is a component inside the component hierarchy: not missing, not the stage's anonymous parent,
+	 * and not the stage's own component (whose parent is the anonymous parent), which holds the app's component in its
+	 * body region.
+	 */
+	private isNestedComponent(nestable: Nestable): boolean {
+		return (
+			isDefined(nestable) &&
+			!(nestable instanceof AnonymousParentNestable) &&
+			!(nestable.$c().getParent() instanceof AnonymousParentNestable)
+		);
+	}
+
+	private findRoot(): Nestable {
+		const ancestors: Nestable[] = this.findAncestors();
+
+		return ancestors.length > 0 ? ancestors[ancestors.length - 1] : this.component;
+	}
+
+	private findChildren(nestable: Nestable): Nestable[] {
+		const children: Nestable[] = [];
+		nestable.$c().tell(DigestionActions.REQUEST_CHILD_COMPONENTS, children);
+
+		return children;
+	}
+
+	private findDescendants(nestable: Nestable): Nestable[] {
+		const descendants: Nestable[] = [];
+		const pending: Nestable[] = this.findChildren(nestable).reverse();
+
+		while (pending.length > 0) {
+			const current: Nestable = pending.pop();
+			descendants.push(current);
+			pending.push(...this.findChildren(current).reverse());
+		}
+
+		return descendants;
+	}
+
+	private requestChildComponents(components: Nestable[]): void {
+		this.regionMap.each((region: Region) => {
+			if (region.hasComponent()) {
+				components.push(region.getComponent());
+			}
+		});
+
+		this.behaviors.tell(DigestionActions.REQUEST_CHILD_COMPONENTS, components);
 	}
 
 	private messageBehaviors(channelName: string, messageName: string, payload?: MessagePayload): void {
@@ -817,9 +1005,9 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		const changed: boolean = bothPresentButDifferentResult || exactlyOneDefinedResult;
 		const parentAdded: boolean = !!(parent !== null && this.parent === null);
 		const parentRemoved: boolean = !!(parent === null && this.parent !== null);
-		this.messageInternalIf(parentAdded, Events.BEFORE_PARENT_ADDED, {});
-		this.messageInternalIf(parentRemoved, Events.BEFORE_PARENT_REMOVED, {});
-		this.message(INTERNAL_CHANNEL_NAME, Events.BEFORE_PARENT_CHANGED, {});
+		this.messageEventIf(parentAdded, Events.BEFORE_PARENT_ADDED, {});
+		this.messageEventIf(parentRemoved, Events.BEFORE_PARENT_REMOVED, {});
+		this.message(CYDRAN_CHANNEL, Events.BEFORE_PARENT_CHANGED, {});
 		this.parent = parent;
 
 		if (parentAdded && parent.$c().isMounted()) {
@@ -834,9 +1022,9 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 			}
 		}
 
-		this.message(INTERNAL_CHANNEL_NAME, Events.AFTER_PARENT_CHANGED, {});
-		this.messageInternalIf(parentAdded, Events.AFTER_PARENT_ADDED, {});
-		this.messageInternalIf(parentRemoved, Events.AFTER_PARENT_REMOVED, {});
+		this.message(CYDRAN_CHANNEL, Events.AFTER_PARENT_CHANGED, {});
+		this.messageEventIf(parentAdded, Events.AFTER_PARENT_ADDED, {});
+		this.messageEventIf(parentRemoved, Events.AFTER_PARENT_REMOVED, {});
 	}
 
 }

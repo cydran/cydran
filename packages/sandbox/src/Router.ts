@@ -6,7 +6,7 @@
  * See the LICENSE file in the package root for details.
  */
 
-import { type Transmitter, To } from "@cydran/cydran";
+import { type Transmitter, ToContexts } from "@cydran/cydran";
 import Navigo from "navigo";
 
 interface Routes {
@@ -61,7 +61,7 @@ class Router {
 	}
 
 	private navigate(name: string): void {
-		this.transmitter.send(To.GLOBALLY, "navigation", "navigate", name);
+		this.transmitter.send(ToContexts.GLOBALLY, "navigation", "navigate", name);
 	}
 
 	public start(): void {

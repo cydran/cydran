@@ -45,6 +45,18 @@ class EachStateImpl implements EachState {
 		this.localScope = null;
 	}
 
+	public requestChildComponents(components: Nestable[]): void {
+		for (const key of Object.keys(this.map)) {
+			components.push(this.map[key]);
+		}
+
+		for (const utility of [this.first, this.last, this.empty]) {
+			if (utility) {
+				components.push(utility);
+			}
+		}
+	}
+
 	public requestDigestionSources(sources: DigestableSource[]): void {
 		for (const key of Object.keys(this.map)) {
 			const component: Nestable = this.map[key];

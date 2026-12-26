@@ -50,13 +50,17 @@ class ContextPathResolverImpl implements ContextPathResolver {
 	}
 
 	private resolveLocal(context: Context, path: string): Context {
-		const wasParent: boolean = PARENT_CONTEXT_PATH.test(path);
+		let result: Context = null;
 
-		if (wasParent) {
-			return context.getParent();
+		if (PARENT_CONTEXT_PATH.test(path)) {
+			result = context.getParent();
+		} else if (LOCAL_CONTEXT_PATH.test(path)) {
+			result = context;
 		} else {
-			return context.getChild(path);
+			result = context.getChild(path);
 		}
+
+		return result;
 	}
 
 	private resolveRelativePath(context: Context, path: string): Context {
@@ -88,7 +92,7 @@ class ContextPathResolverImpl implements ContextPathResolver {
 	private resolveLiteralPath(context: Context, path: string): Context {
 		const relativePath: string = path.substring(1);
 
-		return this.resolveRelativePath(context.getRoot(), relativePath);
+		return relativePath.length === 0 ? context.getRoot() : this.resolveRelativePath(context.getRoot(), relativePath);
 	}
 
 }

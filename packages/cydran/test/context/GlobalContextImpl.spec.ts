@@ -9,6 +9,8 @@
 import { afterEach, beforeEach, describe, expect, test } from "@jest/globals";
 import { assertNullGuarded } from "test/TestUtils";
 import GlobalContextImpl from "context/GlobalContextImpl";
+import Logger from "log/Logger";
+import DigestableSource from "behavior/DigestableSource";
 import { UnsupportedOperationError } from "error/Errors";
 
 const INV_ID: string = "Invalid /id!";
@@ -42,5 +44,26 @@ describe("GlobalContextImpl.promote()", () => {
 
 	test("invalid override id - fails with the id validation error first", () => {
 		assertNullGuarded("overrideId must be valid", () => specimen.promote("thing", INV_ID), "ValidationError");
+	});
+});
+
+describe("GlobalContextImpl digester loggers", () => {
+	function loggerOf(target: unknown): Logger {
+		return (target as { logger: Logger }).logger;
+	}
+
+	test("the digester logger is keyed digester and labeled Digester", () => {
+		const source: DigestableSource = {} as DigestableSource;
+		const logger: Logger = loggerOf(new GlobalContextImpl().getObject("cydranDigester", source, "0-0-1", "Sample", 100));
+
+		expect(logger.getKey()).toEqual("digester");
+		expect(logger.getLabel()).toEqual("Digester");
+	});
+
+	test("the segment digester logger is keyed segment-digester and labeled SegmentDigester", () => {
+		const logger: Logger = loggerOf(new GlobalContextImpl().getObject("cydranSegmentDigester"));
+
+		expect(logger.getKey()).toEqual("segment-digester");
+		expect(logger.getLabel()).toEqual("SegmentDigester");
 	});
 });

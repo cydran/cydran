@@ -14,10 +14,13 @@ import DigestableSource from "behavior/DigestableSource";
 import SimpleMap from "interface/SimpleMap";
 import { requireNotNull } from "util/Utils";
 import { DigestionActions } from "CydranConstants";
+import { DigestLoopError } from "error/Errors";
 
 class DigesterImpl implements Digester {
 
 	private logger: Logger;
+
+	private id: string;
 
 	private name: string;
 
@@ -37,6 +40,7 @@ class DigesterImpl implements Digester {
 	) {
 		this.stateProvider = requireNotNull(stateProvider, "stateProvider");
 		this.rootSource = requireNotNull(rootSource, "rootSource");
+		this.id = requireNotNull(id, "id");
 		this.name = requireNotNull(name, "name");
 		this.logger = requireNotNull(logger, "logger");
 		this.maxEvaluations = requireNotNull(maxEvaluations, "maxEvaluations");
@@ -67,6 +71,14 @@ class DigesterImpl implements Digester {
 			}
 
 			this.logger.trace("End digest loop");
+		}
+
+		if (pending) {
+			throw new DigestLoopError(
+				`Digest of ${this.name} (${this.id}) didn't settle after ${this.maxEvaluations} passes: the model kept changing. ` +
+					"Check for a watch that changes a value it watches. " +
+					"Raise cydran.digest.maxEvaluations only if the digest needs more passes."
+			);
 		}
 	}
 

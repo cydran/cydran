@@ -1,0 +1,50 @@
+name: Bug report
+description: Report something in Cydran that doesn't work as it should.
+type: Bug
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Fill in what you can; every field is optional. The [contributing guide](https://github.com/cydran/cydran/blob/master/CONTRIBUTING.md) describes how issues and pull requests are handled.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected to happen instead.
+  - type: input
+    id: version
+    attributes:
+      label: Cydran version
+      placeholder: "0.7.0"
+  - type: dropdown
+    id: loading
+    attributes:
+      label: How do you load Cydran?
+      description: "`import` and the `.mjs` file give you the ES module. `require`, AMD and a `<script>` tag give you the UMD build."
+      options:
+        - ES module
+        - UMD
+        - Not sure
+  - type: input
+    id: environment
+    attributes:
+      label: Where does it run?
+      description: The browser and its version, or the test setup.
+      placeholder: Chrome 131, or Jest with jsdom
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: How can we reproduce it?
+      description: The smallest component and template that show the problem.
+  - type: textarea
+    id: error
+    attributes:
+      label: Error message
+      description: Anything logged in the console, including the error's `name`.
+      render: text
+  - type: textarea
+    id: other
+    attributes:
+      label: Anything else?

@@ -20,6 +20,8 @@ import SeriesAttributes from "behavior/core/series/SeriesAttributes";
 import { validateValidSeriesName } from "validator/Validations";
 import { BoundsError, DuplicateComponentError } from "error/Errors";
 import { MessagePayload } from "CydranTypes";
+import ComponentContainer from "component/ComponentContainer";
+import ComponentTransitions from "component/ComponentTransitions";
 
 const TOP_COMMENT_TEXT: string = "SS";
 const BOTTOM_COMMENT_TEXT: string = "SE";
@@ -28,7 +30,10 @@ const DEFAULT_ATTRIBUTES: SeriesAttributes = {
 	name: null
 };
 
-class SeriesBehavior extends AbstractContainerBehavior<unknown, HTMLElement, SeriesAttributes> implements Series, Tellable {
+class SeriesBehavior
+	extends AbstractContainerBehavior<unknown, HTMLElement, SeriesAttributes>
+	implements Series, Tellable, ComponentContainer
+{
 
 	private components: Nestable[];
 
@@ -203,6 +208,12 @@ class SeriesBehavior extends AbstractContainerBehavior<unknown, HTMLElement, Ser
 		}
 	}
 
+	public requestChildComponents(components: Nestable[]): void {
+		for (const component of this.components) {
+			components.push(component);
+		}
+	}
+
 	public hasComponents(): boolean {
 		return this.components.length > 0;
 	}
@@ -220,6 +231,15 @@ class SeriesBehavior extends AbstractContainerBehavior<unknown, HTMLElement, Ser
 
 	public onMount(): void {
 		// Intentionally do nothing
+	}
+
+	public onRemount(): void {
+		// Components inserted while the holder was off the page were not mounted then
+		for (const component of this.components) {
+			if (!component.$c().isMounted()) {
+				component.$c().tell(ComponentTransitions.MOUNT);
+			}
+		}
 	}
 
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -250,7 +270,7 @@ class SeriesBehavior extends AbstractContainerBehavior<unknown, HTMLElement, Ser
 	private integrateComponent(component: Nestable): void {
 		if (isDefined(component)) {
 			this.getLogger().ifTrace(() => `Setting component ${component.$c().getId()}`);
-			component.$c().tell("setParentContext", this.getContext());
+			component.$c().tell("setParentContext", this.parent.getContext());
 		}
 
 		component.$c().tell("setParent", this.parent.getComponent());

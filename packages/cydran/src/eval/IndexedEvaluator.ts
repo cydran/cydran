@@ -22,6 +22,9 @@ class IndexedEvaluator<T> {
 
 	private code: string;
 
+	/** The compiled code, created on the first call and reused; null until then or while it fails to compile. */
+	private fn: (...args: unknown[]) => unknown;
+
 	private reducerFn: (input: ModelValue) => T;
 
 	private scope: ScopeImpl;
@@ -37,6 +40,7 @@ class IndexedEvaluator<T> {
 				return (${this.expression});
 			})(arguments[0], arguments[1], arguments[2], arguments[3]);
 		`;
+		this.fn = null;
 	}
 
 	public test(subject: unknown, index: number, values: (() => unknown)[]): T {
@@ -46,7 +50,11 @@ class IndexedEvaluator<T> {
 		const scopeFn: () => unknown = () => this.scope.getItemsCopy();
 
 		try {
-			value = Function(this.code).apply({}, [subjectFn, index, valueFn, scopeFn]);
+			if (this.fn === null) {
+				this.fn = Function(this.code) as (...args: unknown[]) => unknown;
+			}
+
+			value = this.fn.apply({}, [subjectFn, index, valueFn, scopeFn]) as T;
 		} catch (e) {
 			this.logger.ifError(
 				() =>

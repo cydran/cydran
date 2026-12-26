@@ -26,6 +26,7 @@ import AbstractContainerBehavior from "behavior/AbstractContainerBehavior";
 import DigestableSource from "behavior/DigestableSource";
 import { Context, Nestable } from "context/Context";
 import { MessagePayload } from "CydranTypes";
+import ComponentTransitions from "component/ComponentTransitions";
 
 const DEFAULT_ATTRIBUTES: RegionAttributes = {
 	lock: false,
@@ -117,6 +118,13 @@ class RegionBehavior extends AbstractContainerBehavior<unknown, HTMLElement, Reg
 		return this.component as N | null;
 	}
 
+	public onRemount(): void {
+		// A component set while the holder was off the page was not mounted then
+		if (isDefined(this.component) && !this.component.$c().isMounted()) {
+			this.component.$c().tell(ComponentTransitions.MOUNT);
+		}
+	}
+
 	public requestDigestionSources(sources: DigestableSource[]): void {
 		if (this.hasExpression() && isDefined(this.component)) {
 			sources.push(this.component.$c());
@@ -135,7 +143,7 @@ class RegionBehavior extends AbstractContainerBehavior<unknown, HTMLElement, Reg
 
 		if (isDefined(component)) {
 			this.getLogger().ifTrace(() => `Setting component ${component.$c().getId()}`);
-			component.$c().tell("setParentContext", this.getContext());
+			component.$c().tell("setParentContext", this.parent.getContext());
 		}
 
 		if (isDefined(this.component)) {

@@ -7,19 +7,12 @@ nbproject/
 .vscode/
 docs/
 .tm_properties
-.fusebox/
 .cache/*
-/build/
-.nyc_output/
 coverage/
 *.tgz
-_docpress
 .DS_Store
-build.log
 /.nx/*
 /lerna-debug.log
-/packages/build/bin/*
-sandbox.js
 .npmrc
 
 # Playwright

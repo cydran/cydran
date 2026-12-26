@@ -12,9 +12,10 @@ import { LevelStrategy } from "log/strategy/LevelStrategy";
 import { compositeArray, isDefined } from "util/Utils";
 import { LogArgument } from "CydranTypes";
 
-const withStack = (...moreArgs: LogArgument[]): Error | undefined => {
-	const wkps: LogArgument[] = moreArgs.length > 0 ? [...moreArgs] : [];
-	const forStackOut: Error | null = wkps.length > 0 && wkps[wkps.length] instanceof Error ? (wkps[wkps.length] as Error) : null;
+// Returns the last value when it is an Error, so it can be passed to the appenders as their error argument; null otherwise.
+const withStack = (values: LogArgument[]): Error | null => {
+	const last: LogArgument = values.length > 0 ? values[values.length - 1] : null;
+	const forStackOut: Error | null = last instanceof Error ? last : null;
 	return forStackOut;
 };
 
@@ -25,6 +26,32 @@ const resolvemsgBase = (primaryMsgFn: () => string, logLabel: string, appender: 
 		appender.error(logLabel, "issue resolving log msg:", ex);
 		return "";
 	}
+};
+
+// Turns a logged value into the text that replaces its placeholder. It never throws: an object that JSON can't
+// handle (a cycle, a BigInt, a throwing toJSON or getter) falls back to String(), then to Object.prototype.toString().
+const toLogText = (value: LogArgument): string => {
+	let text: string | undefined = undefined;
+
+	if (typeof value == JSType.OBJ) {
+		try {
+			text = JSON.stringify(value);
+		} catch {
+			text = undefined;
+		}
+	} else {
+		text = String(value);
+	}
+
+	if (typeof text != JSType.STR) {
+		try {
+			text = String(value);
+		} catch {
+			text = Object.prototype.toString.call(value);
+		}
+	}
+
+	return text as string;
 };
 
 type LogParts = { e2send: Error | null; msg2Log: string; wkArgs: LogArgument[] };
@@ -145,8 +172,7 @@ export abstract class AbstractLevelStrategy implements LevelStrategy {
 		const vals: string[] = [];
 
 		for (const v of wkargs) {
-			const wkv: string = typeof v == JSType.OBJ ? JSON.stringify(v) : v.toString();
-			vals.push(wkv);
+			vals.push(toLogText(v));
 		}
 
 		const result = {

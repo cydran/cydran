@@ -85,4 +85,46 @@ describe("ContextPathResolverImpl", () => {
 	test("resolve - Child path from root with invalid trailing slash", () => {
 		expect(() => specimen.resolve(rootContext, "foo/bar/../bar/../bar/../../")).toThrow();
 	});
+	describe("paths from the root context", () => {
+		test.each([
+			["/", "root"],
+			["/foo", "child"],
+			["/foo/bar", "grandchild"],
+			["/foo/bar/baz", "great-grandchild"],
+			["/.", "root"],
+			["/..", "root"],
+			["/foo/.", "child"],
+			["/foo/bar/..", "child"]
+		])("%s resolves to the %s context, from the great-grandchild context", (path: string, expected: string) => {
+			const greatGrandChildContext: Context = grandChildContext.addChild("baz");
+			const contexts: Record<string, Context> = {
+				root: rootContext,
+				child: childContext,
+				grandchild: grandChildContext,
+				"great-grandchild": greatGrandChildContext
+			};
+			const result: Context = specimen.resolve(greatGrandChildContext, path);
+			expect(result).toBe(contexts[expected]);
+		});
+
+		test("a missing child of the root context is an unknown path", () => {
+			expect(() => specimen.resolve(grandChildContext, "/nosuch")).toThrow("Unknown path: /nosuch");
+		});
+
+		test.each(["//", "/foo/", "/1foo", "/foo//bar"])("%s is an invalid path", (path: string) => {
+			expect(() => specimen.resolve(grandChildContext, path)).toThrow("Invalid path: " + path);
+		});
+	});
+
+	describe("a trailing dot", () => {
+		test("a relative path ending in a dot resolves to the context reached", () => {
+			const result: Context = specimen.resolve(rootContext, "foo/.");
+			expect(result).toBe(childContext);
+		});
+
+		test("a longer relative path ending in a dot resolves to the context reached", () => {
+			const result: Context = specimen.resolve(rootContext, "foo/bar/.");
+			expect(result).toBe(grandChildContext);
+		});
+	});
 });

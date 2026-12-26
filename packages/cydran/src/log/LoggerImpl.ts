@@ -11,7 +11,7 @@ import Logger from "log/Logger";
 import { Appender } from "log/appender/Appender";
 import AdvancedMap from "pattern/AdvancedMap";
 import AdvancedMapImpl from "pattern/AdvancedMapImpl";
-import { Properties } from "properties/Property";
+import PropertyFallbackAccess from "properties/PropertyFallbackAccess";
 import { isDefined, requireNotNull } from "util/Utils";
 import TraceLevelStrategyImpl from "log/strategy/TraceLevelStrategyImpl";
 import DebugLevelStrategyImpl from "log/strategy/DebugLevelStrategyImpl";
@@ -43,7 +43,7 @@ class LoggerImpl implements Logger {
 
 	private label: string;
 
-	private properties: Properties;
+	private propertyAccess: PropertyFallbackAccess;
 
 	private appenders: Appender[];
 
@@ -51,21 +51,20 @@ class LoggerImpl implements Logger {
 
 	private allowSuppression: boolean;
 
-	constructor(context: Context, key: string, label: string) {
+	constructor(context: Context, key: string, label: string, propertyAccess: PropertyFallbackAccess) {
 		this.context = requireNotNull(context, "context");
 		this.key = requireNotNull(key, "key");
 		this.label = label ?? this.key;
-		requireNotNull(context, "context");
-		this.properties = context.getProperties();
+		this.propertyAccess = requireNotNull(propertyAccess, "propertyAccess");
 		this.allowSuppression = false;
 		const contextNameSegment = context.isRoot() ? "" : "." + context.getFullName();
 		const propertyPrefix: string = LOGGER_NAME_PREFIX + contextNameSegment + "." + this.key + ".";
 
 		this.initObservation(
 			propertyPrefix,
-			"allowSupressDefaultAppender",
-			this.updateAllowSupressDefaultAppender,
-			"onAllowSupressDefaultAppenderChange"
+			"allow-suppress-default-appender",
+			this.updateAllowSuppressDefaultAppender,
+			"onAllowSuppressDefaultAppenderChange"
 		);
 		this.initObservation(propertyPrefix, "appenders", this.updateAppenders, "onAppendersChange");
 		this.initObservation(propertyPrefix, "level", this.updateStrategy, "onLevelChange");
@@ -157,8 +156,8 @@ class LoggerImpl implements Logger {
 
 	private initObservation<T>(prefix: string, key: string, updateMethod: (value: T) => void, callbackName: string): void {
 		const preferred: string = prefix + key;
-		this.properties.addFallbackObserver(this, callbackName, preferred, "cydran.logging");
-		const value: T = this.properties.getWithFallback(preferred) as T;
+		this.propertyAccess.subscribe(this, callbackName, preferred, "cydran.logging");
+		const value: T = this.propertyAccess.get<T>(preferred);
 		updateMethod.call(this, value);
 	}
 
@@ -190,16 +189,16 @@ class LoggerImpl implements Logger {
 		this.ifDebug(() => `Appenders set to: ${value}`);
 	}
 
-	private onAllowSupressDefaultAppenderChange(key: string, value: boolean): void {
+	private onAllowSuppressDefaultAppenderChange(key: string, value: boolean): void {
 		if (!isDefined(value)) {
 			return;
 		}
 
-		this.updateAllowSupressDefaultAppender(value);
-		this.ifDebug(() => `AllowSupressDefaultAppender set to: ${value}`);
+		this.updateAllowSuppressDefaultAppender(value);
+		this.ifDebug(() => `allow-suppress-default-appender set to: ${value}`);
 	}
 
-	private updateAllowSupressDefaultAppender(allowSuppression: boolean): void {
+	private updateAllowSuppressDefaultAppender(allowSuppression: boolean): void {
 		this.allowSuppression = allowSuppression;
 	}
 

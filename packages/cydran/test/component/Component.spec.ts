@@ -13,7 +13,7 @@ import ScopeImpl from "scope/ScopeImpl";
 import ComponentOptions from "component/ComponentOptions";
 import GlobalContextImpl from "context/GlobalContextImpl";
 import { describe, test, expect } from "@jest/globals";
-import { To } from "CydranConstants";
+import { ToContexts } from "CydranConstants";
 import { InvalidTypeError, UnknownMethodError } from "error/Errors";
 
 const context: Context = new GlobalContextImpl();
@@ -247,19 +247,19 @@ describe("Component", () => {
 
 	test("Component - send() - null channelName", () => {
 		assertNullGuarded("channelName", () =>
-			new TestComponent().$c().send("messageName", "payload").onChannel(null).withPropagation(To.CONTEXT));
+			new TestComponent().$c().send("messageName", "payload").onChannel(null).toContexts(ToContexts.CONTEXT));
 	});
 
 	test("Component - send() - null messageName", () => {
 		assertNullGuarded("messageName", () =>
-			new TestComponent().$c().send(null, "payload").onChannel("channelName").withPropagation(To.CONTEXT));
+			new TestComponent().$c().send(null, "payload").onChannel("channelName").toContexts(ToContexts.CONTEXT));
 	});
 
 	test("Component - broadcast() - null payload", () => {
 		assertNoErrorThrown(() => {
 			const component = new TestComponent();
 			component.setContext(new GlobalContextImpl().createChild());
-			component.$c().send("messageName", null).onChannel("channelName").withPropagation(To.CONTEXT);
+			component.$c().send("messageName", null).onChannel("channelName").toContexts(ToContexts.CONTEXT);
 		});
 	});
 
@@ -267,25 +267,25 @@ describe("Component", () => {
 		assertNoErrorThrown(() => {
 			const component = new TestComponent();
 			component.setContext(new GlobalContextImpl().createChild());
-			component.$c().send("messageName").onChannel("channelName").withPropagation(To.CONTEXT);
+			component.$c().send("messageName").onChannel("channelName").toContexts(ToContexts.CONTEXT);
 		});
 	});
 
 	test("Component - send globally - null channelName", () => {
 		assertNullGuarded("channelName", () =>
-			new TestComponent().$c().send("messageName", "payload").onChannel(null).withPropagation(To.GLOBALLY));
+			new TestComponent().$c().send("messageName", "payload").onChannel(null).toContexts(ToContexts.GLOBALLY));
 	});
 
 	test("Component - send globally - null messageName", () => {
 		assertNullGuarded("messageName", () =>
-			new TestComponent().$c().send(null, "payload").onChannel("channelName").withPropagation(To.GLOBALLY));
+			new TestComponent().$c().send(null, "payload").onChannel("channelName").toContexts(ToContexts.GLOBALLY));
 	});
 
 	test("Component - send globally - null payload", () => {
 		assertNoErrorThrown(() => {
 			const component = new TestComponent();
 			component.setContext(new GlobalContextImpl().createChild());
-			component.$c().send("messageName", null).onChannel("channelName").withPropagation(To.GLOBALLY);
+			component.$c().send("messageName", null).onChannel("channelName").toContexts(ToContexts.GLOBALLY);
 		});
 	});
 
@@ -293,7 +293,7 @@ describe("Component", () => {
 		assertNoErrorThrown(() => {
 			const component = new TestComponent();
 			component.setContext(new GlobalContextImpl().createChild());
-			component.$c().send("messageName").onChannel("channelName").withPropagation(To.GLOBALLY);
+			component.$c().send("messageName").onChannel("channelName").toContexts(ToContexts.GLOBALLY);
 		});
 	});
 

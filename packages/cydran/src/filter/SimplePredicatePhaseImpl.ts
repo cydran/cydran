@@ -8,6 +8,7 @@
 
 import Phase from "filter/Phase";
 import AbstractPhaseImpl from "filter/AbstractPhaseImpl";
+import Watchable from "interface/ables/Watchable";
 import { requireNotNull } from "util/Utils";
 import { ListItem } from "CydranTypes";
 
@@ -15,8 +16,8 @@ class SimplePredicatePhaseImpl extends AbstractPhaseImpl {
 
 	private predicate: (index: number, value: ListItem) => boolean;
 
-	constructor(previous: Phase, predicate: (index: number, value: ListItem) => boolean) {
-		super(`SimplePredicate`, previous);
+	constructor(previous: Phase, predicate: (index: number, value: ListItem) => boolean, watchable: Watchable) {
+		super("simple-predicate", "SimplePredicate", previous, watchable);
 		this.predicate = requireNotNull(predicate, "predicate");
 	}
 
