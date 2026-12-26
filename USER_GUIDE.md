@@ -1648,7 +1648,7 @@ The builder's methods, one for each argument:
 | `withProvider(path)` | A function that looks up `path` each time it is called |
 | `withLogger(key, label?)` | A [logger](#logging) |
 | `withTransmitter()` | A `Transmitter` ([Messaging](#services-and-other-non-cydran-objects)) |
-| `withReceiver()` | A `Receiver`; planned, not implemented yet ([Messaging](#services-and-other-non-cydran-objects)) |
+| `withReceiver()` | A `Receiver` that subscribes the object's methods to messages ([Messaging](#services-and-other-non-cydran-objects)) |
 | `withContext()` | The context the object is created in |
 | `withProperty(key)` | A [property](#properties)'s value |
 | `withPropertyProvider(key)` | A function returning the property's current value |
@@ -2582,9 +2582,79 @@ function rootCapability(context: Context): void {
 
 </details>
 
-The `withReceiver()` method is meant to give a service the receiving side, a `Receiver`. It is planned and not
-implemented yet: in 0.7.0 the injected receiver looks method names up on the context instead of the service, so its
-`invoke("methodName")` throws an `UnknownMethodError`.
+The `argumentsBuilder().withReceiver()` method gives a service the receiving side, a `Receiver`. Its
+`on(name).forChannel(channel).invoke("methodName")` subscribes a method of the service, as `$c().onMessage(...)` does for
+a component, and the service gets the messages sent to the context it is created in:
+
+<details>
+<summary>JavaScript</summary>
+
+```javascript
+import { argumentsBuilder } from "@cydran/cydran";
+
+class CartTotals {
+  constructor(receiver) {
+    this.receiver = receiver;
+    this.total = 0;
+    this.receiver.on("added").forChannel("cart").invoke("onAdded");
+  }
+
+  onAdded(payload) {
+    this.total += payload.quantity;
+  }
+}
+
+function rootCapability(context) {
+  context.registerSingleton("cartTotals", CartTotals, argumentsBuilder().withReceiver().build());
+}
+```
+
+</details>
+<details>
+<summary>TypeScript</summary>
+
+```typescript
+import { argumentsBuilder } from "@cydran/cydran";
+import type { Context, Receiver } from "@cydran/cydran";
+
+interface Added {
+  quantity: number;
+}
+
+class CartTotals {
+  private receiver: Receiver;
+
+  private total: number;
+
+  constructor(receiver: Receiver) {
+    this.receiver = receiver;
+    this.total = 0;
+    this.receiver.on("added").forChannel("cart").invoke("onAdded");
+  }
+
+  public onAdded(payload: Added): void {
+    this.total += payload.quantity;
+  }
+
+  public getTotal(): number {
+    return this.total;
+  }
+}
+
+function rootCapability(context: Context): void {
+  context.registerSingleton("cartTotals", CartTotals, argumentsBuilder().withReceiver().build());
+}
+```
+
+</details>
+
+A subscription made in the constructor is held until the service has been created, because only then does the receiver
+know which object to call. The method name is checked at that point, so a name the service doesn't have makes the
+`getObject()` call that creates it throw an `UnknownMethodError`. Later subscriptions are checked when they are made.
+
+Keep the receiver in a field, as the example does. Cydran holds the receiver weakly, like every other
+[callback registration](#callbacks-and-memory), so a receiver that nothing keeps can be garbage-collected
+and its subscriptions with it.
 
 ### Component events
 
@@ -3627,11 +3697,6 @@ The `$c()` method returns a component's access to Cydran. These are its methods:
 | `getParent()` | The component that contains it |
 | `isMounted()`, `isConnected()` | Whether it is mounted, and whether its element is in the document |
 | `tell(name, payload?)` | Used by Cydran internally; not for apps |
-
-### Planned features
-
-The `withReceiver()` method, which would give a service the receiving side of messaging, is planned; see
-[Services and other non-Cydran objects](#services-and-other-non-cydran-objects).
 
 ### Enums
 
