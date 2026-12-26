@@ -3644,6 +3644,9 @@ From 0.6.x:
 - Cydran's messages (`Events`) now go on their own channel, `"cydran"`, named by the new `CYDRAN_CHANNEL` export. A
   subscription without a channel no longer receives them; add the channel, as in
   `$c().onMessage(Events.AFTER_CHILD_ADDED).forChannel(CYDRAN_CHANNEL).invoke("onChildAdded")`.
+- `c-model` on an input or a textarea no longer dispatches a `modelChanged` DOM event on its element. The event was
+  never documented; code that listened for it with `addEventListener()` can watch the model with
+  `$c().onExpressionValueChange(...)` instead.
 
 From earlier versions:
 

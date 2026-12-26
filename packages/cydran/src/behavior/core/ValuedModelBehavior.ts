@@ -80,7 +80,6 @@ class ValuedModelBehavior extends AbstractInputModelBehavior {
 
 	protected onChange(previous: unknown, current: unknown): void {
 		this.valueMutator(this.getEl(), current);
-		this.notify("modelChanged", current);
 	}
 
 }
