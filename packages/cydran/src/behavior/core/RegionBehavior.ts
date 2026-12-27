@@ -122,8 +122,15 @@ class RegionBehavior
 		return this.component as N | null;
 	}
 
+	public onUnmount(): void {
+		// The component held here leaves the page with its holder
+		if (isDefined(this.component) && this.component.$c().isMounted()) {
+			this.component.$c().tell(ComponentTransitions.UNMOUNT);
+		}
+	}
+
 	public onRemount(): void {
-		// A component set while the holder was off the page was not mounted then
+		// The component was unmounted with the holder, or set while the holder was off the page
 		if (isDefined(this.component) && !this.component.$c().isMounted()) {
 			this.component.$c().tell(ComponentTransitions.MOUNT);
 		}
