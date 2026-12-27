@@ -37,6 +37,7 @@ import Initializers from "context/Initializers";
 import InitializersImpl from "context/InitializersImpl";
 import { MutableProperties } from "properties/Property";
 import AnonymousParentNestable from "stage/AnonymousParentNestable";
+import GlobalContextHolder from "context/GlobalContextHolder";
 import { CallBackThisObject } from "CydranTypes";
 
 class StageInternalsImpl implements StageInternals {
@@ -190,6 +191,7 @@ class StageInternalsImpl implements StageInternals {
 	public onDisposing(): void {
 		this.getContext().getRoot().send(ToContexts.GLOBALLY, CYDRAN_CHANNEL, Events.CYDRAN_PREAPP_DISPOSAL);
 		this.root.$c().tell(ComponentTransitions.UNMOUNT);
+		GlobalContextHolder.getContext().removeRootChild(this.getContext());
 	}
 
 	public onDisposed(): void {

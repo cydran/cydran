@@ -15,7 +15,10 @@ import { ScopeItem } from "CydranTypes";
 
 class ScopeImpl implements Scope {
 
-	private children: ScopeImpl[];
+	// Held weakly, so a child scope (and the component behind it) can be collected once nothing else refers to it
+	private children: WeakRef<ScopeImpl>[];
+
+	private prunedLength: number;
 
 	private localItems: SimpleMap<ScopeItem>;
 
@@ -29,6 +32,7 @@ class ScopeImpl implements Scope {
 
 	constructor() {
 		this.children = [];
+		this.prunedLength = 0;
 		this.localItems = {};
 		this.items = {};
 		this.parent = null;
@@ -59,16 +63,22 @@ class ScopeImpl implements Scope {
 
 	public addChild(child: ScopeImpl): void {
 		if (child) {
-			this.children.push(child);
+			this.children.push(new WeakRef(child));
+
+			// Pruning only when the list has doubled keeps the cost per child constant on average
+			if (this.children.length > 2 * this.prunedLength) {
+				this.prune();
+			}
 		}
 	}
 
 	public removeChild(child: ScopeImpl): void {
-		const index: number = this.children.indexOf(child);
+		this.children = this.children.filter((ref: WeakRef<ScopeImpl>) => {
+			const current: ScopeImpl | undefined = ref.deref();
 
-		if (index >= 0) {
-			this.children.splice(index, 1);
-		}
+			return isDefined(current) && current !== child;
+		});
+		this.prunedLength = this.children.length;
 	}
 
 	public getItems(): SimpleMap<ScopeItem> {
@@ -137,9 +147,20 @@ class ScopeImpl implements Scope {
 	}
 
 	private refreshChildren(): void {
-		for (const child of this.children) {
-			child.refresh();
+		this.prune();
+
+		for (const ref of this.children) {
+			const child: ScopeImpl | undefined = ref.deref();
+
+			if (isDefined(child)) {
+				child.refresh();
+			}
 		}
+	}
+
+	private prune(): void {
+		this.children = this.children.filter((ref: WeakRef<ScopeImpl>) => isDefined(ref.deref()));
+		this.prunedLength = this.children.length;
 	}
 
 }

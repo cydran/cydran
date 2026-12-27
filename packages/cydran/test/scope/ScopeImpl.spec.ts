@@ -6,6 +6,7 @@
  * See the LICENSE file in the package root for details.
  */
 
+import gc from "expose-gc/function";
 import ScopeImpl from "scope/ScopeImpl";
 import { describe, test, expect, jest } from "@jest/globals";
 
@@ -215,5 +216,81 @@ describe("ScopeImpl", () => {
 		expect(thrown).not.toBeNull();
 		expect(thrown.name).toEqual("NullValueError");
 		expect(thrown.message).toEqual("name shall not be null");
+	});
+});
+
+describe("ScopeImpl children", () => {
+	// A WeakRef read in the current job keeps its target alive until the job ends, so yield before each collection
+	async function collect(): Promise<void> {
+		for (let i = 0; i < 3; i++) {
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			gc();
+		}
+	}
+
+	function childCount(scope: ScopeImpl): number {
+		return (scope as unknown as { children: unknown[] }).children.length;
+	}
+
+	function addDroppedChild(parent: ScopeImpl): void {
+		const child: ScopeImpl = new ScopeImpl();
+		child.setParent(parent);
+	}
+
+	test("a child that nothing refers to is dropped", async () => {
+		const parent: ScopeImpl = new ScopeImpl();
+		addDroppedChild(parent);
+		expect(childCount(parent)).toEqual(1);
+
+		await collect();
+		parent.add("alpha", "One");
+
+		expect(childCount(parent)).toEqual(0);
+	});
+
+	test("a child that is kept still gets the parent's items", async () => {
+		const parent: ScopeImpl = new ScopeImpl();
+		const kept: ScopeImpl = new ScopeImpl();
+		kept.setParent(parent);
+
+		for (let i = 0; i < 10; i++) {
+			addDroppedChild(parent);
+		}
+
+		await collect();
+		parent.add("alpha", "One");
+
+		expect(childCount(parent)).toEqual(1);
+		expect(kept.getItems()["alpha"]).toEqual("One");
+	});
+
+	test("children that are dropped are pruned as new ones are added", async () => {
+		const parent: ScopeImpl = new ScopeImpl();
+
+		for (let i = 0; i < 100; i++) {
+			addDroppedChild(parent);
+		}
+
+		await collect();
+
+		for (let i = 0; i < 100; i++) {
+			addDroppedChild(parent);
+		}
+
+		expect(childCount(parent)).toBeLessThanOrEqual(100);
+	});
+
+	test("a child that moves to another parent stops getting the old parent's items", () => {
+		const parent0: ScopeImpl = new ScopeImpl();
+		const parent1: ScopeImpl = new ScopeImpl();
+		const child: ScopeImpl = new ScopeImpl();
+		child.setParent(parent0);
+		child.setParent(parent1);
+
+		parent0.add("alpha", "One");
+
+		expect(childCount(parent0)).toEqual(0);
+		expect(childCount(parent1)).toEqual(1);
+		expect(child.getItems()["alpha"]).toBeUndefined();
 	});
 });
