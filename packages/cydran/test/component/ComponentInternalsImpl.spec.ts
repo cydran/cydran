@@ -7,9 +7,10 @@
  */
 
 import { assertNullGuarded } from "test/TestUtils";
-import { Context } from "context/Context";
+import { Context, Nestable } from "context/Context";
 import Component from "component/Component";
 import ComponentInternalsImpl from "component/ComponentInternalsImpl";
+import ComponentHolder from "component/ComponentHolder";
 import InternalComponentOptions from "component/InternalComponentOptions";
 import DomUtils from "dom/DomUtils";
 import { IllegalArgumentError, NullValueError } from "error/Errors";
@@ -690,5 +691,84 @@ describe("ComponentInternalsImpl mount digest", () => {
 		stage.setComponent(component);
 
 		expect(document.querySelector("#app p").textContent).toEqual("mounted");
+	});
+});
+
+describe("ComponentInternalsImpl holder", () => {
+	interface RecordingHolder extends ComponentHolder {
+
+		calls: string[];
+
+	}
+
+	function createHolder(name: string): RecordingHolder {
+		const calls: string[] = [];
+
+		return {
+			calls: calls,
+			guardRemoval: (component: Nestable) => {
+				calls.push(`${name}:guard:${component === testComponent}`);
+			},
+			removeHeld: (component: Nestable) => {
+				calls.push(`${name}:remove:${component === testComponent}`);
+			}
+		};
+	}
+
+	let specimen: ComponentInternalsImpl;
+
+	beforeEach(() => {
+		specimen = new ComponentInternalsImpl(testComponent, template, {});
+	});
+
+	test("guardMove and leaveHolder do nothing without a holder", () => {
+		const target: RecordingHolder = createHolder("target");
+
+		expect(() => specimen.tell("guardMove", target)).not.toThrow();
+		expect(() => specimen.tell("leaveHolder", target)).not.toThrow();
+		expect(target.calls).toEqual([]);
+	});
+
+	test("guardMove and leaveHolder ask the recorded holder about its component", () => {
+		const holder: RecordingHolder = createHolder("holder");
+		const target: RecordingHolder = createHolder("target");
+		specimen.tell("setHolder", holder);
+		specimen.tell("guardMove", target);
+		specimen.tell("leaveHolder", target);
+
+		expect(holder.calls).toEqual(["holder:guard:true", "holder:remove:true"]);
+		expect(target.calls).toEqual([]);
+	});
+
+	test("guardMove and leaveHolder do nothing when the target is the recorded holder", () => {
+		const holder: RecordingHolder = createHolder("holder");
+		specimen.tell("setHolder", holder);
+		specimen.tell("guardMove", holder);
+		specimen.tell("leaveHolder", holder);
+
+		expect(holder.calls).toEqual([]);
+	});
+
+	test("setHolder with null forgets the holder", () => {
+		const holder: RecordingHolder = createHolder("holder");
+		specimen.tell("setHolder", holder);
+		specimen.tell("setHolder", null);
+		specimen.tell("leaveHolder", createHolder("target"));
+
+		expect(holder.calls).toEqual([]);
+	});
+
+	test("an error from guardRemoval reaches the caller", () => {
+		const holder: ComponentHolder = {
+			guardRemoval: () => {
+				throw new Error("locked");
+			},
+			removeHeld: () => {
+				// Not reached
+			}
+		};
+		specimen.tell("setHolder", holder);
+
+		expect(() => specimen.tell("guardMove", createHolder("target"))).toThrow("locked");
 	});
 });
