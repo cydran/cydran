@@ -239,8 +239,17 @@ class SeriesBehavior
 		// Intentionally do nothing
 	}
 
+	public onUnmount(): void {
+		// The components held here leave the page with their holder
+		for (const component of this.components) {
+			if (component.$c().isMounted()) {
+				component.$c().tell(ComponentTransitions.UNMOUNT);
+			}
+		}
+	}
+
 	public onRemount(): void {
-		// Components inserted while the holder was off the page were not mounted then
+		// Each component was unmounted with the holder, or inserted while the holder was off the page
 		for (const component of this.components) {
 			if (!component.$c().isMounted()) {
 				component.$c().tell(ComponentTransitions.MOUNT);

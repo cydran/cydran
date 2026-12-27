@@ -1353,6 +1353,13 @@ stateDiagram-v2
 - The `onRemount()` method runs each time it is placed again. Moving a component from one region or series to another,
   even within the same component, runs `onUnmount()` and then `onRemount()`.
 
+The components inside a component, in its regions, series and `c-each` lists at any depth, leave the page with it. When
+it is removed, it gets `onUnmount()` first and then each component inside it, from the top down, so a component's
+`onUnmount()` still finds its children mounted. When it is placed again, the components inside it get `onRemount()`
+first, from the bottom up, and the component itself last, so its `onRemount()` finds them mounted again. Releasing the
+stage with `$release()`, which Cydran also does when the page unloads, removes the whole app in the same way, so every
+mounted component's `onUnmount()` runs. Hiding an element with `c-if` doesn't remove the components inside it.
+
 There is no `onInit()` and no hook for being discarded. Set fields up in the constructor; do work that needs the
 component's regions, elements or properties in `onMount()`. While a component is unmounted its intervals stop and its
 view isn't updated.
@@ -1490,7 +1497,7 @@ create("#app", {})
 - The `before()` and `after()` methods return [series](#regions-and-series) shown before and after the stage's
   component, such as a header and footer.
 - The `getContext()` method returns the root context, `isStarted()` tells whether `start()` ran, and `$release()` shuts
-  the app down.
+  the app down, running every mounted component's `onUnmount()` ([lifecycle](#lifecycle)).
 
 <details>
 <summary>JavaScript</summary>

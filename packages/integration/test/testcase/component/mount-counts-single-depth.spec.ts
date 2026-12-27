@@ -100,8 +100,8 @@ describe("Component child lifecycle - Mount, Unmount and Remount - Parent/Child"
 		stage.setComponent(null);
 
 		expectCounts(parent, 0, 1, 0);
-		expectCounts(leftChild, 0, 0, 0);
-		expectCounts(rightChild, 0, 0, 0);
+		expectCounts(leftChild, 0, 1, 0);
+		expectCounts(rightChild, 0, 1, 0);
 
 		parent.reset();
 		leftChild.reset();
@@ -110,8 +110,8 @@ describe("Component child lifecycle - Mount, Unmount and Remount - Parent/Child"
 		stage.setComponent(parent);
 
 		expectCounts(parent, 0, 0, 1);
-		expectCounts(leftChild, 0, 0, 0);
-		expectCounts(rightChild, 0, 0, 0);
+		expectCounts(leftChild, 0, 0, 1);
+		expectCounts(rightChild, 0, 0, 1);
 
 		parent.reset();
 		leftChild.reset();
@@ -120,8 +120,8 @@ describe("Component child lifecycle - Mount, Unmount and Remount - Parent/Child"
 		stage.setComponent(null);
 
 		expectCounts(parent, 0, 1, 0);
-		expectCounts(leftChild, 0, 0, 0);
-		expectCounts(rightChild, 0, 0, 0);
+		expectCounts(leftChild, 0, 1, 0);
+		expectCounts(rightChild, 0, 1, 0);
 
 		parent.reset();
 		leftChild.reset();
@@ -130,7 +130,7 @@ describe("Component child lifecycle - Mount, Unmount and Remount - Parent/Child"
 		stage.setComponent(parent);
 
 		expectCounts(parent, 0, 0, 1);
-		expectCounts(leftChild, 0, 0, 0);
-		expectCounts(rightChild, 0, 0, 0);
+		expectCounts(leftChild, 0, 0, 1);
+		expectCounts(rightChild, 0, 0, 1);
 	});
 });
