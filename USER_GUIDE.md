@@ -1194,7 +1194,7 @@ written as the `c-each` attribute or the `<c-each>` element, which hold one comp
 | `name` | The name used to reach the region from code. A region without one can't be reached. |
 | `value` | An expression whose value the region's component gets by calling `v()` (or `$c().getValue()`) |
 | `path` | The id of, or a [path](#paths) to, a component [registered](#contexts-and-dependency-injection) in a context, placed in the region when it is mounted |
-| `lock` | Once the region holds a component, replacing or removing it throws a `LockedRegionError` |
+| `lock` | Once the region holds a component, replacing it, removing it or moving it elsewhere throws a `LockedRegionError` |
 
 A region with a `path` and no `name` is locked.
 
@@ -1260,7 +1260,9 @@ class Page extends Component {
 
 </details>
 
-A component is in one region at a time. Putting it in another region moves it.
+A component is in one region or series at a time. Putting it in another region or a series moves it, and the region it
+left is empty afterwards. A component in a locked region can't be moved: that throws a `LockedRegionError`, and nothing
+changes.
 
 A region with a `value` links the two components: a digest of one includes the expressions of the other.
 
@@ -1279,7 +1281,8 @@ whose methods change it:
 | `contains(component)`, `hasComponents()`, `isEmpty()` | Inspect the series |
 
 An index outside the series throws a `BoundsError`, and adding a component the series already holds throws a
-`DuplicateComponentError`.
+`DuplicateComponentError`. Adding a component that another series or a region holds moves it: it leaves the other one
+first.
 
 <details>
 <summary>JavaScript</summary>
@@ -1347,8 +1350,8 @@ stateDiagram-v2
 - The `onMount()` method runs when the component is first placed on the [stage](#the-stage) (the app's root), in a
   region, in a series or in a `c-each` list (attribute or element). Its template's bindings are set up just before it.
 - The `onUnmount()` method runs when it is removed.
-- The `onRemount()` method runs each time it is placed again. Moving a component from one region to another runs
-  `onUnmount()` and then `onRemount()`.
+- The `onRemount()` method runs each time it is placed again. Moving a component from one region or series to another,
+  even within the same component, runs `onUnmount()` and then `onRemount()`.
 
 There is no `onInit()` and no hook for being discarded. Set fields up in the constructor; do work that needs the
 component's regions, elements or properties in `onMount()`. While a component is unmounted its intervals stop and its
@@ -3199,7 +3202,7 @@ exported, so check `error.name` rather than using `instanceof`. The ones an app 
 | `ComponentReadinessError` | `regions()`, `forSeries()`, `forElement()`, `forForm()`, `forForms()` or `properties()` is called before the component's first mount ([Lifecycle](#lifecycle)) |
 | `UnknownMethodError` | A subscription names a method the object doesn't have |
 | `UnknownRegionError` | `regions().set()` names a region the template doesn't declare |
-| `LockedRegionError` | A locked region's component is replaced or removed |
+| `LockedRegionError` | A locked region's component is replaced, removed or moved elsewhere |
 | `UnknownElementError` | `forElement()`, `forForm()` or `forSeries()` names nothing in the template |
 | `BoundsError` | A series index is out of range |
 | `DuplicateComponentError` | A component is added to a series that already holds it |

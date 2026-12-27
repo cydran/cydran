@@ -41,6 +41,7 @@ import StringRendererImpl from "component/renderer/StringRendererImpl";
 import Tellable from "interface/ables/Tellable";
 import stateMachineBuilder from "machine/StateMachineBuilder";
 import ComponentInternals from "component/ComponentInternals";
+import ComponentHolder from "component/ComponentHolder";
 import {
 	Events,
 	TagNames,
@@ -128,6 +129,8 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 
 	private parent: Nestable;
 
+	private holder: ComponentHolder | null;
+
 	private receiver: ReceiverImpl;
 
 	private scope: ScopeImpl;
@@ -202,6 +205,7 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		this.options = options;
 		this.itemFn = () => this.getData();
 		this.machineState = COMPONENT_MACHINE.create(this);
+		this.holder = null;
 	}
 
 	public getStyles(): string {
@@ -455,6 +459,18 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 
 			case "setItemFn":
 				this.setItemFn(payload as () => unknown);
+				break;
+
+			case "setHolder":
+				this.holder = payload as ComponentHolder | null;
+				break;
+
+			case "guardMove":
+				this.guardMove(payload as ComponentHolder);
+				break;
+
+			case "leaveHolder":
+				this.leaveHolder(payload as ComponentHolder);
 				break;
 
 			case DigestionActions.REQUEST_DIGESTION_SOURCES:
@@ -989,6 +1005,18 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 
 	public setContext(context: Context): void {
 		this.context = context;
+	}
+
+	private guardMove(target: ComponentHolder): void {
+		if (isDefined(this.holder) && this.holder !== target) {
+			this.holder.guardRemoval(this.component);
+		}
+	}
+
+	private leaveHolder(target: ComponentHolder): void {
+		if (isDefined(this.holder) && this.holder !== target) {
+			this.holder.removeHeld(this.component);
+		}
 	}
 
 	private setParentContext(parentContext: Context): void {

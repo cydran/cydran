@@ -27,6 +27,7 @@ import DigestableSource from "behavior/DigestableSource";
 import { Context, Nestable } from "context/Context";
 import { MessagePayload } from "CydranTypes";
 import ComponentTransitions from "component/ComponentTransitions";
+import ComponentHolder from "component/ComponentHolder";
 
 const DEFAULT_ATTRIBUTES: RegionAttributes = {
 	lock: false,
@@ -35,7 +36,10 @@ const DEFAULT_ATTRIBUTES: RegionAttributes = {
 	value: null
 };
 
-class RegionBehavior extends AbstractContainerBehavior<unknown, HTMLElement, RegionAttributes> implements Region, Tellable {
+class RegionBehavior
+	extends AbstractContainerBehavior<unknown, HTMLElement, RegionAttributes>
+	implements Region, Tellable, ComponentHolder
+{
 
 	private component: Nestable;
 
@@ -142,16 +146,24 @@ class RegionBehavior extends AbstractContainerBehavior<unknown, HTMLElement, Reg
 		}
 
 		if (isDefined(component)) {
+			// A component held by another region or series leaves it first
+			component.$c().tell("guardMove", this);
+			component.$c().tell("leaveHolder", this);
+		}
+
+		if (isDefined(component)) {
 			this.getLogger().ifTrace(() => `Setting component ${component.$c().getId()}`);
 			component.$c().tell("setParentContext", this.parent.getContext());
 		}
 
 		if (isDefined(this.component)) {
 			this.component.$c().tell("setItemFn", null);
+			this.component.$c().tell("setHolder", null);
 		}
 
 		if (isDefined(component)) {
 			component.$c().tell("setItemFn", this.itemFn);
+			component.$c().tell("setHolder", this);
 		}
 
 		if (isDefined(component) && !isDefined(this.component)) {
@@ -170,6 +182,18 @@ class RegionBehavior extends AbstractContainerBehavior<unknown, HTMLElement, Reg
 			this.component = component;
 			this.element.set(this.component.$c().getEl());
 			this.component.$c().tell("setParent", this.parent.getComponent());
+		}
+	}
+
+	public guardRemoval(component: Nestable): void {
+		if (this.locked && this.component === component) {
+			throw new LockedRegionError(`Region ${this.name} is locked and can not be updated`);
+		}
+	}
+
+	public removeHeld(component: Nestable): void {
+		if (this.component === component) {
+			this.parent.setChild(this.name, null);
 		}
 	}
 

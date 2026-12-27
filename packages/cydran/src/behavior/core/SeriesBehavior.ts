@@ -9,6 +9,7 @@
 import Tellable from "interface/ables/Tellable";
 import ElementReference from "component/ElementReference";
 import ComponentInternals from "component/ComponentInternals";
+import ComponentHolder from "component/ComponentHolder";
 import BehaviorDependencies from "behavior/BehaviorDependencies";
 import AbstractContainerBehavior from "behavior/AbstractContainerBehavior";
 import DigestableSource from "behavior/DigestableSource";
@@ -32,7 +33,7 @@ const DEFAULT_ATTRIBUTES: SeriesAttributes = {
 
 class SeriesBehavior
 	extends AbstractContainerBehavior<unknown, HTMLElement, SeriesAttributes>
-	implements Series, Tellable, ComponentContainer
+	implements Series, Tellable, ComponentContainer, ComponentHolder
 {
 
 	private components: Nestable[];
@@ -97,6 +98,7 @@ class SeriesBehavior
 		requireNotNull(component, "component");
 		this.guardBounds(index);
 		this.guardDuplicate(component);
+		this.takeFromHolder(component);
 
 		if (this.indexWithinBounds(index)) {
 			const existingComponent: Nestable = this.getAt(index);
@@ -137,6 +139,7 @@ class SeriesBehavior
 		requireNotNull(component, "component");
 		this.guardBounds(index);
 		this.guardDuplicate(component);
+		this.takeFromHolder(component);
 
 		const existingComponent: Nestable = this.getAt(index);
 
@@ -156,6 +159,7 @@ class SeriesBehavior
 		requireNotNull(component, "component");
 		this.guardBounds(index);
 		this.guardDuplicate(component);
+		this.takeFromHolder(component);
 
 		const existingComponent: Nestable = this.getAt(index);
 
@@ -171,6 +175,7 @@ class SeriesBehavior
 	public insertFirst(component: Nestable): void {
 		requireNotNull(component, "component");
 		this.guardDuplicate(component);
+		this.takeFromHolder(component);
 
 		if (this.components.length > 0) {
 			this.insertBefore(0, component);
@@ -185,6 +190,7 @@ class SeriesBehavior
 	public insertLast(component: Nestable): void {
 		requireNotNull(component, "component");
 		this.guardDuplicate(component);
+		this.takeFromHolder(component);
 
 		const newEl: HTMLElement = component.$c().getEl();
 		this.topComment.parentElement.insertBefore(newEl, this.bottomComment);
@@ -251,6 +257,21 @@ class SeriesBehavior
 		this.clear();
 	}
 
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
+	public guardRemoval(component: Nestable): void {
+		// A series has no lock, so a component may always leave it
+	}
+
+	public removeHeld(component: Nestable): void {
+		this.remove(component);
+	}
+
+	private takeFromHolder(component: Nestable): void {
+		// A component held by a region or another series leaves it first
+		component.$c().tell("guardMove", this);
+		component.$c().tell("leaveHolder", this);
+	}
+
 	private guardDuplicate(component: Nestable): void {
 		if (this.contains(component)) {
 			throw new DuplicateComponentError("Component already exists in series");
@@ -273,10 +294,12 @@ class SeriesBehavior
 			component.$c().tell("setParentContext", this.parent.getContext());
 		}
 
+		component.$c().tell("setHolder", this);
 		component.$c().tell("setParent", this.parent.getComponent());
 	}
 
 	private unintegrateComponent(component: Nestable): void {
+		component.$c().tell("setHolder", null);
 		component.$c().tell("setParent", null);
 	}
 
