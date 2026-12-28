@@ -59,6 +59,7 @@ class ScopeImpl implements Scope {
 		this.parent = parent;
 		this.parent.addChild(this);
 		this.refresh();
+		this.refreshChildren();
 	}
 
 	public addChild(child: ScopeImpl): void {
@@ -146,6 +147,7 @@ class ScopeImpl implements Scope {
 		}
 	}
 
+	// Walks the whole subtree, each scope after its parent, because a component's scope is two levels below its context's
 	private refreshChildren(): void {
 		this.prune();
 
@@ -154,6 +156,7 @@ class ScopeImpl implements Scope {
 
 			if (isDefined(child)) {
 				child.refresh();
+				child.refreshChildren();
 			}
 		}
 	}

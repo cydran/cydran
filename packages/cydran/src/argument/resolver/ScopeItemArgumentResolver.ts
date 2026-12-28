@@ -7,7 +7,7 @@
  */
 
 import ArgumentResolver from "argument/ArgumentResolver";
-import { requireValid } from "util/Utils";
+import { isDefined, requireValid } from "util/Utils";
 import ScopeImpl from "scope/ScopeImpl";
 import { Context } from "context/Context";
 import { SCOPE_KEY } from "CydranConstants";
@@ -21,7 +21,8 @@ class ScopeItemArgumentResolver implements ArgumentResolver<unknown> {
 	}
 
 	public resolve(context: Context): unknown {
-		const value: unknown = (context.getScope() as ScopeImpl).get(this.name);
+		const item: unknown = (context.getScope() as ScopeImpl).getItems()[this.name];
+		const value: unknown = isDefined(item) ? item : null;
 
 		return value;
 	}

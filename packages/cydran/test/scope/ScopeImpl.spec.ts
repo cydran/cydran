@@ -294,3 +294,57 @@ describe("ScopeImpl children", () => {
 		expect(child.getItems()["alpha"]).toBeUndefined();
 	});
 });
+
+describe("ScopeImpl descendants", () => {
+	function chain(length: number): ScopeImpl[] {
+		const scopes: ScopeImpl[] = [new ScopeImpl()];
+
+		for (let i = 1; i < length; i++) {
+			scopes.push(scopes[i - 1].extend() as ScopeImpl);
+		}
+
+		return scopes;
+	}
+
+	test("an item added at the top reaches every scope below", () => {
+		const scopes: ScopeImpl[] = chain(4);
+
+		scopes[0].add("alpha", "One");
+
+		for (const scope of scopes) {
+			expect(scope.getItems()["alpha"]).toEqual("One");
+		}
+	});
+
+	test("an item removed at the top leaves every scope below", () => {
+		const scopes: ScopeImpl[] = chain(4);
+		scopes[0].add("alpha", "One");
+
+		scopes[0].remove("alpha");
+
+		for (const scope of scopes) {
+			expect(scope.getItems()["alpha"]).toBeUndefined();
+		}
+	});
+
+	test("an item of a scope below wins over one added at the top", () => {
+		const scopes: ScopeImpl[] = chain(3);
+		scopes[1].add("alpha", "Middle");
+
+		scopes[0].add("alpha", "Top");
+
+		expect(scopes[1].getItems()["alpha"]).toEqual("Middle");
+		expect(scopes[2].getItems()["alpha"]).toEqual("Middle");
+	});
+
+	test("the children of a scope that gets a new parent take the new parent's items", () => {
+		const parent: ScopeImpl = new ScopeImpl();
+		parent.add("alpha", "One");
+		const scope: ScopeImpl = new ScopeImpl();
+		const child: ScopeImpl = scope.extend() as ScopeImpl;
+
+		scope.setParent(parent);
+
+		expect(child.getItems()["alpha"]).toEqual("One");
+	});
+});
