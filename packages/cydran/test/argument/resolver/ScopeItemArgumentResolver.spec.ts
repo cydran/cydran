@@ -43,3 +43,22 @@ describe("ScopeItemArgumentResolver", () => {
 		expect(specimen.resolve(wkContext)).toBe(null);
 	});
 });
+
+describe("ScopeItemArgumentResolver in a child context", () => {
+	test("resolve an item of a parent context", () => {
+		const parent: Context = new GlobalContextImpl().createChild();
+		parent.getScope().add("inherited", specimenName);
+		const child: Context = parent.addChild("child");
+
+		expect(new ScopeItemArgumentResolver("inherited").resolve(child)).toEqual(specimenName);
+	});
+
+	test("resolve the child context's own item over the parent's", () => {
+		const parent: Context = new GlobalContextImpl().createChild();
+		parent.getScope().add("shared", "parent");
+		const child: Context = parent.addChild("child");
+		child.getScope().add("shared", "child");
+
+		expect(new ScopeItemArgumentResolver("shared").resolve(child)).toEqual("child");
+	});
+});

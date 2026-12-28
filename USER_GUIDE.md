@@ -2033,6 +2033,11 @@ function rootCapability(context: Context): void {
 
 </details>
 
+Items can be added, replaced and removed at any time, including after `start()`. The change reaches every component
+below that scope, in child contexts too. Changing the scope doesn't start a digest, so a component shows the change at
+its next [digest](#change-detection), such as after a `c-on*` handler or a call to `$c().sync()`. An item that is an
+object can also be changed in place, with no new `add()` call.
+
 The `$c().scope()` method returns the component's own scope, for names only its template needs. Scope is for what
 templates show; configuration belongs in properties.
 
