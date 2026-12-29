@@ -56,6 +56,12 @@ class ElementPlacement implements EachPlacement {
 		return DomUtils.elementIsFocused(this.element);
 	}
 
+	public contains(node: Node): boolean {
+		requireNotNull(node, "node");
+
+		return node.parentNode === this.element;
+	}
+
 }
 
 export default ElementPlacement;

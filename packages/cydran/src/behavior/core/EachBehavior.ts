@@ -38,6 +38,7 @@ import EachChildParser from "behavior/core/each/EachChildParser";
 import EachConfig from "behavior/core/each/EachConfig";
 import EachConfigImpl from "behavior/core/each/EachConfigImpl";
 import EmbeddedComponentFactoryImpl from "behavior/core/each/EmbeddedComponentFactoryImpl";
+import UtilityComponentFactoryImpl from "component/UtilityComponentFactoryImpl";
 import EachTemplateAttributes from "behavior/core/each/EachTemplateAttributes";
 import EmptyRefreshStrategy from "behavior/core/each/EmptyRefreshStrategy";
 import FocusedRefreshStrategy from "behavior/core/each/FocusedRefreshStrategy";
@@ -66,6 +67,10 @@ class EachBehavior extends AbstractContainerBehavior<ListItem[], HTMLElement, Ea
 
 	private scopeItem: unknown;
 
+	private refreshing: boolean;
+
+	private refreshPending: boolean;
+
 	private idStrategy: IdStrategy;
 
 	private placement: EachPlacement;
@@ -92,6 +97,8 @@ class EachBehavior extends AbstractContainerBehavior<ListItem[], HTMLElement, Ea
 			mode: [validateDefined, validateOneOf("none", "generated", "expression")]
 		});
 		this.state = new EachStateImpl();
+		this.refreshing = false;
+		this.refreshPending = false;
 	}
 
 	public onInit(): void {
@@ -104,8 +111,10 @@ class EachBehavior extends AbstractContainerBehavior<ListItem[], HTMLElement, Ea
 		this.initScope();
 		this.initIdStrategy();
 		this.initStrategies();
+		this.state.setParent(this.getTargetComponent());
 		this.parseChildElements();
 		this.initChildElements(this.getMediator().get());
+		this.state.updateUtilities(this.placement);
 
 		if (this.isMutable()) {
 			this.getMediator().watch(this, "onChange");
@@ -131,18 +140,32 @@ class EachBehavior extends AbstractContainerBehavior<ListItem[], HTMLElement, Ea
 		this.state.requestChildComponents(components);
 	}
 
+	/**
+	 * Renders the list again. A change that arrives while the list is rendering (a new item's digest after its
+	 * onMount() sees the ids the refresh just stored on the items) is rendered once the current rendering is done,
+	 * since the list's map of components isn't complete before then.
+	 */
 	protected onChange(previous: ListItem[], current: ListItem[]): void {
-		const items: ListItem[] = current || [];
-
-		if (items.length === 0) {
-			this.emptyRefreshStrategy.refresh(items);
-		} else if (this.placement.isFocused()) {
-			this.focusedRefreshStrategy.refresh(items);
+		if (this.refreshing) {
+			this.refreshPending = true;
 		} else {
-			this.unfocusedRefreshStrategy.refresh(items);
-		}
+			this.refreshing = true;
 
-		this.announceRendered();
+			try {
+				this.refresh(current);
+
+				while (this.refreshPending) {
+					this.refreshPending = false;
+					this.refresh(this.getMediator().get());
+				}
+			} finally {
+				this.refreshing = false;
+				this.refreshPending = false;
+			}
+
+			this.state.updateUtilities(this.placement);
+			this.announceRendered();
+		}
 	}
 
 	/**
@@ -176,6 +199,18 @@ class EachBehavior extends AbstractContainerBehavior<ListItem[], HTMLElement, Ea
 		const location: string = `when the parent element has a ${this.getPrefix()} attribute present on an element`;
 
 		return new EachConfigImpl(this.getExpression(), this.getPrefix(), this.getBehaviorPrefix(), subject, location);
+	}
+
+	private refresh(current: ListItem[]): void {
+		const items: ListItem[] = current || [];
+
+		if (items.length === 0) {
+			this.emptyRefreshStrategy.refresh(items);
+		} else if (this.placement.isFocused()) {
+			this.focusedRefreshStrategy.refresh(items);
+		} else {
+			this.unfocusedRefreshStrategy.refresh(items);
+		}
 	}
 
 	private initScope(): void {
@@ -252,14 +287,16 @@ class EachBehavior extends AbstractContainerBehavior<ListItem[], HTMLElement, Ea
 
 	private createFactory(template: HTMLTemplateElement, params: EachTemplateAttributes, factory: Type<unknown>): ComponentFactory {
 		const valueFn: () => unknown = isDefined(params.value) ? () => this.mediate(params.value).get() : this.getValueFn();
+		// The empty, first and last components get their parent only while shown (EachStateImpl.updateUtilities())
+		const parent: Nestable = factory === UtilityComponentFactoryImpl ? null : this.getTargetComponent();
 
 		return isDefined(params.component)
-			? new EmbeddedComponentFactoryImpl(this.getContext(), params.component, params.context, this.getTargetComponent())
+			? new EmbeddedComponentFactoryImpl(this.getContext(), params.component, params.context, parent)
 			: (new factory(
 					this.getContext(),
 					template.innerHTML.trim(),
 					this.getTargetComponent().$c().getPrefix(),
-					this.getTargetComponent(),
+					parent,
 					this.getParentId(),
 					this.getModelFn(),
 					valueFn

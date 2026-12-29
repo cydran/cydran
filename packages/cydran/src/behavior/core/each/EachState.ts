@@ -9,6 +9,7 @@
 import DigestableSource from "behavior/DigestableSource";
 import SimpleMap from "interface/SimpleMap";
 import Alternative from "behavior/core/each/Alternative";
+import EachPlacement from "behavior/core/each/EachPlacement";
 import ComponentFactory from "component/ComponentFactory";
 import ScopeImpl from "scope/ScopeImpl";
 import { Nestable } from "context/Context";
@@ -53,6 +54,10 @@ interface EachState {
 	requestChildComponents(components: Nestable[]): void;
 
 	tellChildren(name: string, payload?: MessagePayload): void;
+
+	setParent(parent: Nestable): void;
+
+	updateUtilities(placement: EachPlacement): void;
 
 }
 

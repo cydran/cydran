@@ -11,7 +11,6 @@ import EachState from "behavior/core/each/EachState";
 import IdStrategy from "behavior/core/each/IdStrategy";
 import Populator from "behavior/core/each/Populator";
 import RefreshStrategy from "behavior/core/each/RefreshStrategy";
-import ComponentTransitions from "component/ComponentTransitions";
 import { Nestable } from "context/Context";
 import SimpleMap from "interface/SimpleMap";
 import { equals, isDefined, requireNotNull } from "util/Utils";
@@ -102,7 +101,7 @@ abstract class AbstractRefreshStrategy implements RefreshStrategy {
 
 		for (const key of Object.keys(map)) {
 			const component: Nestable = map[key];
-			component.$c().tell(ComponentTransitions.UNMOUNT);
+			component.$c().tell("setParent", null);
 			delete map[key];
 			this.placement.remove(component.$c().getEl());
 		}

@@ -8,6 +8,7 @@
 
 import Alternative from "behavior/core/each/Alternative";
 import EachState from "behavior/core/each/EachState";
+import EachPlacement from "behavior/core/each/EachPlacement";
 import DigestableSource from "behavior/DigestableSource";
 import ComponentFactory from "component/ComponentFactory";
 import ComponentTransitions from "component/ComponentTransitions";
@@ -34,6 +35,10 @@ class EachStateImpl implements EachState {
 
 	private localScope: ScopeImpl;
 
+	private parent: Nestable;
+
+	private shown: Set<Nestable>;
+
 	constructor() {
 		this.ids = [];
 		this.map = {};
@@ -43,6 +48,8 @@ class EachStateImpl implements EachState {
 		this.last = null;
 		this.alternatives = [];
 		this.localScope = null;
+		this.parent = null;
+		this.shown = new Set<Nestable>();
 	}
 
 	public requestChildComponents(components: Nestable[]): void {
@@ -77,11 +84,33 @@ class EachStateImpl implements EachState {
 	}
 
 	public mount(): void {
-		this.tellChildren(ComponentTransitions.MOUNT);
+		this.tellShown(ComponentTransitions.MOUNT);
 	}
 
 	public unmount(): void {
-		this.tellChildren(ComponentTransitions.UNMOUNT);
+		this.tellShown(ComponentTransitions.UNMOUNT);
+	}
+
+	/**
+	 * Gives the empty, first and last components the list now shows their parent, and takes it from those it no
+	 * longer shows. Setting the parent mounts a utility when the parent is mounted, and clearing it unmounts it, so a
+	 * utility is mounted, connected and digested only while it is on the page.
+	 */
+	public updateUtilities(placement: EachPlacement): void {
+		for (const utility of [this.empty, this.first, this.last]) {
+			if (utility) {
+				const isShown: boolean = placement.contains(utility.$c().getEl());
+				const wasShown: boolean = this.shown.has(utility);
+
+				if (isShown && !wasShown) {
+					this.shown.add(utility);
+					utility.$c().tell("setParent", this.parent);
+				} else if (!isShown && wasShown) {
+					this.shown.delete(utility);
+					utility.$c().tell("setParent", null);
+				}
+			}
+		}
 	}
 
 	public tellChildren(name: string, payload?: MessagePayload): void {
@@ -101,6 +130,10 @@ class EachStateImpl implements EachState {
 			const component: Nestable = this.map[key];
 			component.$c().tell(name, payload);
 		}
+	}
+
+	public setParent(parent: Nestable): void {
+		this.parent = parent;
 	}
 
 	public getItemFactory(): ComponentFactory {
@@ -176,6 +209,19 @@ class EachStateImpl implements EachState {
 		}
 
 		return factory;
+	}
+
+	private tellShown(name: string): void {
+		for (const utility of [this.empty, this.first, this.last]) {
+			if (this.shown.has(utility)) {
+				utility.$c().tell(name);
+			}
+		}
+
+		for (const key of Object.keys(this.map)) {
+			const component: Nestable = this.map[key];
+			component.$c().tell(name);
+		}
 	}
 
 }

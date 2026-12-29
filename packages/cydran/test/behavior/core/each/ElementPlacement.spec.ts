@@ -127,4 +127,17 @@ describe("ElementPlacement", () => {
 
 		expect(new ElementPlacement(element).isFocused()).toBe(false);
 	});
+
+	test("contains() - true only for a child of the element", () => {
+		const element: HTMLElement = createElement('<ul><li name="a"><span></span></li></ul>');
+		const specimen: ElementPlacement = new ElementPlacement(element);
+
+		expect(specimen.contains(element.firstElementChild)).toBe(true);
+		expect(specimen.contains(element.querySelector("span"))).toBe(false);
+		expect(specimen.contains(document.createElement("li"))).toBe(false);
+	});
+
+	test("contains() - null node", () => {
+		assertNullGuarded("node", () => new ElementPlacement(createElement("<ul></ul>")).contains(null as unknown as Node));
+	});
 });

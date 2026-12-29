@@ -72,6 +72,19 @@ class MarkerPlacement implements EachPlacement {
 		return focused;
 	}
 
+	public contains(node: Node): boolean {
+		requireNotNull(node, "node");
+		let found: boolean = false;
+		let current: Node = this.top.nextSibling;
+
+		while (!found && isDefined(current) && current !== this.bottom) {
+			found = current === node;
+			current = current.nextSibling;
+		}
+
+		return found;
+	}
+
 	private getParent(): Node {
 		return this.top.parentNode;
 	}
