@@ -3666,6 +3666,10 @@ From 0.6.x:
 - `c-model` on an input or a textarea no longer dispatches a `modelChanged` DOM event on its element. The event was
   never documented; code that listened for it with `addEventListener()` can watch the model with
   `$c().onExpressionValueChange(...)` instead.
+- Eight exports are gone; Cydran itself works as before. Replace `padLeft` and `padRight` with the string methods
+  `padStart()` and `padEnd()`, `enumKeys` with `Object.keys()` (leaving out numeric keys), and `JSType` with the type
+  names `typeof` returns, such as `"string"`. The `setStrictTypeChecksEnabled()` function had no effect, and nothing
+  used the `ArgumentType` enum or the `ArgumentOption` and `PropFlagVals` types; drop any import of them.
 
 From earlier versions:
 
@@ -3686,11 +3690,11 @@ The [changelog](CHANGELOG.md) lists every change.
 | Starting an app | `create`, `noConflict` |
 | Components | `Component` |
 | Behaviors | `AbstractBehavior`, `AbstractValueBehavior`, `BehaviorFlags` |
-| Dependency injection | `argumentsBuilder`, `ArgumentType` |
+| Dependency injection | `argumentsBuilder` |
 | Messaging | `ToContexts`, `ToComponents`, `Events`, `CYDRAN_CHANNEL` |
 | Configuration and logging | `PropertyKeys`, `getLogger` |
 | State machines | `stateMachineBuilder` |
-| Utilities | `isDefined`, `requireNotNull`, `requireValid`, `merge`, `overlay`, `padLeft`, `padRight`, `enumKeys`, `uuidV4`, `setStrictTypeChecksEnabled`, `JSType` |
+| Utilities | `isDefined`, `requireNotNull`, `requireValid`, `merge`, `overlay`, `uuidV4` |
 
 The type definitions also export the interfaces used in this guide, such as `Context`, `Stage`, `Logger`, `Filter`
 and `Transmitter`, and the value types `MessagePayload`, `ModelValue`, `PropertyValue`, `ScopeItem`, `ListItem`,

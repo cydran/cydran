@@ -66,6 +66,32 @@ describe("ES module bundle", () => {
 		expect(result.sourceError).toEqual("ERR_PACKAGE_PATH_NOT_EXPORTED");
 	});
 
+	test("the bundles export exactly the framework's values", () => {
+		expect(result.names).toEqual([
+			"AbstractBehavior",
+			"AbstractValueBehavior",
+			"BehaviorFlags",
+			"CYDRAN_CHANNEL",
+			"Component",
+			"ElementComponent",
+			"Events",
+			"PropertyKeys",
+			"ToComponents",
+			"ToContexts",
+			"argumentsBuilder",
+			"create",
+			"getLogger",
+			"isDefined",
+			"merge",
+			"noConflict",
+			"overlay",
+			"requireNotNull",
+			"requireValid",
+			"stateMachineBuilder",
+			"uuidV4"
+		]);
+	});
+
 	test("the ES module and the UMD bundle export the same names", () => {
 		expect(result.names).toEqual(umdNames());
 	});
