@@ -9,7 +9,6 @@
 import EachPlacement from "behavior/core/each/EachPlacement";
 import EachState from "behavior/core/each/EachState";
 import RefreshStrategy from "behavior/core/each/RefreshStrategy";
-import ComponentTransitions from "component/ComponentTransitions";
 import { Nestable } from "context/Context";
 import { requireNotNull } from "util/Utils";
 import { ListItem } from "CydranTypes";
@@ -29,7 +28,7 @@ class EmptyRefreshStrategy implements RefreshStrategy {
 	public refresh(current: ListItem[]): void {
 		for (const key of Object.keys(this.state.getMap())) {
 			const component: Nestable = this.state.getMap()[key];
-			component.$c().tell(ComponentTransitions.UNMOUNT);
+			component.$c().tell("setParent", null);
 		}
 
 		this.state.setIds([]);

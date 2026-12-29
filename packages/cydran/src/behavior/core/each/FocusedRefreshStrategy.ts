@@ -80,7 +80,16 @@ class FocusedRefreshStrategy extends AbstractRefreshStrategy {
 			this.getPlacement().insertBefore(element, focusedElement.nextSibling);
 		}
 
+		this.removeEmpty();
 		this.getState().setIds(newIds);
+	}
+
+	private removeEmpty(): void {
+		const empty: Nestable = this.getState().getEmpty();
+
+		if (isDefined(empty) && this.getPlacement().contains(empty.$c().getEl())) {
+			this.getPlacement().remove(empty.$c().getEl());
+		}
 	}
 
 }

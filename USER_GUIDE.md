@@ -1359,10 +1359,14 @@ it is removed, it gets `onUnmount()` first and then each component inside it, fr
 first, from the bottom up, and the component itself last, so its `onRemount()` finds them mounted again. Releasing the
 stage with `$release()`, which Cydran also does when the page unloads, removes the whole app in the same way, so every
 mounted component's `onUnmount()` runs. Hiding an element with `c-if` doesn't remove the components inside it.
+A `c-each` list's `empty`, `first` and `last` components are on the page only while the list shows them. Each one gets
+`onMount()` the first time the list shows it, `onUnmount()` when the list stops showing it, and `onRemount()` when the
+list shows it again.
 
 There is no `onInit()` and no hook for being discarded. Set fields up in the constructor; do work that needs the
-component's regions, elements or properties in `onMount()`. While a component is unmounted its intervals stop and its
-view isn't updated.
+component's regions, elements or properties in `onMount()`. While a component is unmounted its intervals and watches
+stop and its view isn't updated, but its message handlers still run. When it is placed again, a watch whose value
+changed fires once and the view shows the current model.
 
 The `$c()` methods `regions()`, `forSeries()`, `forElement()`, `forForm()`, `forForms()` and `properties()` work only
 once the component has been mounted for the first time; before that they throw a `ComponentReadinessError`. Call them
@@ -3720,7 +3724,7 @@ The `$c()` method returns a component's access to Cydran. These are its methods:
 | `getName()`, `getId()`, `getPrefix()` | The component's name, generated id and attribute prefix |
 | `getEl()` | The component's top-level element |
 | `getParent()` | The component that contains it |
-| `isMounted()`, `isConnected()` | Whether it is mounted, and whether its element is in the document |
+| `isMounted()`, `isConnected()` | Whether it is mounted, and whether it and every component above it are placed, up to the stage |
 | `tell(name, payload?)` | Used by Cydran internally; not for apps |
 
 ### Enums

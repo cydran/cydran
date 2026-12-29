@@ -45,6 +45,11 @@ interface EachPlacement {
 	 */
 	isFocused(): boolean;
 
+	/**
+	 * Whether a node is one of the list's rendered nodes.
+	 */
+	contains(node: Node): boolean;
+
 }
 
 export default EachPlacement;
