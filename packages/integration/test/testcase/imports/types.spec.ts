@@ -73,6 +73,29 @@ describe("Types for consumers of the package", () => {
 		expect(result.output).toContain("has no exported member 'NotExported'");
 	}, 60000);
 
+	test("names removed in 0.7.0 fail to type-check", () => {
+		const result: { status: number; output: string } = check("removed.mts", "node16", "node16");
+
+		expect(result.status).not.toEqual(0);
+
+		for (const name of [
+			"ArgumentOption",
+			"ArgumentType",
+			"enumKeys",
+			"JSType",
+			"padLeft",
+			"padRight",
+			"PropFlagVals",
+			"setStrictTypeChecksEnabled"
+		]) {
+			expect(result.output).toMatch(new RegExp(`has no exported member (named )?'${name}'`));
+		}
+	}, 60000);
+
+	test("the types the public signatures use type-check", () => {
+		expect(check("listed.ts", "esnext", "bundler")).toEqual({ status: 0, output: "" });
+	}, 60000);
+
 	test("using a region's component without a null check fails to type-check", () => {
 		const result: { status: number; output: string } = check("region-get-unchecked.ts", "esnext", "bundler");
 
