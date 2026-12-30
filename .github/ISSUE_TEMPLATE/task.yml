@@ -1,5 +1,5 @@
 name: Task
-description: Propose work that is neither a bug fix nor a new feature, such as documentation, tests or cleanup.
+description: Propose work that is neither a bug fix nor a new feature, such as documentation, tests, or cleanup.
 type: Task
 body:
   - type: markdown
@@ -10,7 +10,7 @@ body:
     id: what
     attributes:
       label: What should be done?
-      description: Describe the change, whether that's something to add, remove, update or clean up.
+      description: Describe the change, whether that's something to add, remove, update, or clean up.
   - type: textarea
     id: why
     attributes:
@@ -20,7 +20,7 @@ body:
     id: done
     attributes:
       label: How will we know it's done?
-      description: What to check once it's finished, such as a passing build, a page that renders or a command that works.
+      description: What to check once it's finished, such as a passing build, a page that renders, or a command that works.
   - type: input
     id: related
     attributes:

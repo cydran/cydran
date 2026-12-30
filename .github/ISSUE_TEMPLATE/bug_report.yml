@@ -22,7 +22,7 @@ body:
     id: loading
     attributes:
       label: How do you load Cydran?
-      description: "`import` and the `.mjs` file give you the ES module. `require`, AMD and a `<script>` tag give you the UMD build."
+      description: "`import` and the `.mjs` file give you the ES module. `require`, AMD, and a `<script>` tag give you the UMD build."
       options:
         - ES module
         - UMD

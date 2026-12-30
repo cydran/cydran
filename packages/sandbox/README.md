@@ -20,7 +20,7 @@ Component templates are `.html` files imported as strings with Vite's `?raw` suf
 
 The whole of `src/` is type-checked, not only the modules a page has loaded. A type error is reported:
 
-- **in the `npm run start` terminal**, with file, line and a code frame, and in the badge and drawer at the bottom
+- **in the `npm run start` terminal**, with file, line, and a code frame, and in the badge and drawer at the bottom
   left of the page (vite-plugin-checker);
 - **in a full-page error overlay** that covers the sandbox until the error is fixed. It shows again after a reload
   or in a new tab, and the page reloads once the last error is fixed. Esc or a click outside closes it for that
@@ -83,7 +83,7 @@ down when the run finishes. Locally an already-running server on that port is re
 one is always started.
 
 Before any test runs, the run type-checks the sandbox (`globalSetup`, `e2e/support/typecheck.ts`). A
-type error fails the run at once with each error's file, line and message, whether Playwright started
+type error fails the run at once with each error's file, line, and message, whether Playwright started
 the server or reused yours.
 
 Common variations (invoke the Playwright CLI directly):
