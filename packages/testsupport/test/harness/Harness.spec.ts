@@ -76,13 +76,13 @@ describe("Harness operations", () => {
 // Never called: these lines only have to fail to type-check. A @ts-expect-error that no longer finds an error fails the
 // test run, so the declarations can't drift back.
 export function wrongUses(harness: Harness<FormComponent>): void {
-	// @ts-expect-error find() returns a promise, not an element
+	// @ts-expect-error The find() method returns a promise, not an element
 	const element: HTMLElement = harness.forText("Two").find();
 
-	// @ts-expect-error findAll() returns a promise, not an array
+	// @ts-expect-error The findAll() method returns a promise, not an array
 	const elements: HTMLElement[] = harness.forRole("listitem").findAll();
 
-	// @ts-expect-error setCheckedState() needs the state
+	// @ts-expect-error The setCheckedState() method needs the state
 	harness.forRole("checkbox").setCheckedState();
 
 	console.log(element, elements);
