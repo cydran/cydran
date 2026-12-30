@@ -26,11 +26,11 @@ test.describe("c-id behavior", () => {
 		// Not focused initially.
 		await expect(target).not.toBeFocused();
 
-		// forElement("myField").focus() focuses the registered element.
+		// The forElement("myField").focus() method chain focuses the registered element.
 		await page.getByTestId("focus-btn").click();
 		await expect(target).toBeFocused();
 
-		// forElement("myField").blur() removes focus.
+		// The forElement("myField").blur() method chain removes focus.
 		await page.getByTestId("blur-btn").click();
 		await expect(target).not.toBeFocused();
 	});

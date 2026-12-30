@@ -11,7 +11,7 @@ import { test, expect } from "@playwright/test";
 /**
  * Proves two-way `c-model` on `<input type="date">` binds a real `Date` object into the
  * model (DATE accessor strategy, `el.valueAsDate`), and that clearing yields `null`.
- * `typeName()` asserts the model holds a `Date`, not a formatted string.
+ * The `typeName()` method asserts the model holds a `Date`, not a formatted string.
  */
 test.describe("c-model on a date input", () => {
 	test("two-way binds an <input type=date>, model holds a Date (or null)", async ({ page }) => {

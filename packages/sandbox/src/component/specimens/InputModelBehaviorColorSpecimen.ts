@@ -13,7 +13,7 @@ import TEMPLATE from "./InputModelBehaviorColorSpecimen.html?raw";
  * Specimen: two-way `c-model` on `<input type="color">`.
  *
  * Uses the STRING accessor strategy (`el.value`), but the value is a `#rrggbb` string
- * that the browser normalizes to lowercase. `green()`/`black()` mutate the model to
+ * that the browser normalizes to lowercase. The `green()` and `black()` methods mutate the model to
  * exercise the model -> DOM path.
  */
 class InputModelBehaviorColorSpecimen extends Component {

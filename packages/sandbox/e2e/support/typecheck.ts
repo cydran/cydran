@@ -20,7 +20,7 @@ interface ProcessFailure {
 }
 
 // Playwright's globalSetup: type-checks the sandbox before any test runs. It runs whether Playwright starts the dev
-// server or reuses one that is already running, so a type error fails the run at once with tsc's errors (file, line
+// server or reuses one that is already running, so a type error fails the run at once with tsc's errors (file, line,
 // and message) instead of every test failing behind Vite's error overlay.
 function typecheck(): void {
 	const root: string = fileURLToPath(new URL("../..", import.meta.url));
