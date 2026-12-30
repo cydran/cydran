@@ -1,4 +1,5 @@
 {
+	"cacheDirectory": ".nx/cache",
 	"targetDefaults": {
 		"validate": {
 			"cache": true,
