@@ -68,8 +68,8 @@ function expectCounts(component: CountingComponent, mounts: number, unmounts: nu
 	expect(component.getRemounts()).toEqual(remounts);
 }
 
-describe("Component child lifecycle - Mount, Unmount and Remount - Parent/Child", () => {
-	test("Component child lifecycle - Mount, Unmount and Remount - Parent/Child", () => {
+describe("Component child lifecycle - Mount, Unmount, and Remount - Parent/Child", () => {
+	test("Component child lifecycle - Mount, Unmount, and Remount - Parent/Child", () => {
 		document.body.innerHTML = "<div></div>";
 
 		const stage: Stage = create("body", { "cydran.logging.level": "WARN" });

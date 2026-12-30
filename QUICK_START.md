@@ -1,6 +1,6 @@
 # Cydran quick start
 
-This page gets a first Cydran component running in a few minutes: a page that greets you, counts clicks and follows
+This page gets a first Cydran component running in a few minutes: a page that greets you, counts clicks, and follows
 what you type. It covers only the basics. It is written for Cydran 0.7.0.
 
 There are two ways to start. Pick one, then continue with [Add a click handler](#add-a-click-handler).
@@ -186,7 +186,7 @@ class App extends Component {
 ```
 
 `c-onclick` runs its expression when the button is clicked. Any DOM event works the same way: `c-oninput`,
-`c-onsubmit` and so on. After the handler runs, Cydran updates the page; there is nothing to call.
+`c-onsubmit`, and so on. After the handler runs, Cydran updates the page; there is nothing to call.
 
 ## Follow an input
 
@@ -251,5 +251,5 @@ This is the finished component.
 ## What to read next
 
 - The [user guide](USER_GUIDE.md) covers every part of Cydran in more depth: components, templates and behaviors,
-  lists, regions, messaging, dependency injection, testing and the rest, with examples in JavaScript and TypeScript.
+  lists, regions, messaging, dependency injection, testing, and the rest, with examples in JavaScript and TypeScript.
 - [README.md](README.md) describes the project, and the [developer guide](DEVELOPER_GUIDE.md) its packages.

@@ -14,7 +14,7 @@ import TEMPLATE from "./InputModelBehaviorTextSpecimen.html?raw";
  *
  * `text` is the only model field. The template binds it with `c-model` (DOM <-> model)
  * and mirrors it via `{{m().text}}` interpolation so a test can observe the model from
- * the rendered DOM. `stamp()`/`clear()` mutate the model to prove the model -> DOM path.
+ * the rendered DOM. The `stamp()` and `clear()` methods mutate the model to prove the model -> DOM path.
  */
 class InputModelBehaviorTextSpecimen extends Component {
 

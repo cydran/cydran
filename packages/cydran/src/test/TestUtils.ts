@@ -80,11 +80,11 @@ class NullTester {
 				throw new Error(
 					"Unexpected error message at argument: " +
 						args[i] +
-						", Expected: '" +
+						', Expected: "' +
 						expected +
-						"', Actual: '" +
+						'", Actual: "' +
 						thrown.message +
-						"'"
+						'"'
 				);
 			}
 		}
@@ -137,11 +137,11 @@ class NullTester {
 				throw new Error(
 					"Unexpected error message at argument: " +
 						args[i] +
-						", Expected: '" +
+						', Expected: "' +
 						expected +
-						"', Actual: '" +
+						'", Actual: "' +
 						thrown.message +
-						"'"
+						'"'
 				);
 			}
 		}

@@ -18,7 +18,7 @@ interface Item {
 }
 
 /**
- * Specimen: a reactive `createFilter` over a list. `Filter.items()` returns a cache that is only
+ * Specimen: a reactive `createFilter` over a list. The `Filter.items()` method returns a cache that is only
  * refreshed by the filter's internal watcher callback (registered via `addCallback(this, () => ...)`,
  * an inline closure held only weakly). This specimen exists to prove — under forced GC — that the
  * filter keeps recomputing when its source list changes.

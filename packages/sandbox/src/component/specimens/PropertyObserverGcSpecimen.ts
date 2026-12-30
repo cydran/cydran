@@ -33,7 +33,7 @@ class PropertyObserverGcSpecimen extends Component {
 	}
 
 	public onMount(): void {
-		// `properties()` guards readiness, so register once the component is mounted (ready), not in
+		// The `properties()` method guards readiness, so register once the component is mounted (ready), not in
 		// the constructor.
 		this.props = this.$c().properties() as unknown as MutableProperties;
 		this.props.addPropertyObserver(KEY, this, "onPropChange");

@@ -13,7 +13,7 @@ import TEMPLATE from "./InputModelBehaviorDateSpecimen.html?raw";
  * Specimen: two-way `c-model` on `<input type="date">`.
  *
  * The DATE accessor strategy binds via `el.valueAsDate` (UTC), so `value` is a real
- * `Date` object (or `null` when the field is cleared). `formatted()` renders the ISO
+ * `Date` object (or `null` when the field is cleared). The `formatted()` method renders the ISO
  * date and `typeName()` proves the model holds a `Date`, not a string.
  */
 class InputModelBehaviorDateSpecimen extends Component {

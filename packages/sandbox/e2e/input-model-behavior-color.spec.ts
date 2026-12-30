@@ -28,8 +28,8 @@ test.describe("c-model on a color input", () => {
 		await expect(output).toHaveText("#3366ff");
 
 		// DOM -> Model: simulate a color pick (set value + fire native input event).
-		await input.evaluate((el, colour) => {
-			(el as HTMLInputElement).value = colour;
+		await input.evaluate((el, color) => {
+			(el as HTMLInputElement).value = color;
 			el.dispatchEvent(new Event("input", { bubbles: true }));
 		}, "#ff0000");
 		await expect(output).toHaveText("#ff0000");

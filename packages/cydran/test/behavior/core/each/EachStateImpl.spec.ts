@@ -17,7 +17,7 @@ function nestable(name: string): Nestable {
 }
 
 describe("EachStateImpl", () => {
-	test("requestChildComponents adds the items, then first, last and empty", () => {
+	test("requestChildComponents adds the items, then first, last, and empty", () => {
 		const specimen: EachStateImpl = new EachStateImpl();
 		const first: Nestable = nestable("first");
 		const last: Nestable = nestable("last");

@@ -83,7 +83,7 @@ describe("Counter", () => {
 ```
 
 Run it with `npx jest`. The `Harness` constructor takes a function that creates the component, and its `start()` method
-starts it. The `forTestId(...)`, `forText(...)`, `forRole(...)` and other `for...` methods find elements as Testing
+starts it. The `forTestId(...)`, `forText(...)`, `forRole(...)`, and other `for...` methods find elements as Testing
 Library does; `get()` returns the element and `expect()` checks its content. The `getComponent()` method returns the
 component, and `expectBody()` checks the whole page.
 

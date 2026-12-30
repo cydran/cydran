@@ -49,7 +49,7 @@ enum ToContexts {
 }
 
 /**
- * Scopes for sending a message over the component hierarchy: the components held in regions, series and c-each,
+ * Scopes for sending a message over the component hierarchy: the components held in regions, series, and c-each,
  * relative to the sending component.
  */
 enum ToComponents {
@@ -63,8 +63,8 @@ enum ToComponents {
 	 */
 	PARENTS = "PARENTS",
 	/**
-	 * Sends a message to the child components: those in the component's regions, series and c-each (items, and the
-	 * first, last and empty components).
+	 * Sends a message to the child components: those in the component's regions, series, and c-each (items, and the
+	 * first, last, and empty components).
 	 */
 	IMMEDIATE_CHILDREN = "IMMEDIATE_CHILDREN",
 	/**

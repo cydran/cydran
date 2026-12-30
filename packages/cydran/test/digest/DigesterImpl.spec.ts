@@ -97,7 +97,7 @@ describe("DigesterImpl", () => {
 		expect(run.notified).toBe(LIMIT);
 	});
 
-	test("the error names the component, its id and the limit", () => {
+	test("the error names the component, its id, and the limit", () => {
 		let error: Error | null = null;
 
 		try {

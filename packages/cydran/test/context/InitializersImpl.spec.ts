@@ -73,7 +73,7 @@ test("duplicate registration runs the callback twice (no de-duplication)", () =>
 
 // Retention across GC — guards against reverting to weak-reference storage. The callback is registered
 // inline with no other strong reference; under weak storage a forced collection could drop it before
-// execute() runs. gc comes from expose-gc, imported here so the test doesn't depend on another spec having
+// execute() runs. The gc function comes from expose-gc, imported here so the test doesn't depend on another spec having
 // exposed it first.
 test("registered callback survives a forced garbage collection", async () => {
 	const calls: number[] = [];

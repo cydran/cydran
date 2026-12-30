@@ -29,7 +29,7 @@ const resolvemsgBase = (primaryMsgFn: () => string, logLabel: string, appender: 
 };
 
 // Turns a logged value into the text that replaces its placeholder. It never throws: an object that JSON can't
-// handle (a cycle, a BigInt, a throwing toJSON or getter) falls back to String(), then to Object.prototype.toString().
+// handle (a cycle, a BigInt, or a throwing toJSON or getter) falls back to String(), then to Object.prototype.toString().
 const toLogText = (value: LogArgument): string => {
 	let text: string | undefined = undefined;
 

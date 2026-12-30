@@ -60,7 +60,7 @@ describe("WatchContinuationImpl", () => {
 		expect(result).toBe(specimen);
 	});
 
-	test("invoke() - passes the expression, component, name and reducer to watch", () => {
+	test("invoke() - passes the expression, component, name, and reducer to watch", () => {
 		const { internals, watch } = createInternals();
 		const reducerFn: (input: ModelValue) => string = (input: ModelValue) => "n" + String(input);
 		const specimen: WatchContinuation = new WatchContinuationImpl(internals, COMPONENT, EXPRESSION);

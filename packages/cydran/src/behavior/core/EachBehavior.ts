@@ -287,7 +287,7 @@ class EachBehavior extends AbstractContainerBehavior<ListItem[], HTMLElement, Ea
 
 	private createFactory(template: HTMLTemplateElement, params: EachTemplateAttributes, factory: Type<unknown>): ComponentFactory {
 		const valueFn: () => unknown = isDefined(params.value) ? () => this.mediate(params.value).get() : this.getValueFn();
-		// The empty, first and last components get their parent only while shown (EachStateImpl.updateUtilities())
+		// The empty, first, and last components get their parent only while shown (EachStateImpl.updateUtilities())
 		const parent: Nestable = factory === UtilityComponentFactoryImpl ? null : this.getTargetComponent();
 
 		return isDefined(params.component)

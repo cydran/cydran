@@ -55,11 +55,11 @@ it.
 22. [Custom behaviors](#custom-behaviors)
 23. [State machines](#state-machines)
 
-**Part 7. Working with Cydran:** errors, tests, packaging, practices and lookup.
+**Part 7. Working with Cydran:** errors, tests, packaging, practices, and lookup.
 
 24. [Errors](#errors)
 25. [Testing components](#testing-components)
-26. [Security, requirements and packaging](#security-requirements-and-packaging)
+26. [Security, requirements, and packaging](#security-requirements-and-packaging)
 27. [Best practices](#best-practices)
 28. [Upgrading to 0.7.0](#upgrading-to-070)
 29. [Reference](#reference)
@@ -67,7 +67,7 @@ it.
 ## A first app
 
 This app shows a button. Clicking it puts a child component into the page; the child has a button that asks its parent
-to remove it again. It uses most of what a Cydran app is made of: components, a region, dependency injection and a
+to remove it again. It uses most of what a Cydran app is made of: components, a region, dependency injection, and a
 message.
 
 The page needs an element to hold the app:
@@ -237,7 +237,7 @@ Each part of Cydran is a chapter of this guide. In short:
 - Components **nest**: a region holds one child component, a series holds several in an order code sets, and a `c-each`
   list, written as the `c-each` attribute or the `<c-each>` element, holds one per item of an array.
 - The **stage** is the root of the app. **Contexts** form a tree around the components and supply its objects
-  (dependency injection), scope values and configuration properties. The app sets up each context in a capability, a
+  (dependency injection), scope values, and configuration properties. The app sets up each context in a capability, a
   function that receives the context. **Messages** travel along both trees.
 
 ## Loading Cydran
@@ -376,7 +376,7 @@ else Cydran offers a component goes through one method, `$c()`.
 
 ### Templates
 
-A template is usually a string of HTML. It must have exactly one top-level element: no text, comment or second
+A template is usually a string of HTML. It must have exactly one top-level element: no text, comment, or second
 element beside it, and no `<script>` at the top level. Otherwise the constructor throws a `TemplateError`.
 
 Cydran needs only the string, so it can come from anywhere. Inline template literals need no tooling;
@@ -436,7 +436,7 @@ with any prefix.
 ### `$c()`
 
 The `$c()` method is the component's access to Cydran: placing child components, messaging, watching expressions,
-timers, filters and its context. Each chapter introduces the methods it uses; [Reference](#c-methods) lists them all.
+timers, filters, and its context. Each chapter introduces the methods it uses; [Reference](#c-methods) lists them all.
 
 Some of them work only once the component has been mounted; see [Lifecycle](#lifecycle).
 
@@ -781,7 +781,7 @@ The method isn't called when the watch is set up, only on a later change.
 
 ### Limits
 
-A digest repeats while watchers keep changing the model, up to `cydran.digest.maxEvaluations` passes (10000 by default).
+A digest repeats while watchers keep changing the model, up to `cydran.digest.maxEvaluations` passes (10,000 by default).
 If the last pass still finds changes, Cydran updates the page for them and then throws a `DigestLoopError` that names
 the component. The usual cause is a watch that changes the value it watches. Where the error goes depends on what
 started the digest. For a `c-on*` handler, Cydran catches and logs it. A call to `$c().sync()`, or the sender of a
@@ -805,13 +805,13 @@ functions, and Cydran holds them until they have run.
 ## Forms and named elements
 
 `c-id="name"` gives an element a name the component can use. The `$c().forElement(name)` method returns an object with
-`get()` (the element), `focus()` and `blur()`. Its `focus()` and `blur()` act after a timeout, not at once.
+`get()` (the element), `focus()`, and `blur()`. Its `focus()` and `blur()` act after a timeout, not at once.
 
 Every `<form>` in a template is handled by Cydran without an attribute. When the form is reset, each control with
 `c-model` or `c-checked` goes back to its default value (`defaultValue` or `defaultChecked`) and writes it into the
 model. A form named with `c-id` can be submitted or reset from code with `$c().forForm(name)`, which has `submit()`,
-`requestSubmit()` and `reset()`; `$c().forForms()` does the same for every form in the template. Call `forElement()`,
-`forForm()` and `forForms()` from `onMount()` or later ([Lifecycle](#lifecycle)).
+`requestSubmit()`, and `reset()`; `$c().forForms()` does the same for every form in the template. Call `forElement()`,
+`forForm()`, and `forForms()` from `onMount()` or later ([Lifecycle](#lifecycle)).
 
 <details>
 <summary>JavaScript</summary>
@@ -966,7 +966,7 @@ parent element. Its settings drop the `c-each-` prefix: `mode`, `idkey`, `expres
 </ul>
 ```
 
-The browser's HTML parser drops or moves unknown elements inside `<select>`, `<datalist>`, `<optgroup>` and table
+The browser's HTML parser drops or moves unknown elements inside `<select>`, `<datalist>`, `<optgroup>`, and table
 elements, so lists there need the attribute form on the parent. A `<c-each>` can't be the template's top-level element.
 
 ### Options of a `select`
@@ -976,7 +976,7 @@ change, whichever of the two attributes comes first.
 
 ## Filters
 
-The `$c().createFilter(expression)` method builds a filtered, sorted or limited view of a list in the model, which
+The `$c().createFilter(expression)` method builds a filtered, sorted, or limited view of a list in the model, which
 follows the list as it changes. The filter's `items()` method returns the current result, so a template shows it with
 `c-each="m().visible.items()"`.
 
@@ -993,10 +993,10 @@ The steps apply in order. Each parameter is an expression; when its value change
 builder ends with one of these methods:
 
 - The `build()` method returns a `Filter`.
-- The `limited()` method returns a `LimitOffsetFilter`, with `setLimit`, `setOffset`, `setLimitAndOffset` and their
+- The `limited()` method returns a `LimitOffsetFilter`, with `setLimit`, `setOffset`, `setLimitAndOffset`, and their
   getters.
 - The `paged()` method returns a `PagedFilter`, with pages of 10 items by default, numbered from 0. It has `setPage`,
-  `setPageSize`, `toNext`, `toPrevious`, `toStart`, `toEnd`, `getTotalPages`, `isAtBeginning`, `isAtEnd`, `isMoreBefore`
+  `setPageSize`, `toNext`, `toPrevious`, `toStart`, `toEnd`, `getTotalPages`, `isAtBeginning`, `isAtEnd`, `isMoreBefore`,
   and `isMoreAfter`. The page is kept within bounds when the list or the page size changes.
 
 The `filter.extend()` method starts a new builder whose list is that filter's result.
@@ -1184,7 +1184,7 @@ class Timer extends Component {
 Components form a tree. A component's template holds its child components in three kinds of container: regions, which
 hold one at a time; series, which hold any number in an order code sets; and [`c-each`](#lists-with-c-each) lists,
 written as the `c-each` attribute or the `<c-each>` element, which hold one component per item of an array, plus their
-`first`, `last` and `empty` components. This chapter covers regions and series.
+`first`, `last`, and `empty` components. This chapter covers regions and series.
 
 ### Regions
 
@@ -1195,7 +1195,7 @@ written as the `c-each` attribute or the `<c-each>` element, which hold one comp
 | `name` | The name used to reach the region from code. A region without one can't be reached. |
 | `value` | An expression whose value the region's component gets by calling `v()` (or `$c().getValue()`) |
 | `path` | The id of, or a [path](#paths) to, a component [registered](#contexts-and-dependency-injection) in a context, placed in the region when it is mounted |
-| `lock` | Once the region holds a component, replacing it, removing it or moving it elsewhere throws a `LockedRegionError` |
+| `lock` | Once the region holds a component, replacing it, removing it, or moving it elsewhere throws a `LockedRegionError` |
 
 A region with a `path` and no `name` is locked.
 
@@ -1349,27 +1349,27 @@ stateDiagram-v2
 ```
 
 - The `onMount()` method runs when the component is first placed on the [stage](#the-stage) (the app's root), in a
-  region, in a series or in a `c-each` list (attribute or element). Its template's bindings are set up just before it.
+  region, in a series, or in a `c-each` list (attribute or element). Its template's bindings are set up just before it.
 - The `onUnmount()` method runs when it is removed.
 - The `onRemount()` method runs each time it is placed again. Moving a component from one region or series to another,
   even within the same component, runs `onUnmount()` and then `onRemount()`.
 
-The components inside a component, in its regions, series and `c-each` lists at any depth, leave the page with it. When
+The components inside a component, in its regions, series, and `c-each` lists at any depth, leave the page with it. When
 it is removed, it gets `onUnmount()` first and then each component inside it, from the top down, so a component's
 `onUnmount()` still finds its children mounted. When it is placed again, the components inside it get `onRemount()`
 first, from the bottom up, and the component itself last, so its `onRemount()` finds them mounted again. Releasing the
 stage with `$release()`, which Cydran also does when the page unloads, removes the whole app in the same way, so every
 mounted component's `onUnmount()` runs. Hiding an element with `c-if` doesn't remove the components inside it.
-A `c-each` list's `empty`, `first` and `last` components are on the page only while the list shows them. Each one gets
+A `c-each` list's `empty`, `first`, and `last` components are on the page only while the list shows them. Each one gets
 `onMount()` the first time the list shows it, `onUnmount()` when the list stops showing it, and `onRemount()` when the
 list shows it again.
 
 There is no `onInit()` and no hook for being discarded. Set fields up in the constructor; do work that needs the
-component's regions, elements or properties in `onMount()`. While a component is unmounted its intervals and watches
+component's regions, elements, or properties in `onMount()`. While a component is unmounted its intervals and watches
 stop and its view isn't updated, but its message handlers still run. When it is placed again, a watch whose value
 changed fires once and the view shows the current model.
 
-The `$c()` methods `regions()`, `forSeries()`, `forElement()`, `forForm()`, `forForms()` and `properties()` work only
+The `$c()` methods `regions()`, `forSeries()`, `forElement()`, `forForm()`, `forForms()`, and `properties()` work only
 once the component has been mounted for the first time; before that they throw a `ComponentReadinessError`. Call them
 from `onMount()` or later. The other `$c()` methods also work in the constructor.
 
@@ -1575,11 +1575,11 @@ Above the root context is Cydran's global context, which holds the built-in beha
 
 A component belongs to a context. One resolved from a context, for example with `setComponentByObjectId`, belongs to
 that context. One created with `new` takes the context of whatever holds it: on the stage, the root context; in a
-region, series or `c-each` list (attribute or element), the context of the component that holds it.
+region, series, or `c-each` list (attribute or element), the context of the component that holds it.
 
 ### Capabilities
 
-A capability is a function that receives a context and sets it up: it registers objects, adds scope items and registers
+A capability is a function that receives a context and sets it up: it registers objects, adds scope items, and registers
 behaviors. The function passed to `create()` is the root capability, which Cydran calls with the root context. The
 `addChild(name, capability)` method calls one with the new child context, and `context.configure(capability)` calls one
 with an existing context, so an app can split its setup into functions, for example one per feature.
@@ -1649,7 +1649,7 @@ order the constructor takes them, and end with `build()`. Then pass the result t
 `registerPrototype()` after the class.
 
 Cydran works the values out each time it creates the object, which is once for a singleton and on every lookup for a
-prototype. It looks up other registered objects, reads properties and creates loggers as the builder says. A class
+prototype. It looks up other registered objects, reads properties, and creates loggers as the builder says. A class
 registered without a builder is created with no arguments.
 
 A factory function registered with `registerSingletonWithFactory()` or `registerPrototypeWithFactory()` gets the same
@@ -1745,8 +1745,8 @@ follow the app's structure: `root.addChild("admin").addChild("users")` creates `
 full name is `admin.users`. An id that a context doesn't have is looked up in its parent, then in that context's parent,
 and so on up to the root context and Cydran's global context ([Resolving across contexts](#resolving-across-contexts)).
 
-The `getChild(name)`, `hasChild(name)` and `removeChild(name)` methods manage children, and `getParent()`, `getRoot()`,
-`getName()` and `getFullName()` describe a context's place in the tree.
+The `getChild(name)`, `hasChild(name)`, and `removeChild(name)` methods manage children, and `getParent()`, `getRoot()`,
+`getName()`, and `getFullName()` describe a context's place in the tree.
 
 <details>
 <summary>JavaScript</summary>
@@ -1826,7 +1826,7 @@ An object path ends with an object's id. The `getObject()` method of a context a
 an id, and so do a region's `path` attribute and the builder's `with()` and `withProvider()` methods. The builder counts
 a path from the context the object is created in, the one `withContext()` gives. The parts before the id lead to a
 context, and the id is then looked up there and in its parents, as usual. From the context `admin.users`, in an app with
-the contexts `admin`, `admin.users` and `billing`:
+the contexts `admin`, `admin.users`, and `billing`:
 
 | Path | Looks the id up starting at |
 |---|---|
@@ -2035,7 +2035,7 @@ function rootCapability(context: Context): void {
 
 </details>
 
-Items can be added, replaced and removed at any time, including after `start()`. The change reaches every component
+Items can be added, replaced, and removed at any time, including after `start()`. The change reaches every component
 below that scope, in child contexts too. Changing the scope doesn't start a digest, so a component shows the change at
 its next [digest](#change-detection), such as after a `c-on*` handler or a call to `$c().sync()`. An item that is an
 object can also be changed in place, with no new `add()` call.
@@ -2077,8 +2077,8 @@ const stage = create("#app", {
 </details>
 
 A component reads them with `$c().properties().get(key)`; a context with `getProperties().get(key)`. Other reads are
-`getAsString`, `isDefined`, `isTruthy`, `isFalsy`, `keys()` and `snapshot()`. A context's properties can be changed
-with `set`, `load`, `remove`, `clear` and `modify(key, fn)`.
+`getAsString`, `isDefined`, `isTruthy`, `isFalsy`, `keys()`, and `snapshot()`. A context's properties can be changed
+with `set`, `load`, `remove`, `clear`, and `modify(key, fn)`.
 
 ### Cydran's properties
 
@@ -2170,7 +2170,7 @@ class Title extends Component {
 
 ## Logging
 
-A logger has the methods `trace`, `debug`, `info`, `warn`, `error` and `fatal`, each taking a message and any further
+A logger has the methods `trace`, `debug`, `info`, `warn`, `error`, and `fatal`, each taking a message and any further
 values. The `if...` variants, such as `ifDebug(() => expensive())`, take a function that is called only when the level
 lets the message through. The levels, from lowest, are `trace`, `debug`, `info`, `warn`, `error`, `fatal`, and
 `disabled` turns logging off.
@@ -2258,7 +2258,7 @@ create(
 
 Messages go to the appenders listed in `cydran.logging.appenders`. The default, `consoleAppender`, writes to the browser
 console. To send messages elsewhere, register an object that implements `Appender` (`getId`, `getAlias`, and one method
-per level taking the label, message, error and further values) and add its id to the list. The console appender stays in
+per level taking the label, message, error, and further values) and add its id to the list. The console appender stays in
 the list unless `cydran.logging.allow-suppress-default-appender` is `true`.
 
 In this example the app keeps its last 50 log messages in memory, for example to attach them to a bug report. The
@@ -2398,7 +2398,7 @@ create("#app", { "cydran.logging.level": "info", "cydran.logging.appenders": "re
 ## Messaging
 
 Components and services talk to each other through messages, without holding references to each other. A message has
-a name, an optional payload and a channel. The channel is a namespace that keeps message names from different parts of
+a name, an optional payload, and a channel. The channel is a namespace that keeps message names from different parts of
 an app apart; the name says what happened and what payload to expect.
 
 A component sends with `$c().send(name, payload?)`, then names the channel with `onChannel(channel)`, then says where
@@ -2481,7 +2481,7 @@ class ProductButton extends Component {
 
 </details>
 
-### Messages, channels and payloads
+### Messages, channels, and payloads
 
 Every message has three parts:
 
@@ -2518,12 +2518,12 @@ How delivery works:
 |---|---|
 | `PARENT` | The component that contains the sender |
 | `PARENTS` | Every component above the sender |
-| `IMMEDIATE_CHILDREN` | The components directly in the sender's regions, series and `c-each` lists (attribute or element) |
+| `IMMEDIATE_CHILDREN` | The components directly in the sender's regions, series, and `c-each` lists (attribute or element) |
 | `DESCENDANTS` | Every component below the sender |
 | `ROOT` | The topmost component above the sender, or the sender itself when nothing contains it |
 | `GLOBALLY` | The topmost component and every component below it, the sender included |
 
-A component's children are the components in its regions, its series and its `c-each` lists in either form, including
+A component's children are the components in its regions, its series, and its `c-each` lists in either form, including
 list components that aren't shown at the moment (such as an `empty` template while there are items). The topmost
 component is the one set on the stage; components added with the stage's `before()` and `after()` are separate trees.
 
@@ -2542,11 +2542,11 @@ A context passes a message on to its listeners, including the components that
 
 ### Services and other non-Cydran objects
 
-A complete app is more than its components. Data access, business rules, API clients and state shared between screens
+A complete app is more than its components. Data access, business rules, API clients, and state shared between screens
 belong in plain classes that know nothing about the page, and Cydran supports them without making them extend any Cydran
 class. They are [registered](#registering-objects) in a context like components, so other objects can ask for them by
 id, and an [arguments builder](#constructor-arguments) gives them what they need through their constructors: other
-registered objects, a [logger](#logging) or [property](#properties) values.
+registered objects, a [logger](#logging), or [property](#properties) values.
 
 They also take part in messaging through dependency injection. The `argumentsBuilder().withTransmitter()` method injects
 a `Transmitter`, whose `send(propagation, channel, name, payload?, startFrom?)` sends to contexts, starting from the
@@ -2718,8 +2718,8 @@ class Shell extends Component {
 
 </details>
 
-The events are `BEFORE_`/`AFTER_` with `CHILD_ADDED`, `CHILD_CHANGED` and `CHILD_REMOVED` (for the component's
-regions; the payload's `name` is the region's name) and with `PARENT_ADDED`, `PARENT_CHANGED` and `PARENT_REMOVED` (for
+The events are `BEFORE_`/`AFTER_` with `CHILD_ADDED`, `CHILD_CHANGED`, and `CHILD_REMOVED` (for the component's
+regions; the payload's `name` is the region's name) and with `PARENT_ADDED`, `PARENT_CHANGED`, and `PARENT_REMOVED` (for
 the component itself), plus `COMPONENT_NESTING_CHANGED`.
 
 A subscription without a channel doesn't receive them. The channel belongs to Cydran: an app that sends its own messages
@@ -2808,7 +2808,7 @@ This shows "HELLO!", and follows `word` as it changes.
 - **`AbstractValueBehavior`** is for behaviors that follow an expression: `onChange(previous, current)` is called when
   the element is first set up and whenever the value changes. A [reducer](#reducing-the-expressions-value) converts
   the expression's value first.
-- **`AbstractBehavior`** is the base for everything else. Override `onMount()`, `onUnmount()` and `onRemount()`, read
+- **`AbstractBehavior`** is the base for everything else. Override `onMount()`, `onUnmount()`, and `onRemount()`, read
   the element with `getEl()`, the expression's value with `getMediator().get()`, and run the expression as an event
   handler with `invoke()`.
 - **Parameters** are further attributes on the same element, `c-<name>-<parameter>`, read with `getParams()`, with
@@ -2819,7 +2819,7 @@ This shows "HELLO!", and follows `word` as it changes.
 
 A behavior registered in a child context applies only to the components that
 [belong to that context](#contexts-and-dependency-injection). Registering a built-in id, such as
-`cydran:behavior:hidden:*`, replaces the built-in behavior there. `c-on*`, `c-each` as an element, regions, series and
+`cydran:behavior:hidden:*`, replaces the built-in behavior there. `c-on*`, `c-each` as an element, regions, series, and
 `{{ }}` are built into Cydran and can't be replaced.
 
 ### Reducing the expression's value
@@ -3149,7 +3149,7 @@ The `stateMachineBuilder(startState)` function builds a small state machine, ind
   does nothing.
 
 Callbacks and predicates receive the parameter passed to `submit` first, and the model second. An instance's
-`getState()`, `isState(state)` and `getModel()` methods read it.
+`getState()`, `isState(state)`, and `getModel()` methods read it.
 
 <details>
 <summary>JavaScript</summary>
@@ -3213,11 +3213,11 @@ exported, so check `error.name` rather than using `instanceof`. The ones an app 
 |---|---|
 | `TemplateError` | A template doesn't have exactly one top-level element, has a top-level `<script>`, or a `c-each` has invalid templates |
 | `SelectorError` | `create()`'s selector doesn't match exactly one element |
-| `ComponentReadinessError` | `regions()`, `forSeries()`, `forElement()`, `forForm()`, `forForms()` or `properties()` is called before the component's first mount ([Lifecycle](#lifecycle)) |
+| `ComponentReadinessError` | `regions()`, `forSeries()`, `forElement()`, `forForm()`, `forForms()`, or `properties()` is called before the component's first mount ([Lifecycle](#lifecycle)) |
 | `UnknownMethodError` | A subscription names a method the object doesn't have |
 | `UnknownRegionError` | `regions().set()` names a region the template doesn't declare |
-| `LockedRegionError` | A locked region's component is replaced, removed or moved elsewhere |
-| `UnknownElementError` | `forElement()`, `forForm()` or `forSeries()` names nothing in the template |
+| `LockedRegionError` | A locked region's component is replaced, removed, or moved elsewhere |
+| `UnknownElementError` | `forElement()`, `forForm()`, or `forSeries()` names nothing in the template |
 | `BoundsError` | A series index is out of range |
 | `DuplicateComponentError` | A component is added to a series that already holds it |
 | `MalformedOnEventError` | A `c-on<event>` attribute's event name isn't letters only |
@@ -3320,10 +3320,10 @@ document.
 - The `start()` method starts the stage and returns the harness. Everything happens before it returns, so the test can
   check the page on the next line.
 - The `getComponent()` method returns the component. Before `start()` it returns `undefined`.
-- The `getContext()`, `getStage()`, `getWindow()` and `getDocument()` methods return the root context, the stage, and
+- The `getContext()`, `getStage()`, `getWindow()`, and `getDocument()` methods return the root context, the stage, and
   the harness's window and document.
 - The `stop()` method stops the stage. The page keeps the content it had.
-- The `reset()` method stops the stage and replaces the window, the document and the stage with new ones. Register the
+- The `reset()` method stops the stage and replaces the window, the document, and the stage with new ones. Register the
   test's objects again, then call `start()`, which makes a new component.
 
 A harness created in `beforeEach()` and stopped in `afterEach()` gives every test a fresh page.
@@ -3331,7 +3331,7 @@ A harness created in `beforeEach()` and stopped in `afterEach()` gives every tes
 ### Providing objects
 
 A component that gets objects from its context can be given test versions of them. The `registerConstant()`,
-`registerPrototype()` and `registerSingleton()` methods take the same arguments as a context's
+`registerPrototype()`, and `registerSingleton()` methods take the same arguments as a context's
 [methods](#registering-objects) and register in the root context, which a component the harness makes can reach. Call
 them before `start()`. To test a component that is itself registered, let the function given to the constructor ask
 the context for it:
@@ -3428,7 +3428,7 @@ describe("Greeting", () => {
 
 </details>
 
-The `registerConstantGlobally()`, `registerPrototypeGlobally()` and `registerSingletonGlobally()` methods register in
+The `registerConstantGlobally()`, `registerPrototypeGlobally()`, and `registerSingletonGlobally()` methods register in
 Cydran's global context instead. That context is shared by every harness in the same test file, so an object
 registered there in one test is still there in the next.
 
@@ -3443,7 +3443,7 @@ of what it returns run that query on the harness's page:
 | `forLabelText(text)` | The text of their label |
 | `forPlaceholderText(text)` | Placeholder |
 | `forText(text)` | Text content |
-| `forDisplayValue(value)` | The current value of an input, select or text area |
+| `forDisplayValue(value)` | The current value of an input, select, or text area |
 | `forAltText(text)` | `alt` text |
 | `forTitle(text)` | `title` attribute |
 | `forTestId(id)` | `data-testid` attribute |
@@ -3456,7 +3456,7 @@ of what it returns run that query on the harness's page:
 | `getAll()`, `queryAll()`, `findAll()` | All the matching elements, in the same three ways |
 
 Each method takes an optional `options` argument, passed on to Testing Library, so
-`forRole("button").get({ name: "Save" })` finds the button labelled "Save". A failed `get()` throws a
+`forRole("button").get({ name: "Save" })` finds the button labeled "Save". A failed `get()` throws a
 `TestingLibraryElementError` that describes the page.
 
 ### Acting on elements
@@ -3480,7 +3480,7 @@ Cydran updates the page before each action returns.
 ### Checking results
 
 The `expect()` method of a `for...` result gives `textContent()`, `trimmedTextContent()` (without the spaces around the
-text) and `selectedValues()` (the values of a select's selected options, as an array). Each returns Jest's `expect()`
+text), and `selectedValues()` (the values of a select's selected options, as an array). Each returns Jest's `expect()`
 for that value, so any Jest matcher follows. The harness's `expectBody()` method does the same for the HTML of the
 whole page. A test can also read the component's fields through the `getComponent()` method:
 
@@ -3596,7 +3596,7 @@ describe("Signup", () => {
 
 </details>
 
-## Security, requirements and packaging
+## Security, requirements, and packaging
 
 **Expressions are code.** Template expressions are compiled with the `Function` constructor, much like `eval`. Write
 them yourself; never build a template or expression from user input.
@@ -3617,7 +3617,7 @@ The package `@cydran/cydran` contains these files:
 | `dist/cydran.d.ts` | Type definitions |
 
 The package's `exports` map sends `import` to the ES module and `require` to the UMD file. TypeScript finds the types
-on its own. Only the package itself, `dist/*` and `package.json` can be imported; a path such as
+on its own. Only the package itself, `dist/*`, and `package.json` can be imported; a path such as
 `@cydran/cydran/src/...` fails.
 
 TypeScript compiled to CommonJS gets the UMD file, because its imports become `require` calls. If a dependency
@@ -3637,7 +3637,7 @@ TypeScript compiled to CommonJS gets the UMD file, because its imports become `r
   parameters.
 - **Name a channel per feature**, so message names in different features can't collide.
 - **Set up in the constructor, act in `onMount()`.** Fields and subscriptions belong in the constructor; work that
-  needs regions, elements or properties waits for the mount.
+  needs regions, elements, or properties waits for the mount.
 - **Call `sync()` after changes Cydran can't see**, such as ones made when a request completes.
 
 ## Upgrading to 0.7.0
@@ -3668,6 +3668,8 @@ From 0.6.x:
   `padStart()` and `padEnd()`, `enumKeys` with `Object.keys()` (leaving out numeric keys), and `JSType` with the type
   names `typeof` returns, such as `"string"`. The `setStrictTypeChecksEnabled()` function had no effect, and nothing
   used the `ArgumentType` enum or the `ArgumentOption` and `PropFlagVals` types; drop any import of them.
+- A few error messages are worded differently. Code that compares an error's message should check `error.name`
+  instead ([Errors](#errors)).
 
 From earlier versions:
 
@@ -3694,9 +3696,9 @@ The [changelog](CHANGELOG.md) lists every change.
 | State machines | `stateMachineBuilder` |
 | Utilities | `isDefined`, `requireNotNull`, `requireValid`, `merge`, `overlay`, `uuidV4` |
 
-The type definitions also export the interfaces used in this guide, such as `Context`, `Stage`, `Logger`, `Filter`
+The type definitions also export the interfaces used in this guide, such as `Context`, `Stage`, `Logger`, `Filter`,
 and `Transmitter`, and the value types `MessagePayload`, `ModelValue`, `PropertyValue`, `ScopeItem`, `ListItem`,
-`InstanceArgument`, `ConstructorArgument` and `LogArgument`. Each of those is `unknown` under another name, which says
+`InstanceArgument`, `ConstructorArgument`, and `LogArgument`. Each of those is `unknown` under another name, which says
 what the value is for.
 
 ### `$c()` methods
@@ -3713,7 +3715,7 @@ The `$c()` method returns a component's access to Cydran. These are its methods:
 | `onMessage(name)` | Subscribe a method to a message |
 | `onExpressionValueChange(expression)` | Call a method when an expression's value changes ([Change detection](#change-detection)) |
 | `onInterval(millis?)` | Call a method repeatedly while mounted ([Intervals](#intervals)) |
-| `createFilter(expression)` | Build a filtered, sorted or paged view of a list ([Filters](#filters)) |
+| `createFilter(expression)` | Build a filtered, sorted, or paged view of a list ([Filters](#filters)) |
 | `sync()` | Update the page after a change Cydran can't see |
 | `evaluate(expression)` | Evaluate an expression as the template would |
 | `getValue()` | The value its region passes in, which `v()` returns in the template |
@@ -3723,7 +3725,7 @@ The `$c()` method returns a component's access to Cydran. These are its methods:
 | `scope()` | The component's scope ([Scope](#scope)) |
 | `getLogger()` | The component's logger ([Logging](#logging)) |
 | `metadata()` | The `metadata` option, through `get(name)` and `has(name)` |
-| `getName()`, `getId()`, `getPrefix()` | The component's name, generated id and attribute prefix |
+| `getName()`, `getId()`, `getPrefix()` | The component's name, generated id, and attribute prefix |
 | `getEl()` | The component's top-level element |
 | `getParent()` | The component that contains it |
 | `isMounted()`, `isConnected()` | Whether it is mounted, and whether it and every component above it are placed, up to the stage |
@@ -3753,7 +3755,7 @@ Where a message sent to components goes, relative to the sending component ([Com
 |---|---|
 | `GLOBALLY` | The topmost component and every component below it, the sender included |
 | `DESCENDANTS` | Every component below the sender |
-| `IMMEDIATE_CHILDREN` | The components directly in the sender's regions, series and `c-each` lists |
+| `IMMEDIATE_CHILDREN` | The components directly in the sender's regions, series, and `c-each` lists |
 | `PARENT` | The component that contains the sender |
 | `PARENTS` | Every component above the sender |
 | `ROOT` | The topmost component above the sender, or the sender itself when nothing contains it |
@@ -3770,7 +3772,7 @@ when a region changes, not a series or a `c-each` list. The `PARENT` events conc
 | `AFTER_CHILD_ADDED` | A component has been placed in one of the component's empty regions |
 | `BEFORE_CHILD_REMOVED` | One of the component's regions is about to be cleared |
 | `AFTER_CHILD_REMOVED` | One of the component's regions has been cleared |
-| `BEFORE_CHILD_CHANGED` | Any set of one of the component's regions is about to happen, including an add, a removal or a replacement |
+| `BEFORE_CHILD_CHANGED` | Any set of one of the component's regions is about to happen, including an add, a removal, or a replacement |
 | `AFTER_CHILD_CHANGED` | Any set of one of the component's regions has happened |
 | `BEFORE_PARENT_ADDED` | The component is about to be placed in a container while it has none |
 | `AFTER_PARENT_ADDED` | The component has been placed in a container while it had none |
@@ -3802,7 +3804,7 @@ The keys of Cydran's own [properties](#properties), so code can name them withou
 | `CYDRAN_LOG_COLOR_PREFIX` | `cydran.logging.color` | Start of the console color keys, such as `cydran.logging.color.info`; not read in 0.7.0 |
 | `CYDRAN_LOG_LABEL` | `cydran.logging.label` | Not read in 0.7.0 |
 | `CYDRAN_LOG_LABEL_VISIBLE` | `cydran.logging.label.visible` | Not read in 0.7.0 |
-| `CYDRAN_LOG_PREAMBLE_ORDER` | `cydran.logging.preamble.order` | The order of time, level and name before each console message; not read in 0.7.0 |
+| `CYDRAN_LOG_PREAMBLE_ORDER` | `cydran.logging.preamble.order` | The order of time, level, and name before each console message; not read in 0.7.0 |
 | `CYDRAN_LOG_STRATEGY` | `cydran.logging.strategy` | Not read in 0.7.0 |
 | `CYDRAN_STRICT_ENABLED` | `cydran.strict.enabled` | Strict mode: extra checks of templates and settings |
 | `CYDRAN_STRICT_STARTPHRASE` | `cydran.strict.startphrase` | Text of the start-up message logged at `info` in strict mode |

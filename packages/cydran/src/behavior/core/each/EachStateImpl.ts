@@ -92,9 +92,9 @@ class EachStateImpl implements EachState {
 	}
 
 	/**
-	 * Gives the empty, first and last components the list now shows their parent, and takes it from those it no
+	 * Gives the empty, first, and last components the list now shows their parent, and takes it from those it no
 	 * longer shows. Setting the parent mounts a utility when the parent is mounted, and clearing it unmounts it, so a
-	 * utility is mounted, connected and digested only while it is on the page.
+	 * utility is mounted, connected, and digested only while it is on the page.
 	 */
 	public updateUtilities(placement: EachPlacement): void {
 		for (const utility of [this.empty, this.first, this.last]) {

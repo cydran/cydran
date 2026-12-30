@@ -65,7 +65,7 @@ class OtherVisitor implements ElementVisitor<HTMLElement, ComponentInternals> {
 
 				if (!regex.test(eventName)) {
 					throw new MalformedOnEventError(
-						`Event expressor '${eventName}' MUST correspond to a valid event in the runtime environment`
+						`Event expressor "${eventName}" MUST correspond to a valid event in the runtime environment`
 					);
 				}
 
