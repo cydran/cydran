@@ -64,3 +64,4 @@ A DOM environment with `WeakRef` (browsers from 2021 or later).
 - [Changelog](CHANGELOG.md)
 - [License](LICENSE) (MIT)
 - [Code of conduct](CODE_OF_CONDUCT.md)
+- [Security](SECURITY.md)

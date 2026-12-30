@@ -21,17 +21,19 @@ cydran package built in this repository.
 
 ## Building from source
 
-You need Node 22 or later. CI builds with Node 22 and 24 on Linux, and Node 26 on Linux, macOS and Windows.
+You need Node 22 (22.22.2 or later), 24 (24.15 or later) or 26, the versions Lerna 10 supports. CI builds with Node 22
+and 24 on Linux, and Node 26 on Linux, macOS and Windows.
 
 From the repository root:
 
 ```shell
-npm run install    # installs every package (not plain npm install)
+npm install        # installs the root's tools, then every package
 npm run rebuild    # cleans, then validates, tests and builds every package
 npm run test       # runs the tests of every package
 ```
 
-`npm run install` runs `npm install` in each package in turn. A plain `npm install` installs only the root's own tools.
+`npm install` installs the root's tools (Lerna and Nx), then runs the root's `install` script, which runs `npm install`
+in each package in turn. `npm run install` runs only that script, so it reinstalls the packages without the root's tools.
 `npm run rebuild` is the full check to run before a pull request. `npm run build` does the same without cleaning first,
 and `npm run validate` runs only the validation.
 
