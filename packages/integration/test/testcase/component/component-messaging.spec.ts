@@ -11,7 +11,7 @@ import { Harness } from "@cydran/testsupport";
 import { afterEach, beforeEach, describe, expect, test } from "@jest/globals";
 
 /*
- * Sends with toComponents(...) over a tree of components in regions, a series and both forms of c-each, and checks
+ * Sends with toComponents(...) over a tree of components in regions, a series, and both forms of c-each, and checks
  * which components receive the message, and how often.
  */
 
@@ -231,7 +231,7 @@ describe("Component messaging", () => {
 		return received.slice().sort();
 	}
 
-	test("IMMEDIATE_CHILDREN reaches region, series and both c-each forms, with first, last and empty", () => {
+	test("IMMEDIATE_CHILDREN reaches region, series, and both c-each forms, with first, last, and empty", () => {
 		app().ping(ToComponents.IMMEDIATE_CHILDREN);
 
 		expect(sorted()).toEqual(

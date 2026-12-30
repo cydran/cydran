@@ -369,7 +369,7 @@ class ListHolder extends Component {
 
 }
 
-describe("A list's empty, first and last components", () => {
+describe("A list's empty, first, and last components", () => {
 	let harness: Harness<ListHolder>;
 
 	function mounted(): string[] {

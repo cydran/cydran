@@ -109,7 +109,7 @@ function text(): string {
 	return document.body.textContent.replace(/\s+/g, " ").trim();
 }
 
-describe("Stage, intervals, scope, implicit components and component contexts", () => {
+describe("Stage, intervals, scope, implicit components, and component contexts", () => {
 	let stage: Stage = null as unknown as Stage;
 
 	beforeEach(() => {
@@ -121,7 +121,7 @@ describe("Stage, intervals, scope, implicit components and component contexts", 
 		jest.useRealTimers();
 	});
 
-	test("onInterval runs while mounted, pauses while unmounted and updates the view", () => {
+	test("onInterval runs while mounted, pauses while unmounted, and updates the view", () => {
 		jest.useFakeTimers();
 		stage = create("body", QUIET);
 		stage.start();

@@ -165,7 +165,7 @@ describe("Standard types through the published package", () => {
 		expect(counter.reduced[counter.reduced.length - 1]).toBe("n1");
 	});
 
-	test("log arguments, model values and list items accept any value", () => {
+	test("log arguments, model values, and list items accept any value", () => {
 		const logArguments: LogArgument[] = ["text", 1, null, { key: "value" }];
 		const modelValue: ModelValue = "model";
 		const items: ListItem[] = [{ id: 1 }, "two", 3];
