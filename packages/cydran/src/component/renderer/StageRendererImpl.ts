@@ -27,7 +27,7 @@ class StageRendererImpl implements Renderer {
 		const eLength = elements ? elements.length : 0;
 
 		if (eLength !== 1) {
-			throw new SelectorError(`CSS selector MUST identify single HTMLElement: '${this.selector}' - ${eLength} found`);
+			throw new SelectorError(`CSS selector MUST identify single HTMLElement: "${this.selector}" - ${eLength} found`);
 		}
 
 		const element: HTMLElement = elements[0];

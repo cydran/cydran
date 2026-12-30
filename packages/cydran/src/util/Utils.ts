@@ -500,7 +500,7 @@ function resolveNamedMethod(
 	requireType("string", name, argName);
 
 	if (!hasMethod(thisObject, name)) {
-		throw new UnknownMethodError(`${extractClassName(thisObject)} has no method named '${name}'`);
+		throw new UnknownMethodError(`${extractClassName(thisObject)} has no method named "${name}"`);
 	}
 
 	return thisObject[name] as (...args: unknown[]) => unknown;

@@ -157,7 +157,7 @@ describe("Component", () => {
 
 		expect(thrown).not.toBeNull();
 		expect("TemplateError").toEqual(thrown.name);
-		expect("Template must be a string, HTMLElement or Renderer - object").toEqual(thrown.message);
+		expect("Template must be a string, HTMLElement, or Renderer - object").toEqual(thrown.message);
 	});
 
 	test('Component - setChild("<invalid_name>") - catch error', () => {

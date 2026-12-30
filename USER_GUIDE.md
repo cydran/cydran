@@ -3668,6 +3668,8 @@ From 0.6.x:
   `padStart()` and `padEnd()`, `enumKeys` with `Object.keys()` (leaving out numeric keys), and `JSType` with the type
   names `typeof` returns, such as `"string"`. The `setStrictTypeChecksEnabled()` function had no effect, and nothing
   used the `ArgumentType` enum or the `ArgumentOption` and `PropFlagVals` types; drop any import of them.
+- A few error messages are worded differently. Code that compares an error's message should check `error.name`
+  instead ([Errors](#errors)).
 
 From earlier versions:
 

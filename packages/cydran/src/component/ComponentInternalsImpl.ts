@@ -401,7 +401,7 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		requireValid(name, "name", REGION_NAME);
 
 		if (!this.hasRegion(name)) {
-			throw new UnknownRegionError(`Region '${name}' is unknown and must be declared in component template.`);
+			throw new UnknownRegionError(`Region "${name}" is unknown and must be declared in component template.`);
 		}
 
 		const hasComponent: boolean = this.getRegion(name).hasComponent();
@@ -422,7 +422,7 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		requireNotNull(componentId, "componentId");
 
 		if (!this.hasRegion(name)) {
-			throw new UnknownRegionError(`Region '${name}' is unknown and must be declared in component template.`);
+			throw new UnknownRegionError(`Region "${name}" is unknown and must be declared in component template.`);
 		}
 
 		let component: Nestable = this.getObject(componentId);
@@ -873,7 +873,7 @@ class ComponentInternalsImpl implements ComponentInternals, Tellable {
 		}
 
 		if (!isDefined(this.renderer)) {
-			throw new TemplateError(`Template must be a string, HTMLElement or Renderer - ${templateType}`);
+			throw new TemplateError(`Template must be a string, HTMLElement, or Renderer - ${templateType}`);
 		}
 	}
 

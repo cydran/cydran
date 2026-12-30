@@ -180,7 +180,8 @@ All dates and times are in UTC, and say so.
   accessors), a member of an object a *method* (`stage.setComponent()`, `$c().sync()`), and `new X(...)` the `X`
   *constructor*. A chain such as `$c().onInterval(ms).invoke("name")` is a *method chain*.
 - Open a sentence about an argument with "The `foo` argument", one about a field with "The `foo` field", and one about
-  a property of an options object with "The `prefix` option".
+  a property of an options object with "The `prefix` option". Error and log messages are exempt: they may start with
+  the name of the value they report on (`id shall not be null`).
 - The accessors return values: `m()` returns the component; it isn't the component.
 
 ### Exceptions
