@@ -83,8 +83,9 @@ browsers, single specs, configuration and troubleshooting.
 ## How the tasks run (Lerna and Nx)
 
 The root scripts run each task in every package through Lerna, which hands the ordering to Nx (`nx.json`). For each
-package, Nx runs `validate`, then `test`, then `build`, after building the packages it depends on. Nx caches these
-tasks and skips one whose inputs haven't changed; `npm run rebuild` (or `npm run clean`) clears the cache.
+package, Nx runs `validate`, then `test`, then `build`, after building the packages it depends on. Nx caches these tasks
+in `.nx/cache`, one cache per clone or worktree, and skips a task whose inputs haven't changed. `npm run rebuild` (or
+`npm run clean`) clears the cache.
 
 Lerna can hang after printing `lerna success`. Its work is done by then, so stop it (Ctrl+C).
 
