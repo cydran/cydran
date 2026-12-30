@@ -5,7 +5,7 @@ request. How the code base is built and tested is in the [developer guide](DEVEL
 
 ## Start with an issue
 
-Open an issue before starting work, using the bug report, feature request or task form. A short discussion there
+Open an issue before starting work, using the bug report, feature request, or task form. A short discussion there
 avoids work on a change that doesn't fit, and gives the pull request an issue number to refer to.
 
 ## Branches
@@ -20,7 +20,7 @@ which holds the last release. Create your branch from the release branch and nam
 ## Pull requests
 
 Open the pull request against the release branch, not `master`. Say which issue it belongs to (`Part of #N`), what
-it changes and how you checked it.
+it changes, and how you checked it.
 
 Merging into a release branch doesn't close the issue, because GitHub closes issues only for merges into the
 default branch. A maintainer closes it by hand after the merge.
@@ -42,6 +42,12 @@ Remove unused devDependencies from the library packages (#874)
 
 The body says what changed and why.
 
+## Writing style
+
+Commit messages, pull requests, changelog entries, documentation, comments, and messages in the code follow the
+[style guide](DEVELOPER_GUIDE.md#style-guide) in the developer guide: American English, the Oxford comma, and the
+rules for writing about the API.
+
 ## Checks
 
 Before opening the pull request, run the full build from the repository root:
@@ -50,8 +56,8 @@ Before opening the pull request, run the full build from the repository root:
 npm run rebuild
 ```
 
-It validates, tests and builds every package; the [developer guide](DEVELOPER_GUIDE.md#building-from-source)
-explains what it runs. CI runs on pushes to `release/*`, `feature/*` and `bug/*` branches in this repository, not on
+It validates, tests, and builds every package; the [developer guide](DEVELOPER_GUIDE.md#building-from-source)
+explains what it runs. CI runs on pushes to `release/*`, `feature/*`, and `bug/*` branches in this repository, not on
 pull requests from forks, so for a pull request from a fork your own run is the check.
 
 ## Review
