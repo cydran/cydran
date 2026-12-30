@@ -5,10 +5,9 @@ requirejs.config({
 });
 
 requirejs(["dist/cydran", "App"], function(c, App) {
-	cydran.builder("#app")
-		.withInitializer(function() {
-			this.setComponent(new App());
+	c.create("#app", {})
+		.addInitializer({}, function(stage) {
+			stage.setComponent(new App());
 		})
-		.build()
 		.start();
 });

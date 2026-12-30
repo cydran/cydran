@@ -7,9 +7,10 @@ the page is ordinary HTML, and everything you know about the DOM still applies.
 This guide is written for Cydran 0.7.0. It assumes you know JavaScript or TypeScript and HTML. For a first look, the
 [quick start](QUICK_START.md) is shorter; this guide covers each part of Cydran in more depth.
 
-Every code example comes in two versions, JavaScript and TypeScript, each in a collapsed section: click the one you
-want to open it. The examples import from `@cydran/cydran`, as in a project that installs Cydran from npm and uses a
-bundler such as Vite. [Loading Cydran](#loading-cydran) shows the other ways to load it.
+Code examples come in two versions, JavaScript and TypeScript, each in a collapsed section: click the one you want to
+open it. Plain HTML and shell commands appear once. The examples import from `@cydran/cydran`, as in a project that
+installs Cydran from npm and uses a bundler such as Vite. [Loading Cydran](#loading-cydran) shows the other ways to load
+it.
 
 ## Contents
 
@@ -1652,7 +1653,8 @@ prototype. It looks up other registered objects, reads properties and creates lo
 registered without a builder is created with no arguments.
 
 A factory function registered with `registerSingletonWithFactory()` or `registerPrototypeWithFactory()` gets the same
-values, but as one array rather than as separate parameters.
+values, but as one array rather than as separate parameters:
+`registerPrototypeWithFactory("label", (args) => String(args[0]), argumentsBuilder().withArgument(0).build())`.
 
 The builder's methods, one for each argument:
 
@@ -1735,9 +1737,6 @@ function rootCapability(context: Context): void {
 
 </details>
 
-A factory function registered with arguments receives them as **one array**, not as separate parameters:
-`registerPrototypeWithFactory("label", (args) => String(args[0]), argumentsBuilder().withArgument(0).build())`.
-
 ### Child contexts
 
 The `context.addChild(name, initializer?)` method adds a child context and calls the initializer, a
@@ -1747,8 +1746,7 @@ full name is `admin.users`. An id that a context doesn't have is looked up in it
 and so on up to the root context and Cydran's global context ([Resolving across contexts](#resolving-across-contexts)).
 
 The `getChild(name)`, `hasChild(name)` and `removeChild(name)` methods manage children, and `getParent()`, `getRoot()`,
-`getName()` and `getFullName()` describe a context's place in the tree. The `configure(fn)` method calls the capability
-`fn` with the context.
+`getName()` and `getFullName()` describe a context's place in the tree.
 
 <details>
 <summary>JavaScript</summary>
@@ -2817,7 +2815,7 @@ This shows "HELLO!", and follows `word` as it changes.
   [defaults](#parameters-and-defaults) and [checks](#validating-parameters).
 - **Flags**, set with `setFlag`, change how Cydran treats the element: `BehaviorFlags.ROOT_PROHIBITED` forbids the
   behavior on a template's top-level element, and `BehaviorFlags.CHILD_CONSUMPTION_PROHIBITED` makes Cydran leave the
-  element's children to the behavior, as `c-if` and `c-each` do.
+  element's children to the behavior, as `c-each` does.
 
 A behavior registered in a child context applies only to the components that
 [belong to that context](#contexts-and-dependency-injection). Registering a built-in id, such as
@@ -3790,7 +3788,7 @@ Settings a [custom behavior](#custom-behaviors) passes to the `setFlag()` method
 | Value | Effect |
 |---|---|
 | `ROOT_PROHIBITED` | The behavior may not be used on a template's top-level element |
-| `CHILD_CONSUMPTION_PROHIBITED` | Cydran doesn't look for behaviors in the element's children, leaving them to this behavior, as `c-if` and `c-each` do |
+| `CHILD_CONSUMPTION_PROHIBITED` | Cydran doesn't look for behaviors in the element's children, leaving them to this behavior, as `c-each` does |
 
 #### `PropertyKeys`
 

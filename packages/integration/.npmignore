@@ -12,5 +12,4 @@ test/**
 cydran-*.tgz
 examples/**
 
-md_docs/**
 test.log

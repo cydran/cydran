@@ -252,4 +252,4 @@ This is the finished component.
 
 - The [user guide](USER_GUIDE.md) covers every part of Cydran in more depth: components, templates and behaviors,
   lists, regions, messaging, dependency injection, testing and the rest, with examples in JavaScript and TypeScript.
-- [README.md](README.md) describes the project and its packages.
+- [README.md](README.md) describes the project, and the [developer guide](DEVELOPER_GUIDE.md) its packages.

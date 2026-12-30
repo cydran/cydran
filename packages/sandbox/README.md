@@ -41,7 +41,7 @@ resulting DOM behavior and state, as well as test other areas of the framework.
 1. Install workspace dependencies from the **monorepo root**:
 
    ```shell
-   npm run install
+   npm install
    ```
 
 2. Build the framework the sandbox imports (from the monorepo root). The dev server serves the
@@ -107,7 +107,7 @@ npx playwright show-report                                    # open the HTML re
 - `baseURL` is `http://localhost:8085` (mirrors `vite.config.ts` `server`).
 - `retries: 2` — the app renders client-side, so a control's event listener can occasionally lose a
   race with a synthetic input event while the shared dev server is under parallel load.
-  Retries absorb these occurances.  That being said, a genuine failure still fails every attempt.
+  Retries absorb these occurrences. That being said, a genuine failure still fails every attempt.
   Playwright reports a retried-then-passed test as **flaky**, so any instability stays visible and
   future review and improvements can happen in future releases of Cydran.
 

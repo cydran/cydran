@@ -5,7 +5,7 @@ request. How the code base is built and tested is in the [developer guide](DEVEL
 
 ## Start with an issue
 
-Open an issue before starting work, using the bug report or feature request template. A short discussion there
+Open an issue before starting work, using the bug report, feature request or task form. A short discussion there
 avoids work on a change that doesn't fit, and gives the pull request an issue number to refer to.
 
 ## Branches

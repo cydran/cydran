@@ -54,6 +54,7 @@ A DOM environment with `WeakRef` (browsers from 2021 or later).
 
 - [Quick start](https://github.com/cydran/cydran/blob/master/QUICK_START.md)
 - [User guide](https://github.com/cydran/cydran/blob/master/USER_GUIDE.md)
-- [Changelog](https://github.com/cydran/cydran/blob/master/CHANGELOG.md)
 - [Contributing](https://github.com/cydran/cydran/blob/master/CONTRIBUTING.md)
+- [Changelog](https://github.com/cydran/cydran/blob/master/CHANGELOG.md)
+- [Security](https://github.com/cydran/cydran/blob/master/SECURITY.md)
 - [Repository](https://github.com/cydran/cydran)
