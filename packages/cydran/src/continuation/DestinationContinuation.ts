@@ -17,7 +17,7 @@ interface DestinationContinuation {
 	toContexts(propagation: ToContexts): void;
 
 	/**
-	 * Sends the message over the component hierarchy (components in regions, series and c-each).
+	 * Sends the message over the component hierarchy (components in regions, series, and c-each).
 	 * @param propagation The components to send the message to, relative to the sending component
 	 */
 	toComponents(propagation: ToComponents): void;

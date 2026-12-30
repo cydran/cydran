@@ -205,7 +205,7 @@ describe("Mediator.set takes the mediator's type", () => {
 		const target: { value: string } = { value: "before" };
 		const mediator: Mediator<string> = getStringMediator(target);
 
-		// @ts-expect-error Mediator<string>.set takes a string, so a number is rejected at compile time
+		// @ts-expect-error The Mediator<string>.set method takes a string, so a number is rejected at compile time
 		mediator.set(42);
 
 		expect(target.value).toBe(42);

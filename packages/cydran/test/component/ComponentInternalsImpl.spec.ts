@@ -642,7 +642,7 @@ describe("ComponentInternalsImpl mount digest", () => {
 		return (component as unknown as { ____internal$$cydran____: ComponentInternalsImpl }).____internal$$cydran____;
 	}
 
-	/** Records the order of the component's hook, its digests and the enabling of its intervals. */
+	/** Records the order of the component's hook, its digests, and the enabling of its intervals. */
 	function recordMount(component: Component): string[] {
 		const order: string[] = [];
 		const internals: ComponentInternalsImpl = internalsOf(component);

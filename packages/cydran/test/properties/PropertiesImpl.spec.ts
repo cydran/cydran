@@ -161,7 +161,7 @@ describe("PropertiesImpl", () => {
 	// - Value inherited from grandparent - returns true
 	// - Value inherited from parent - returns true
 	// - Value present locally - returns true
-	// - No present in grandparent, parent or local - returns false
+	// - No present in grandparent, parent, or local - returns false
 	// - Null key passed, error thrown
 
 	// Properties::extend(): MutableProperties;
