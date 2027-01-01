@@ -2,6 +2,10 @@
 
 All notable changes to Cydran are documented in this file.
 
+## [0.8.0](https://github.com/cydran/cydran/compare/v0.7.0...v0.8.0) (unreleased)
+
+In development on `release/0.8.0`. No pull requests have been merged yet.
+
 ## [0.7.0](https://github.com/cydran/cydran/compare/v0.6.0...v0.7.0) (2027-01-01 UTC)
 
 60 pull requests plus three direct commits, closing 60 issues (one of them, [#870](https://github.com/cydran/cydran/issues/870), an audit with no code change). This release fixes a run of component lifecycle, digest, and typing bugs found by auditing the user guide, lets components send messages over the component tree, and puts Cydran's loggers under one key convention. It moves `@cydran/build` into its own repository on npm and adds a user guide, a quick start, developer and contributing guides, and a style guide.
