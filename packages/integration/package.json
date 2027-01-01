@@ -56,7 +56,8 @@
 	"homepage": "https://github.com/cydran/cydran",
 	"cydran-build": {
 		"source-headers": {
-			"active": true
+			"active": true,
+			"include": ["src/**/*.ts", "test/**/*.ts", "test/**/*.mts", "test/**/*.mjs", "test/**/*.cjs"]
 		},
 		"format": {
 			"active": true
