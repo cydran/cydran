@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -182,5 +182,19 @@ describe("MarkerPlacement", () => {
 		outside.focus();
 
 		expect(specimen.isFocused()).toBe(false);
+	});
+
+	test("contains() - true only for a node between the markers", () => {
+		const fixture: Fixture = createFixture("ul", ["a"]);
+		const named = (name: string) => fixture.parent.querySelector(`[name="${name}"]`);
+
+		expect(fixture.specimen.contains(named("a"))).toBe(true);
+		expect(fixture.specimen.contains(named("before"))).toBe(false);
+		expect(fixture.specimen.contains(named("after"))).toBe(false);
+		expect(fixture.specimen.contains(document.createElement("li"))).toBe(false);
+	});
+
+	test("contains() - null node", () => {
+		assertNullGuarded("node", () => createFixture("ul", []).specimen.contains(null as unknown as Node));
 	});
 });

@@ -1,12 +1,12 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
  * See the LICENSE file in the package root for details.
  */
 
-import { Component, To } from "@cydran/cydran";
+import { Component, ToContexts } from "@cydran/cydran";
 import TEMPLATE from "./MessageClosureGcSpecimen.html?raw";
 
 /**
@@ -35,7 +35,7 @@ class MessageClosureGcSpecimen extends Component {
 
 	public sendPing(): void {
 		this.n++;
-		this.$c().send("ping", this.n).onChannel("gcTest").withPropagation(To.CONTEXT);
+		this.$c().send("ping", this.n).onChannel("gcTest").toContexts(ToContexts.CONTEXT);
 	}
 
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -161,7 +161,7 @@ describe("PropertiesImpl", () => {
 	// - Value inherited from grandparent - returns true
 	// - Value inherited from parent - returns true
 	// - Value present locally - returns true
-	// - No present in grandparent, parent or local - returns false
+	// - No present in grandparent, parent, or local - returns false
 	// - Null key passed, error thrown
 
 	// Properties::extend(): MutableProperties;

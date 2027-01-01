@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -12,6 +12,7 @@ import Renderer from "component/Renderer";
 import InternalComponentOptions from "component/InternalComponentOptions";
 import { ActionContinuation, Context, Nestable } from "context/Context";
 import ComponentInternalsImpl from "component/ComponentInternalsImpl";
+import { markDefaultHook } from "component/DefaultHooks";
 
 class ElementComponent extends HTMLElement implements Nestable {
 
@@ -66,5 +67,7 @@ class ElementComponent extends HTMLElement implements Nestable {
 	}
 
 }
+
+markDefaultHook(ElementComponent.prototype.onMount);
 
 export default ElementComponent;

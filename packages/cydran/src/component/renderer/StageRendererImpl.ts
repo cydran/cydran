@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -27,7 +27,7 @@ class StageRendererImpl implements Renderer {
 		const eLength = elements ? elements.length : 0;
 
 		if (eLength !== 1) {
-			throw new SelectorError(`CSS selector MUST identify single HTMLElement: '${this.selector}' - ${eLength} found`);
+			throw new SelectorError(`CSS selector MUST identify single HTMLElement: "${this.selector}" - ${eLength} found`);
 		}
 
 		const element: HTMLElement = elements[0];

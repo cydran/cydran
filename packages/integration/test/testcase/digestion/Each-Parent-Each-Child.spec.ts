@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -71,18 +71,15 @@ describe("Each-Parent-Each-Child", () => {
 		harness.forTestId("child2").expect().textContent().toEqual("Beta");
 
 		expect(segmentDigester.getEvents()).toEqual([
-			"0-0-15 - Evaluating - v().value",
-			"0-0-15 - Changed - v().value",
-			"0-0-6 - Evaluating - m().items",
-			"0-0-6 - Changed - m().items",
+			"0-0-14 - Evaluating - v().value",
+			"0-0-14 - Changed - v().value",
 			"0-0-6 - Evaluating - m().items",
 			"0-0-6 - Changed - m().items",
 			"0-0-6 - Evaluating - m().items[0].value",
 			"0-0-6 - Changed - m().items[0].value",
 			"0-0-11 - Evaluating - v().value",
 			"0-0-11 - Changed - v().value",
-			"0-0-15 - Evaluating - v().value",
-			"0-0-6 - Evaluating - m().items",
+			"0-0-14 - Evaluating - v().value",
 			"0-0-6 - Evaluating - m().items",
 			"0-0-6 - Evaluating - m().items[0].value",
 			"0-0-11 - Evaluating - v().value"

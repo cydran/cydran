@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -9,6 +9,7 @@
 import Tellable from "interface/ables/Tellable";
 import ElementReference from "component/ElementReference";
 import ComponentInternals from "component/ComponentInternals";
+import ComponentHolder from "component/ComponentHolder";
 import BehaviorDependencies from "behavior/BehaviorDependencies";
 import AbstractContainerBehavior from "behavior/AbstractContainerBehavior";
 import DigestableSource from "behavior/DigestableSource";
@@ -20,6 +21,8 @@ import SeriesAttributes from "behavior/core/series/SeriesAttributes";
 import { validateValidSeriesName } from "validator/Validations";
 import { BoundsError, DuplicateComponentError } from "error/Errors";
 import { MessagePayload } from "CydranTypes";
+import ComponentContainer from "component/ComponentContainer";
+import ComponentTransitions from "component/ComponentTransitions";
 
 const TOP_COMMENT_TEXT: string = "SS";
 const BOTTOM_COMMENT_TEXT: string = "SE";
@@ -28,7 +31,10 @@ const DEFAULT_ATTRIBUTES: SeriesAttributes = {
 	name: null
 };
 
-class SeriesBehavior extends AbstractContainerBehavior<unknown, HTMLElement, SeriesAttributes> implements Series, Tellable {
+class SeriesBehavior
+	extends AbstractContainerBehavior<unknown, HTMLElement, SeriesAttributes>
+	implements Series, Tellable, ComponentContainer, ComponentHolder
+{
 
 	private components: Nestable[];
 
@@ -92,6 +98,7 @@ class SeriesBehavior extends AbstractContainerBehavior<unknown, HTMLElement, Ser
 		requireNotNull(component, "component");
 		this.guardBounds(index);
 		this.guardDuplicate(component);
+		this.takeFromHolder(component);
 
 		if (this.indexWithinBounds(index)) {
 			const existingComponent: Nestable = this.getAt(index);
@@ -132,6 +139,7 @@ class SeriesBehavior extends AbstractContainerBehavior<unknown, HTMLElement, Ser
 		requireNotNull(component, "component");
 		this.guardBounds(index);
 		this.guardDuplicate(component);
+		this.takeFromHolder(component);
 
 		const existingComponent: Nestable = this.getAt(index);
 
@@ -151,6 +159,7 @@ class SeriesBehavior extends AbstractContainerBehavior<unknown, HTMLElement, Ser
 		requireNotNull(component, "component");
 		this.guardBounds(index);
 		this.guardDuplicate(component);
+		this.takeFromHolder(component);
 
 		const existingComponent: Nestable = this.getAt(index);
 
@@ -166,6 +175,7 @@ class SeriesBehavior extends AbstractContainerBehavior<unknown, HTMLElement, Ser
 	public insertFirst(component: Nestable): void {
 		requireNotNull(component, "component");
 		this.guardDuplicate(component);
+		this.takeFromHolder(component);
 
 		if (this.components.length > 0) {
 			this.insertBefore(0, component);
@@ -180,6 +190,7 @@ class SeriesBehavior extends AbstractContainerBehavior<unknown, HTMLElement, Ser
 	public insertLast(component: Nestable): void {
 		requireNotNull(component, "component");
 		this.guardDuplicate(component);
+		this.takeFromHolder(component);
 
 		const newEl: HTMLElement = component.$c().getEl();
 		this.topComment.parentElement.insertBefore(newEl, this.bottomComment);
@@ -203,6 +214,12 @@ class SeriesBehavior extends AbstractContainerBehavior<unknown, HTMLElement, Ser
 		}
 	}
 
+	public requestChildComponents(components: Nestable[]): void {
+		for (const component of this.components) {
+			components.push(component);
+		}
+	}
+
 	public hasComponents(): boolean {
 		return this.components.length > 0;
 	}
@@ -222,6 +239,24 @@ class SeriesBehavior extends AbstractContainerBehavior<unknown, HTMLElement, Ser
 		// Intentionally do nothing
 	}
 
+	public onUnmount(): void {
+		// The components held here leave the page with their holder
+		for (const component of this.components) {
+			if (component.$c().isMounted()) {
+				component.$c().tell(ComponentTransitions.UNMOUNT);
+			}
+		}
+	}
+
+	public onRemount(): void {
+		// Each component was unmounted with the holder, or inserted while the holder was off the page
+		for (const component of this.components) {
+			if (!component.$c().isMounted()) {
+				component.$c().tell(ComponentTransitions.MOUNT);
+			}
+		}
+	}
+
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	public requestDigestionSources(sources: DigestableSource[]): void {
 		// Intentionally do nothing
@@ -229,6 +264,21 @@ class SeriesBehavior extends AbstractContainerBehavior<unknown, HTMLElement, Ser
 
 	public $release() {
 		this.clear();
+	}
+
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
+	public guardRemoval(component: Nestable): void {
+		// A series has no lock, so a component may always leave it
+	}
+
+	public removeHeld(component: Nestable): void {
+		this.remove(component);
+	}
+
+	private takeFromHolder(component: Nestable): void {
+		// A component held by a region or another series leaves it first
+		component.$c().tell("guardMove", this);
+		component.$c().tell("leaveHolder", this);
 	}
 
 	private guardDuplicate(component: Nestable): void {
@@ -250,13 +300,15 @@ class SeriesBehavior extends AbstractContainerBehavior<unknown, HTMLElement, Ser
 	private integrateComponent(component: Nestable): void {
 		if (isDefined(component)) {
 			this.getLogger().ifTrace(() => `Setting component ${component.$c().getId()}`);
-			component.$c().tell("setParentContext", this.getContext());
+			component.$c().tell("setParentContext", this.parent.getContext());
 		}
 
+		component.$c().tell("setHolder", this);
 		component.$c().tell("setParent", this.parent.getComponent());
 	}
 
 	private unintegrateComponent(component: Nestable): void {
+		component.$c().tell("setHolder", null);
 		component.$c().tell("setParent", null);
 	}
 

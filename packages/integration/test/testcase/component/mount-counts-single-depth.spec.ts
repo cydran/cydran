@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -68,8 +68,8 @@ function expectCounts(component: CountingComponent, mounts: number, unmounts: nu
 	expect(component.getRemounts()).toEqual(remounts);
 }
 
-describe("Component child lifecycle - Mount, Unmount and Remount - Parent/Child", () => {
-	test("Component child lifecycle - Mount, Unmount and Remount - Parent/Child", () => {
+describe("Component child lifecycle - Mount, Unmount, and Remount - Parent/Child", () => {
+	test("Component child lifecycle - Mount, Unmount, and Remount - Parent/Child", () => {
 		document.body.innerHTML = "<div></div>";
 
 		const stage: Stage = create("body", { "cydran.logging.level": "WARN" });
@@ -100,8 +100,8 @@ describe("Component child lifecycle - Mount, Unmount and Remount - Parent/Child"
 		stage.setComponent(null);
 
 		expectCounts(parent, 0, 1, 0);
-		expectCounts(leftChild, 0, 0, 0);
-		expectCounts(rightChild, 0, 0, 0);
+		expectCounts(leftChild, 0, 1, 0);
+		expectCounts(rightChild, 0, 1, 0);
 
 		parent.reset();
 		leftChild.reset();
@@ -110,8 +110,8 @@ describe("Component child lifecycle - Mount, Unmount and Remount - Parent/Child"
 		stage.setComponent(parent);
 
 		expectCounts(parent, 0, 0, 1);
-		expectCounts(leftChild, 0, 0, 0);
-		expectCounts(rightChild, 0, 0, 0);
+		expectCounts(leftChild, 0, 0, 1);
+		expectCounts(rightChild, 0, 0, 1);
 
 		parent.reset();
 		leftChild.reset();
@@ -120,8 +120,8 @@ describe("Component child lifecycle - Mount, Unmount and Remount - Parent/Child"
 		stage.setComponent(null);
 
 		expectCounts(parent, 0, 1, 0);
-		expectCounts(leftChild, 0, 0, 0);
-		expectCounts(rightChild, 0, 0, 0);
+		expectCounts(leftChild, 0, 1, 0);
+		expectCounts(rightChild, 0, 1, 0);
 
 		parent.reset();
 		leftChild.reset();
@@ -130,7 +130,7 @@ describe("Component child lifecycle - Mount, Unmount and Remount - Parent/Child"
 		stage.setComponent(parent);
 
 		expectCounts(parent, 0, 0, 1);
-		expectCounts(leftChild, 0, 0, 0);
-		expectCounts(rightChild, 0, 0, 0);
+		expectCounts(leftChild, 0, 0, 1);
+		expectCounts(rightChild, 0, 0, 1);
 	});
 });

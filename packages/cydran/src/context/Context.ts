@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -32,8 +32,9 @@ import { CallBackThisObject, MessagePayload, InstanceArgument } from "CydranType
 interface RegionContinuation {
 
 	/**
-	 * Component has a {@link Region}
-	 * @returns boolean - true | false
+	 * Whether the component's template declares a region with this name.
+	 * @param name the region's name
+	 * @returns true when the region exists
 	 */
 	has(name: string): boolean;
 
@@ -147,9 +148,8 @@ interface ActionContinuation extends Tellable, Messagable {
 	metadata(): MetadataContinuation;
 
 	/**
-	 * Applies a function and synchronizes state within the UI based on effected change.
-	 * @param fn Function to execute
-	 * @param args Arguments
+	 * Runs a digest of the component, so the page shows changes Cydran wouldn't otherwise notice. Does nothing while the
+	 * component isn't mounted.
 	 */
 	sync(): void;
 

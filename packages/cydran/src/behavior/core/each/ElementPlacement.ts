@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -54,6 +54,12 @@ class ElementPlacement implements EachPlacement {
 
 	public isFocused(): boolean {
 		return DomUtils.elementIsFocused(this.element);
+	}
+
+	public contains(node: Node): boolean {
+		requireNotNull(node, "node");
+
+		return node.parentNode === this.element;
 	}
 
 }

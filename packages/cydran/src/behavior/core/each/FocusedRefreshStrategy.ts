@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -80,7 +80,16 @@ class FocusedRefreshStrategy extends AbstractRefreshStrategy {
 			this.getPlacement().insertBefore(element, focusedElement.nextSibling);
 		}
 
+		this.removeEmpty();
 		this.getState().setIds(newIds);
+	}
+
+	private removeEmpty(): void {
+		const empty: Nestable = this.getState().getEmpty();
+
+		if (isDefined(empty) && this.getPlacement().contains(empty.$c().getEl())) {
+			this.getPlacement().remove(empty.$c().getEl());
+		}
 	}
 
 }

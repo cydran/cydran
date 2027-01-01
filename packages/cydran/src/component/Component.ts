@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -7,6 +7,7 @@
  */
 
 import ComponentInternalsImpl from "component/ComponentInternalsImpl";
+import { markDefaultHook } from "component/DefaultHooks";
 import ComponentOptions from "component/ComponentOptions";
 import InternalComponentOptions from "component/InternalComponentOptions";
 import Renderer from "component/Renderer";
@@ -62,5 +63,7 @@ class Component implements Nestable {
 	}
 
 }
+
+markDefaultHook(Component.prototype.onMount);
 
 export default Component;

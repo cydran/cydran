@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -9,6 +9,7 @@
 import DigestableSource from "behavior/DigestableSource";
 import SimpleMap from "interface/SimpleMap";
 import Alternative from "behavior/core/each/Alternative";
+import EachPlacement from "behavior/core/each/EachPlacement";
 import ComponentFactory from "component/ComponentFactory";
 import ScopeImpl from "scope/ScopeImpl";
 import { Nestable } from "context/Context";
@@ -50,7 +51,13 @@ interface EachState {
 
 	requestDigestionSources(sources: DigestableSource[]): void;
 
+	requestChildComponents(components: Nestable[]): void;
+
 	tellChildren(name: string, payload?: MessagePayload): void;
+
+	setParent(parent: Nestable): void;
+
+	updateUtilities(placement: EachPlacement): void;
 
 }
 

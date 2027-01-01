@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -16,6 +16,7 @@ import Component from "component/Component";
 import ComponentOptions from "component/ComponentOptions";
 import GlobalContextImpl from "context/GlobalContextImpl";
 import { Context } from "context/Context";
+import LoggerImpl from "log/LoggerImpl";
 import { RootContextImpl } from "context/AbstractNamedContextImpl";
 import { defaulted } from "util/Utils";
 import argumentsBuilder from "function/argumentsBuilder";
@@ -520,5 +521,23 @@ describe("RootContextImpl.promote()", () => {
 
 	test("invalid override id", () => {
 		assertNullGuarded("overrideId must be valid", () => root.promote("facade", INV_ID), "ValidationError");
+	});
+});
+
+describe("context logger", () => {
+	function loggerOf(context: Context): LoggerImpl {
+		return (context as unknown as { getLogger(): LoggerImpl }).getLogger();
+	}
+
+	test("is keyed context, labeled with the full name, and reads the context's properties", () => {
+		const root: Context = new GlobalContextImpl().createChild();
+		root.getProperties().load({ "cydran.logging.level": "error", "cydran.logging.admin.users.context.level": "debug" });
+		const users: Context = root.addChild("admin").addChild("users");
+		const specimen: LoggerImpl = loggerOf(users);
+
+		expect(specimen.getKey()).toEqual("context");
+		expect(specimen.getLabel()).toEqual("Context[admin.users]");
+		expect(specimen.getLevel()).toEqual("DEBUG");
+		expect(loggerOf(root.getChild("admin")).getLevel()).toEqual("ERROR");
 	});
 });

@@ -8,5 +8,5 @@
 	"cydran.logging.color.debug": "#008e00",
 	"cydran.logging.color.info": "#0096ff",
 	"cydran.logging.color.warn": "#ff9400",
-	"cydran.logging.pramble.order": "time:level:name"
+	"cydran.logging.preamble.order": "time:level:name"
 }

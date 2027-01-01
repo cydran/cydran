@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -98,6 +98,11 @@ describe("Connected Region -> Parent -> Each -> Child", () => {
 		harness.forTestId("child").expect().textContent().toEqual("Beta");
 
 		expect(segmentDigester.getEvents()).toEqual([
+			// The digest that follows the item's onMount(), which finds no changes
+			"0-0-10 - Evaluating - v().value",
+			"0-0-14 - Evaluating - v().value",
+			"0-0-6 - Evaluating - m().items",
+			// The click
 			"0-0-14 - Evaluating - v().value",
 			"0-0-14 - Changed - v().value",
 			"0-0-10 - Evaluating - v().value",

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -161,6 +161,10 @@ class SpecimensHome extends Component {
 					{
 						id: "inputModelBehaviorSelect",
 						title: "Input Model Behavior (select single)"
+					},
+					{
+						id: "selectEachOrder",
+						title: "Select Each Order"
 					},
 					{
 						id: "cssClassBehavior",
@@ -820,7 +824,7 @@ class SpecimensHome extends Component {
 					},
 					{
 						id: "notyetimplemented",
-						title: "Msg: send IMMEDIATE_CHILD_COMPONENTS"
+						title: "Msg: send ToComponents"
 					},
 					{
 						id: "notyetimplemented",

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -23,7 +23,7 @@ describe("Bug 458", () => {
 		}
 
 		expect(thrown).not.toBeNull();
-		expect(thrown.message).toEqual("CSS selector MUST identify single HTMLElement: '#app' - 0 found");
+		expect(thrown.message).toEqual('CSS selector MUST identify single HTMLElement: "#app" - 0 found');
 	});
 
 	test("SelectorError should be thrown for multiple matching elements for root element", () => {
@@ -39,6 +39,6 @@ describe("Bug 458", () => {
 		}
 
 		expect(thrown).not.toBeNull();
-		expect(thrown.message).toEqual("CSS selector MUST identify single HTMLElement: '#app' - 2 found");
+		expect(thrown.message).toEqual('CSS selector MUST identify single HTMLElement: "#app" - 2 found');
 	});
 });

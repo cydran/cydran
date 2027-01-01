@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -48,13 +48,13 @@ class ArgumentResolversBuilderImpl
 		return this;
 	}
 
-	public withProvider(id: string): ArgumentsResolversBuilder {
-		this.getInstance().add(new ProviderArgumentResolver(id));
+	public withProvider(path: string): ArgumentsResolversBuilder {
+		this.getInstance().add(new ProviderArgumentResolver(path));
 		return this;
 	}
 
-	public with(id: string, ...instanceArguments: InstanceArgument[]): ArgumentsResolversBuilder {
-		this.getInstance().add(new ObjectArgumentResolver(id, instanceArguments));
+	public with(path: string, ...instanceArguments: InstanceArgument[]): ArgumentsResolversBuilder {
+		this.getInstance().add(new ObjectArgumentResolver(path, instanceArguments));
 		return this;
 	}
 

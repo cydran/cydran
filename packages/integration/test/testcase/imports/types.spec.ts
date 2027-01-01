@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -12,7 +12,11 @@
 import * as path from "path";
 import { execFileSync } from "child_process";
 
-const TSC: string = path.resolve("node_modules", "typescript", "bin", "tsc");
+// The fixtures are checked with the TypeScript that @cydran/build compiles the packages with, the one that produced the
+// declaration files they import. This package has no TypeScript of its own.
+const TOOL_ROOT: string = path.dirname(require.resolve("@cydran/build/package.json"));
+
+const TSC: string = require.resolve("typescript/bin/tsc", { paths: [TOOL_ROOT] });
 
 const FIXTURES: string = path.resolve(__dirname, "types");
 
@@ -67,6 +71,29 @@ describe("Types for consumers of the package", () => {
 
 		expect(result.status).not.toEqual(0);
 		expect(result.output).toContain("has no exported member 'NotExported'");
+	}, 60000);
+
+	test("names removed in 0.7.0 fail to type-check", () => {
+		const result: { status: number; output: string } = check("removed.mts", "node16", "node16");
+
+		expect(result.status).not.toEqual(0);
+
+		for (const name of [
+			"ArgumentOption",
+			"ArgumentType",
+			"enumKeys",
+			"JSType",
+			"padLeft",
+			"padRight",
+			"PropFlagVals",
+			"setStrictTypeChecksEnabled"
+		]) {
+			expect(result.output).toMatch(new RegExp(`has no exported member (named )?'${name}'`));
+		}
+	}, 60000);
+
+	test("the types the public signatures use type-check", () => {
+		expect(check("listed.ts", "esnext", "bundler")).toEqual({ status: 0, output: "" });
 	}, 60000);
 
 	test("using a region's component without a null check fails to type-check", () => {

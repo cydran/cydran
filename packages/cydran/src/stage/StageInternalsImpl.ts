@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -19,9 +19,9 @@ import {
 	PropertyKeys,
 	Ids,
 	STAGE_BODY_REGION_NAME,
-	CYDRAN_PUBLIC_CHANNEL,
+	CYDRAN_CHANNEL,
 	Events,
-	To,
+	ToContexts,
 	StageComponentSeries
 } from "CydranConstants";
 import ContextTransitions from "component/ContextTransitions";
@@ -37,6 +37,7 @@ import Initializers from "context/Initializers";
 import InitializersImpl from "context/InitializersImpl";
 import { MutableProperties } from "properties/Property";
 import AnonymousParentNestable from "stage/AnonymousParentNestable";
+import GlobalContextHolder from "context/GlobalContextHolder";
 import { CallBackThisObject } from "CydranTypes";
 
 class StageInternalsImpl implements StageInternals {
@@ -82,7 +83,7 @@ class StageInternalsImpl implements StageInternals {
 			DomUtils.setWindow(overrideWindow);
 		}
 
-		this.logger = this.context.getObject("logger", Ids.STAGE_INTERNALS);
+		this.logger = this.context.getObject("logger", "stage", "Stage");
 		this.root = null;
 		this.transitionTo(ContextTransitions.BOOTSTRAP);
 	}
@@ -188,8 +189,9 @@ class StageInternalsImpl implements StageInternals {
 	}
 
 	public onDisposing(): void {
-		this.getContext().getRoot().send(To.GLOBALLY, CYDRAN_PUBLIC_CHANNEL, Events.CYDRAN_PREAPP_DISPOSAL);
+		this.getContext().getRoot().send(ToContexts.GLOBALLY, CYDRAN_CHANNEL, Events.CYDRAN_PREAPP_DISPOSAL);
 		this.root.$c().tell(ComponentTransitions.UNMOUNT);
+		GlobalContextHolder.getContext().removeRootChild(this.getContext());
 	}
 
 	public onDisposed(): void {

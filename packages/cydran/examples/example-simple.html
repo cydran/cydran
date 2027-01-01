@@ -18,11 +18,10 @@
 				}
 			}
 
-			cydran.builder("#app")
-				.withInitializer(function() {
-					this.setComponent(new App());
+			cydran.create("#app", {})
+				.addInitializer({}, function(stage) {
+					stage.setComponent(new App());
 				})
-				.build()
 				.start();
 
 		</script>

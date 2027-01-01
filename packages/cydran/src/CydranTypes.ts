@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -16,7 +16,7 @@ type PropertyFallBackSubscriber = (thisObject: CallBackThisObject, name: string)
 type PropertyProvider<T> = () => T;
 
 /**
- * The payload of a message that is sent, told, delivered or received. It is `unknown`: any value is accepted, and a value
+ * The payload of a message that is sent, told, delivered, or received. It is `unknown`: any value is accepted, and a value
  * must be narrowed before use. The name documents intent only, so compiler errors report it as `unknown`.
  */
 type MessagePayload = unknown;

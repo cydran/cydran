@@ -1,12 +1,12 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
  * See the LICENSE file in the package root for details.
  */
 
-import { Component, Events, requireNotNull } from "@cydran/cydran";
+import { CYDRAN_CHANNEL, Component, Events, requireNotNull } from "@cydran/cydran";
 import TEMPLATE from "./Blog.html?raw";
 import type BlogService from "../service/BlogService";
 
@@ -38,7 +38,7 @@ class Blog extends Component {
 		super(TEMPLATE, { prefix: "b" });
 		this.blogService = requireNotNull(blogService, "blogService");
 		this.provider = requireNotNull(provider, "provider");
-		this.$c().onMessage(Events.AFTER_PARENT_ADDED).invoke("load");
+		this.$c().onMessage(Events.AFTER_PARENT_ADDED).forChannel(CYDRAN_CHANNEL).invoke("load");
 		this.$c().onMessage("updated").forChannel("blog").invoke("blogUpdated");
 		this.$c().onMessage("error").forChannel("blog").invoke("blogError");
 		this.posts = [

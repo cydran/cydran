@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -18,7 +18,7 @@ interface Item {
 }
 
 /**
- * Specimen: a reactive `createFilter` over a list. `Filter.items()` returns a cache that is only
+ * Specimen: a reactive `createFilter` over a list. The `Filter.items()` method returns a cache that is only
  * refreshed by the filter's internal watcher callback (registered via `addCallback(this, () => ...)`,
  * an inline closure held only weakly). This specimen exists to prove — under forced GC — that the
  * filter keeps recomputing when its source list changes.

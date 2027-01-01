@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -7,7 +7,7 @@
  */
 
 import ArgumentResolver from "argument/ArgumentResolver";
-import { requireValid } from "util/Utils";
+import { isDefined, requireValid } from "util/Utils";
 import ScopeImpl from "scope/ScopeImpl";
 import { Context } from "context/Context";
 import { SCOPE_KEY } from "CydranConstants";
@@ -21,7 +21,8 @@ class ScopeItemArgumentResolver implements ArgumentResolver<unknown> {
 	}
 
 	public resolve(context: Context): unknown {
-		const value: unknown = (context.getScope() as ScopeImpl).get(this.name);
+		const item: unknown = (context.getScope() as ScopeImpl).getItems()[this.name];
+		const value: unknown = isDefined(item) ? item : null;
 
 		return value;
 	}

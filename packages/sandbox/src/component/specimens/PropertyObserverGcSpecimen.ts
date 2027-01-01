@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -33,7 +33,7 @@ class PropertyObserverGcSpecimen extends Component {
 	}
 
 	public onMount(): void {
-		// `properties()` guards readiness, so register once the component is mounted (ready), not in
+		// The `properties()` method guards readiness, so register once the component is mounted (ready), not in
 		// the constructor.
 		this.props = this.$c().properties() as unknown as MutableProperties;
 		this.props.addPropertyObserver(KEY, this, "onPropChange");

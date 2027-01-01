@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -21,7 +21,7 @@ import {
 	PropertyValue,
 	ScopeItem,
 	Stage,
-	To,
+	ToContexts,
 	argumentsBuilder,
 	create
 } from "@cydran/cydran";
@@ -42,7 +42,7 @@ class Receiver extends Component {
 	}
 
 	public publish(payload: MessagePayload): void {
-		this.$c().send(MESSAGE_NAME, payload).onChannel(CHANNEL_NAME).withPropagation(To.GLOBALLY);
+		this.$c().send(MESSAGE_NAME, payload).onChannel(CHANNEL_NAME).toContexts(ToContexts.GLOBALLY);
 	}
 
 	public getReceived(): MessagePayload[] {
@@ -165,7 +165,7 @@ describe("Standard types through the published package", () => {
 		expect(counter.reduced[counter.reduced.length - 1]).toBe("n1");
 	});
 
-	test("log arguments, model values and list items accept any value", () => {
+	test("log arguments, model values, and list items accept any value", () => {
 		const logArguments: LogArgument[] = ["text", 1, null, { key: "value" }];
 		const modelValue: ModelValue = "model";
 		const items: ListItem[] = [{ id: 1 }, "two", 3];

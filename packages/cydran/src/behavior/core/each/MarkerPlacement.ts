@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -70,6 +70,19 @@ class MarkerPlacement implements EachPlacement {
 		}
 
 		return focused;
+	}
+
+	public contains(node: Node): boolean {
+		requireNotNull(node, "node");
+		let found: boolean = false;
+		let current: Node = this.top.nextSibling;
+
+		while (!found && isDefined(current) && current !== this.bottom) {
+			found = current === node;
+			current = current.nextSibling;
+		}
+
+		return found;
 	}
 
 	private getParent(): Node {

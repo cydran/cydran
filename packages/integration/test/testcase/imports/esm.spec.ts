@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -64,6 +64,32 @@ describe("ES module bundle", () => {
 
 	test("files outside dist are not exported", () => {
 		expect(result.sourceError).toEqual("ERR_PACKAGE_PATH_NOT_EXPORTED");
+	});
+
+	test("the bundles export exactly the framework's values", () => {
+		expect(result.names).toEqual([
+			"AbstractBehavior",
+			"AbstractValueBehavior",
+			"BehaviorFlags",
+			"CYDRAN_CHANNEL",
+			"Component",
+			"ElementComponent",
+			"Events",
+			"PropertyKeys",
+			"ToComponents",
+			"ToContexts",
+			"argumentsBuilder",
+			"create",
+			"getLogger",
+			"isDefined",
+			"merge",
+			"noConflict",
+			"overlay",
+			"requireNotNull",
+			"requireValid",
+			"stateMachineBuilder",
+			"uuidV4"
+		]);
 	});
 
 	test("the ES module and the UMD bundle export the same names", () => {

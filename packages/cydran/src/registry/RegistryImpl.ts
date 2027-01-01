@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -21,7 +21,7 @@ import NoopCacheStrategyImpl from "registry/cache/NoopCacheStrategyImpl";
 import ConstantCreatorStrategyImpl from "registry/creator/ConstantCreatorStrategyImpl";
 import AliasFactoryImpl from "registry/factory/AliasFactoryImpl";
 import { RegistrationError } from "error/Errors";
-import { InstanceArgument } from "CydranTypes";
+import { ConstructorArgument, InstanceArgument } from "CydranTypes";
 
 abstract class AbstractRegistryImpl implements Registry {
 
@@ -92,7 +92,7 @@ abstract class AbstractRegistryImpl implements Registry {
 
 	public registerPrototypeWithFactory<T>(
 		id: string,
-		factoryFn: () => T,
+		factoryFn: (argumentValues: ConstructorArgument[]) => T,
 		resolvers?: ArgumentsResolvers,
 		localResolution?: boolean
 	): Registry {
@@ -135,7 +135,7 @@ abstract class AbstractRegistryImpl implements Registry {
 
 	public registerSingletonWithFactory<T>(
 		id: string,
-		factoryFn: () => T,
+		factoryFn: (argumentValues: ConstructorArgument[]) => T,
 		resolvers?: ArgumentsResolvers,
 		localResolution?: boolean
 	): Registry {

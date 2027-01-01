@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -500,7 +500,7 @@ function resolveNamedMethod(
 	requireType("string", name, argName);
 
 	if (!hasMethod(thisObject, name)) {
-		throw new UnknownMethodError(`${extractClassName(thisObject)} has no method named '${name}'`);
+		throw new UnknownMethodError(`${extractClassName(thisObject)} has no method named "${name}"`);
 	}
 
 	return thisObject[name] as (...args: unknown[]) => unknown;

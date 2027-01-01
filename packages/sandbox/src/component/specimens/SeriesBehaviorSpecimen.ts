@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -44,7 +44,7 @@ class SeriesBehaviorSpecimen extends Component {
 	}
 
 	public insertSecond(): void {
-		// insertBefore(1) targets the existing element at index 1, so index 1 must be in
+		// A call to insertBefore(1) targets the existing element at index 1, so index 1 must be in
 		// bounds -- i.e. there must be at least two items already.
 		if (this.count >= 2) {
 			this.$c().forSeries("items").insertBefore(1, this.makeItem());

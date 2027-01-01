@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -27,6 +27,13 @@ class EachElementBehavior extends EachBehavior {
 	constructor() {
 		super();
 		this.setPrefixed(false);
+	}
+
+	/**
+	 * The element form renders between markers, not into an element other behaviors manage, so there is no one to tell.
+	 */
+	protected announceRendered(): void {
+		// Intentionally do nothing
 	}
 
 	protected createPlacement(): EachPlacement {

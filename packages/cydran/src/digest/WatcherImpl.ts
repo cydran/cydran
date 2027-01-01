@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -9,6 +9,8 @@
 import Watchable from "interface/ables/Watchable";
 import Watcher from "digest/Watcher";
 import Logger from "log/Logger";
+import ContextLoggerImpl from "log/ContextLoggerImpl";
+import { IdGenerator } from "util/IdGenerator";
 import { requireNotNull } from "util/Utils";
 import { asIdentity } from "util/AsFunctions";
 import GarbageCollectablePairedSet from "pattern/GarbageCollectablePairedSet";
@@ -25,10 +27,14 @@ class WatcherImpl<T> implements Watcher<T> {
 
 	private logger: Logger;
 
-	constructor(watchable: Watchable, expression: string, logr: Logger) {
+	constructor(watchable: Watchable, expression: string) {
 		requireNotNull(watchable, "watchable");
 		requireNotNull(expression, "expression");
-		this.logger = logr;
+		this.logger = new ContextLoggerImpl(
+			() => watchable.getContext(),
+			`watcher-${IdGenerator.generate()}`,
+			`Watcher: ${expression}`
+		);
 		this.callbacks = new GarbageCollectablePairedSetImpl<CallBackThisObject, Callback, CallBackThisObject>();
 		this.value = watchable.evaluate(expression);
 		watchable.onExpressionValueChange(expression, this, "onChange", asIdentity);

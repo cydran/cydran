@@ -1,12 +1,12 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
  * See the LICENSE file in the package root for details.
  */
 
-import { Component, To } from "@cydran/cydran";
+import { Component, ToContexts } from "@cydran/cydran";
 import TEMPLATE from "./Modals.html?raw";
 
 class Modals extends Component {
@@ -23,7 +23,7 @@ class Modals extends Component {
 				closeable: true
 			})
 			.onChannel("modal")
-			.withPropagation(To.GLOBALLY);
+			.toContexts(ToContexts.GLOBALLY);
 	}
 
 	public popOtherModal(): void {
@@ -34,7 +34,7 @@ class Modals extends Component {
 				closeable: false
 			})
 			.onChannel("modal")
-			.withPropagation(To.GLOBALLY);
+			.toContexts(ToContexts.GLOBALLY);
 	}
 
 	public popBlogModal(): void {
@@ -45,7 +45,7 @@ class Modals extends Component {
 				closeable: true
 			})
 			.onChannel("modal")
-			.withPropagation(To.GLOBALLY);
+			.toContexts(ToContexts.GLOBALLY);
 	}
 
 }

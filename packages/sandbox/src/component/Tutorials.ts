@@ -1,12 +1,12 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
  * See the LICENSE file in the package root for details.
  */
 
-import { Component, type PagedFilter, To } from "@cydran/cydran";
+import { Component, type PagedFilter, ToContexts } from "@cydran/cydran";
 import TEMPLATE from "./Tutorials.html?raw";
 
 class Tutorials extends Component {
@@ -59,7 +59,7 @@ class Tutorials extends Component {
 	}
 
 	public sendUpdate(): void {
-		this.$c().send("updateName", "Bob").onChannel("helloWorldChannel").withPropagation(To.GLOBALLY);
+		this.$c().send("updateName", "Bob").onChannel("helloWorldChannel").toContexts(ToContexts.GLOBALLY);
 	}
 
 }

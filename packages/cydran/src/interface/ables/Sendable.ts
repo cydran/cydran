@@ -1,12 +1,12 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
  * See the LICENSE file in the package root for details.
  */
 
-import { To } from "CydranConstants";
+import { ToContexts } from "CydranConstants";
 import { MessagePayload } from "CydranTypes";
 
 /**
@@ -22,7 +22,7 @@ interface Sendable {
 	 * @param payload The optional payload to include with the message
 	 * @param startFrom The optional path to the context start the traversal from
 	 */
-	send(propagation: To, channelName: string, messageName: string, payload?: MessagePayload, startFrom?: string): void;
+	send(propagation: ToContexts, channelName: string, messageName: string, payload?: MessagePayload, startFrom?: string): void;
 
 }
 

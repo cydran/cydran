@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -83,28 +83,20 @@ describe("Each-Parent", () => {
 
 		expect(segmentDigester.getEvents()).toEqual([
 			"0-0-11 - Evaluating - v().id",
-			"0-0-11 - Evaluating - v().id",
 			"0-0-11 - Evaluating - v().title",
 			"0-0-11 - Changed - v().title",
-			"0-0-11 - Evaluating - v().id",
 			"0-0-6 - Evaluating - m().items[0].title",
 			"0-0-6 - Changed - m().items[0].title",
 			"0-0-6 - Evaluating - m().items",
 			"0-0-6 - Changed - m().items",
-			"0-0-21 - Evaluating - v().id",
-			"0-0-21 - Evaluating - v().id",
-			"0-0-21 - Evaluating - v().title",
-			"0-0-21 - Evaluating - v().id",
-			"0-0-11 - Evaluating - v().id",
+			"0-0-19 - Evaluating - v().id",
+			"0-0-19 - Evaluating - v().title",
 			"0-0-11 - Evaluating - v().id",
 			"0-0-11 - Evaluating - v().title",
-			"0-0-11 - Evaluating - v().id",
 			"0-0-6 - Evaluating - m().items[0].title",
 			"0-0-6 - Evaluating - m().items",
-			"0-0-21 - Evaluating - v().id",
-			"0-0-21 - Evaluating - v().id",
-			"0-0-21 - Evaluating - v().title",
-			"0-0-21 - Evaluating - v().id"
+			"0-0-19 - Evaluating - v().id",
+			"0-0-19 - Evaluating - v().title"
 		]);
 	});
 });

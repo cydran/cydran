@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2026 The Cydran Team <https://cydran.io/>
+ * Copyright (c) 2018-2027 The Cydran Team <https://cydran.io/>
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Cydran and is licensed under the MIT License.
@@ -126,5 +126,18 @@ describe("ElementPlacement", () => {
 		outside.focus();
 
 		expect(new ElementPlacement(element).isFocused()).toBe(false);
+	});
+
+	test("contains() - true only for a child of the element", () => {
+		const element: HTMLElement = createElement('<ul><li name="a"><span></span></li></ul>');
+		const specimen: ElementPlacement = new ElementPlacement(element);
+
+		expect(specimen.contains(element.firstElementChild)).toBe(true);
+		expect(specimen.contains(element.querySelector("span"))).toBe(false);
+		expect(specimen.contains(document.createElement("li"))).toBe(false);
+	});
+
+	test("contains() - null node", () => {
+		assertNullGuarded("node", () => new ElementPlacement(createElement("<ul></ul>")).contains(null as unknown as Node));
 	});
 });
