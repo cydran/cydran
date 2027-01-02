@@ -13,7 +13,8 @@
 #   - there is no "## [<version>](<url>) (...)" heading, or there is more than one;
 #   - the heading's date isn't in the form "(YYYY-MM-DD UTC)", for example "(unreleased)";
 #   - the section is empty;
-#   - the section still says "In development on", the intro used while the release is in progress;
+#   - the section's intro (its first line) still says "In development on", the intro used while the release is in
+#     progress;
 #   - the section has a bare @name outside code spans, which would notify that account on the release page.
 
 set -u
@@ -76,7 +77,7 @@ else
 		elif [ -z "$BODY" ]; then
 			echo "Error: the $VERSION section is empty" >&2
 			STATUS=1
-		elif printf '%s\n' "$BODY" | grep -q "In development on"; then
+		elif printf '%s\n' "$BODY" | head -n 1 | grep -q "In development on"; then
 			echo "Error: the $VERSION section still says \"In development on\"; replace that intro with the release summary" >&2
 			STATUS=1
 		elif [ -n "$MENTION" ]; then
