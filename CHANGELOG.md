@@ -4,7 +4,15 @@ All notable changes to Cydran are documented in this file.
 
 ## [0.8.0](https://github.com/cydran/cydran/compare/v0.7.0...v0.8.0) (unreleased)
 
-In development on `release/0.8.0`. No pull requests have been merged yet.
+In development on `release/0.8.0`. So far 1 pull request, closing 1 issue.
+
+### Build and CI
+
+- **A changelog section that quotes "In development on" no longer stops the release cut** ([#1049](https://github.com/cydran/cydran/issues/1049), PR [#1053](https://github.com/cydran/cydran/pull/1053)). The changelog script refused a section that contained the phrase anywhere, though it is meant to catch only the intro used while a release is in progress. It now checks only the section's first line, with the same error. The 0.7.0 section had to reword its [#974](https://github.com/cydran/cydran/issues/974) entry to get past the old check.
+
+### Issues closed (1)
+
+[#1049](https://github.com/cydran/cydran/issues/1049)
 
 ## [0.7.0](https://github.com/cydran/cydran/compare/v0.6.0...v0.7.0) (2027-01-01 UTC)
 
